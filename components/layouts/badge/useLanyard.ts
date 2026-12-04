@@ -125,8 +125,11 @@ export function useLanyard() {
     let lastTheta = 0;
     let moved = false;
 
+    /* The rig's box, read when a drag starts and kept for that drag, so a pointer
+       move does not force a layout read after the frame's writes. */
+    let rigBox: DOMRect | null = null;
     const angleAt = (x: number, y: number) => {
-      const r = rig.getBoundingClientRect();
+      const r = rigBox ?? rig.getBoundingClientRect();
       return Math.atan2(-(x - (r.left + cx)), y - r.top);
     };
     const onDown = (e: PointerEvent) => {
@@ -143,6 +146,7 @@ export function useLanyard() {
         dragging = true;
         moved = true;
         badge.setPointerCapture(pid);
+        rigBox = rig.getBoundingClientRect();
         grab = angleAt(e.clientX, e.clientY) - s.theta;
         lastT = e.timeStamp;
         lastTheta = s.theta;
@@ -166,6 +170,7 @@ export function useLanyard() {
       pid = -1;
       if (!dragging) return false;
       dragging = false;
+      rigBox = null;
       setHeld(false);
       if (badge.hasPointerCapture(e.pointerId)) badge.releasePointerCapture(e.pointerId);
       s = { ...s, omega: clamp(s.omega, -MAX_THROW, MAX_THROW), alpha: 0 };
@@ -203,6 +208,7 @@ export function useLanyard() {
         if (pid !== -1 && badge.hasPointerCapture(pid)) badge.releasePointerCapture(pid);
         pid = -1;
         dragging = false;
+        rigBox = null;
         moved = false;
         setHeld(false);
         s = REST;

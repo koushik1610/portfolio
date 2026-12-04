@@ -48,17 +48,24 @@ export function useFanPointer(
       d.style.setProperty("--dk-py", cur.y.toFixed(4));
       d.style.setProperty("--dk-near", cur.n.toFixed(4));
     };
-    const tick = () => {
+    /* 12% of the gap per 60Hz frame, scaled by the real frame time, so a 120Hz
+       screen leans at the same speed. */
+    let last = 0;
+    const tick = (t: number) => {
       raf = 0;
+      const k60 = last ? Math.min((t - last) / (1000 / 60), 4) : 1;
+      last = t;
+      const ease = 1 - Math.pow(1 - 0.12, k60);
       let moving = false;
       for (const k of ["x", "y", "n"] as const) {
         const diff = tgt[k] - cur[k];
-        if (Math.abs(diff) > 0.001) { cur[k] += diff * 0.12; moving = true; } else cur[k] = tgt[k];
+        if (Math.abs(diff) > 0.001) { cur[k] += diff * ease; moving = true; } else cur[k] = tgt[k];
       }
       write();
       if (moving && onScreen && !document.hidden) raf = requestAnimationFrame(tick);
+      else last = 0;
     };
-    const kick = () => { if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(tick); };
+    const kick = () => { if (!raf && onScreen && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
     const stop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
     /* Page-relative boxes, measured on resize rather than on every move. */
     const box = { cx: 0, cy: 0, hw: 1, hh: 1 };
@@ -146,7 +153,9 @@ export function useScramble(line: RefObject<HTMLElement | null>, reduce: boolean
 export function useOpenFromHash(prefix: string) {
   useEffect(() => {
     const open = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      /* A malformed hash (a stray %) would throw and take the theme down with it. */
+      let id: string;
+      try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
       if (!id.startsWith(prefix)) return;
       const details = document.getElementById(id)?.querySelector("details");
       if (!details) return;
