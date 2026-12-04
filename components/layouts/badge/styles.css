@@ -230,11 +230,6 @@
   [data-theme="badge"] .bd-links li { grid-template-columns: minmax(0, 1fr); justify-items: start; }
 }
 
-/* Ask an AI, in the nav at every width, so the AI links are one tap from the top of a long page (council gate 2026-11-22). */
-[data-theme="badge"] .bd-askjump { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; color: inherit; font-size: var(--text-sm); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--dur-micro) var(--ease-out); }
-[data-theme="badge"] .bd-askjump:hover { text-decoration-thickness: 2px; }
-[data-theme="badge"] .bd-askjump:active { opacity: 0.8; }
-[data-theme="badge"] .bd-askjump:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (max-width: 23.99rem) {
   /* At 320px the wordmark, Ask an AI and Next theme share one row: a tighter gap keeps each on one line. */
   [data-theme="badge"] .bd-nav__in { gap: var(--space-sm); }

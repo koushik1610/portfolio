@@ -46,8 +46,13 @@ function usePortraitTilt() {
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
     };
+    /* The hero's box, read once and dropped when a scroll or resize moves it, so a
+       pointer move does not force a layout read. */
+    let box: DOMRect | null = null;
+    const dropBox = () => { box = null; };
     const onPointer = (e: PointerEvent) => {
-      s = aim(s, { x: e.clientX, y: e.clientY }, hero.getBoundingClientRect(), performance.now());
+      box ??= hero.getBoundingClientRect();
+      s = aim(s, { x: e.clientX, y: e.clientY }, box, performance.now());
       run();
     };
     const onLeave = (e: PointerEvent) => {
@@ -72,6 +77,8 @@ function usePortraitTilt() {
       hero.addEventListener("pointerdown", onPointer, { passive: true });
       hero.addEventListener("pointerleave", onLeave, { passive: true });
       document.addEventListener("visibilitychange", onVisibility);
+      window.addEventListener("scroll", dropBox, { passive: true });
+      window.addEventListener("resize", dropBox, { passive: true });
       io.observe(hero);
       turnRef.current = onTurn;
       setReady(true);
@@ -84,6 +91,9 @@ function usePortraitTilt() {
       hero.removeEventListener("pointerdown", onPointer);
       hero.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("scroll", dropBox);
+      window.removeEventListener("resize", dropBox);
+      dropBox();
       s = initial();
       write();
       turnRef.current = () => {};

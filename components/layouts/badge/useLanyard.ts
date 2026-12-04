@@ -30,6 +30,8 @@ export function useLanyard() {
   const badgeRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
+  const clipRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLSpanElement>(null);
   const [still, setStill] = useState(false);
 
   /* Measured before paint, so the strap is drawn in the first frame. */
@@ -66,8 +68,8 @@ export function useLanyard() {
       svg.setAttribute("viewBox", `0 0 ${r.width.toFixed(1)} ${r.height.toFixed(1)}`);
       cx = r.width / 2;
       L = badge.offsetTop;
-      const clip = badge.querySelector<HTMLElement>("[data-lanyard=\"clip\"]");
-      const bar = clip?.querySelector<HTMLElement>("[data-lanyard=\"bar\"]");
+      const clip = clipRef.current;
+      const bar = barRef.current;
       reach = clip && bar ? -(clip.offsetTop + bar.offsetTop + bar.offsetHeight / 2) : 0;
       badge.style.setProperty("--bd-pivot", `${(-reach).toFixed(1)}px`);
       /* Only where the rig starts at the top of the page (the desktop hero) does the
@@ -243,5 +245,5 @@ export function useLanyard() {
     };
   }, []);
 
-  return { rigRef, pendRef, badgeRef, svgRef, pathRef, still };
+  return { rigRef, pendRef, badgeRef, svgRef, pathRef, clipRef, barRef, still };
 }

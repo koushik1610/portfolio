@@ -51,7 +51,7 @@ export default function FoldHero() {
             <a href="#fd-career">Career</a>
             <a href="#fd-contact">Contact</a>
           </nav>
-          <a className="fd-askjump" href="#fd-ask">Ask an AI</a>
+          <a className="sc-askjump fd-askjump" href="#fd-ask">Ask an AI</a>
           <NextThemeButton />
         </div>
       </header>

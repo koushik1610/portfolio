@@ -39,7 +39,7 @@ const breakAt = (v: string) => v.split("@").map((part, i) => (i ? <span key={i}>
 
 
 function Badge() {
-  const { rigRef, pendRef, badgeRef, svgRef, pathRef, still } = useLanyard();
+  const { rigRef, pendRef, badgeRef, svgRef, pathRef, clipRef, barRef, still } = useLanyard();
   const [turned, setTurned] = useState(false);
   /* Nothing is announced until the first turn. */
   const [announced, setAnnounced] = useState(false);
@@ -58,8 +58,8 @@ function Badge() {
           aria-label={turned ? "ID badge, contact side" : "ID badge"}
           aria-describedby={still ? undefined : "bd-hint"}
         >
-          <span className="bd-clip" data-lanyard="clip" aria-hidden="true">
-            <span className="bd-clip__bar" data-lanyard="bar" />
+          <span className="bd-clip" ref={clipRef} aria-hidden="true">
+            <span className="bd-clip__bar" ref={barRef} />
             <span className="bd-clip__body" />
             <span className="bd-clip__jaw" />
           </span>
@@ -128,7 +128,7 @@ export default function BadgeHero() {
             <a href="#bd-career">Career</a>
             <a href="#bd-contact">Contact</a>
           </nav>
-          <a className="bd-askjump" href="#bd-ask">Ask an AI</a>
+          <a className="sc-askjump bd-askjump" href="#bd-ask">Ask an AI</a>
           <NextThemeButton />
         </div>
       </header>

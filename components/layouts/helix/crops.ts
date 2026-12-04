@@ -1,9 +1,6 @@
-import type { CSSProperties } from "react";
-import { restAngle } from "./physics";
-
 /* Helix's crop tables: which window of the portrait each ribbon tile shows.
    Moved out of HelixHero.tsx (council gate 2026-11-22) so the page file holds
-   the page. Pure data and one style helper; nothing here touches the DOM. */
+   the page. Pure data with no imports, so crops.test.mjs can load it. */
 
 /* The tiles' photograph: PORTRAITS.photo (/profile.jpeg) printed once to black and
    white at build time (grey, contrast 1.35, brightness 1.06), so no tile runs a CSS
@@ -21,12 +18,12 @@ export const RIBBON_PHOTO = "/helix-photo-bw.webp";
    (a window under a third of the height): leaves, the top of the hair, the shirt's
    edge against the leaves. */
 export type Crop = readonly [x: number, y: number, zoom: number];
-const FACE_CROPS: ReadonlyArray<Crop> = [
+export const FACE_CROPS: ReadonlyArray<Crop> = [
   [50, 47, 280], // the whole face
   [49, 50, 330], // the face, a step closer
   [51, 46, 300], // the face and hair
 ];
-const PLAIN_CROPS: ReadonlyArray<Crop> = [
+export const PLAIN_CROPS: ReadonlyArray<Crop> = [
   [0, 10, 340], [52, 0, 720], [100, 50, 420], [10, 85, 420], [0, 90, 360],
   [100, 10, 380], [100, 85, 420], [0, 50, 400], [100, 92, 380], [5, 70, 500],
   [15, 0, 700],
@@ -34,14 +31,9 @@ const PLAIN_CROPS: ReadonlyArray<Crop> = [
 /* The tile run: the plain crops, then the first seven again, with a face crop after
    the 4th, 11th and 18th: 21 tiles, the face on three of them, spread along the
    ribbon. Built as a pure expression; the stage reads the count from TILES.length. */
-const FACE_EVERY = 7;
-const FACE_FROM = 3;
+export const FACE_EVERY = 7;
+export const FACE_FROM = 3;
 export const TILES: ReadonlyArray<Crop> = [...PLAIN_CROPS, ...PLAIN_CROPS.slice(0, 7)].flatMap((crop, n) => {
   const k = (n - FACE_FROM) / FACE_EVERY;
   return Number.isInteger(k) && k >= 0 && k < FACE_CROPS.length ? [crop, FACE_CROPS[k]] : [crop];
 });
-
-/* Each tile's crop, its index, and its resting facing angle (the static pose for
-   browsers without CSS sin(); the live wave is computed in CSS from --i). */
-export const cropStyle = (c: Crop, i: number) =>
-  ({ "--i": i, "--hx-a0": `${restAngle(i).toFixed(2)}deg`, "--cx": `${c[0]}%`, "--cy": `${c[1]}%`, "--cz": `${c[2]}%` }) as CSSProperties;

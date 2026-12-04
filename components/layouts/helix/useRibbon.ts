@@ -29,6 +29,11 @@ export function useRibbon(paused: boolean) {
     let held: { id: number; x: number; y: number; t: number } | null = null;
 
     const write = () => stage.style.setProperty("--hx-boost", `${spin.phase.toFixed(2)}deg`);
+    /* A drag can fire several pointer events a frame; its write waits for the next one. */
+    let dragRaf = 0;
+    const writeSoon = () => {
+      if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; write(); });
+    };
     const blocked = () => !visible || document.hidden || still || pausedRef.current;
 
     const frame = (t: number) => {
@@ -77,7 +82,7 @@ export function useRibbon(paused: boolean) {
       const now = performance.now();
       spin = drag(spin, dragTurn(e.clientX - held.x, e.clientY - held.y), (now - held.t) / 1000, still);
       held = { ...held, x: e.clientX, y: e.clientY, t: now };
-      write();
+      writeSoon();
     };
     const onUp = (e: PointerEvent) => {
       if (!held || e.pointerId !== held.id) return;
@@ -113,6 +118,7 @@ export function useRibbon(paused: boolean) {
 
     return () => {
       stop();
+      cancelAnimationFrame(dragRaf);
       endDrag();
       io.disconnect();
       stage.removeEventListener("pointerdown", onDown);

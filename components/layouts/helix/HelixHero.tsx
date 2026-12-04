@@ -16,8 +16,8 @@ import { STATS } from "@/lib/stats";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
 import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { STATUS_LABEL, periodParts } from "@/components/layouts/_shared/format";
-import { AMPLITUDE, WAVE_STEP, PHONE_AMPLITUDE, PHONE_WAVE_STEP, TURN_IMPULSE } from "./physics";
-import { RIBBON_PHOTO, TILES, cropStyle } from "./crops";
+import { AMPLITUDE, WAVE_STEP, PHONE_AMPLITUDE, PHONE_WAVE_STEP, TURN_IMPULSE, restAngle } from "./physics";
+import { RIBBON_PHOTO, TILES, type Crop } from "./crops";
 import { useRibbon } from "./useRibbon";
 
 /* Helix: a ribbon of tiles twists across the top of the hero, over the name set
@@ -30,6 +30,11 @@ import { useRibbon } from "./useRibbon";
    scrolling or the Turn button adds phase through one custom property, never React
    state. Pause stops all of it. The crop tables are in ./crops.ts, the ribbon's
    DOM wiring in ./useRibbon.ts and its physics in ./physics.ts. */
+
+/* Each tile's crop, its index, and its resting facing angle (the static pose for
+   browsers without CSS sin(); the live wave is computed in CSS from --i). */
+const cropStyle = (c: Crop, i: number) =>
+  ({ "--i": i, "--hx-a0": `${restAngle(i).toFixed(2)}deg`, "--cx": `${c[0]}%`, "--cy": `${c[1]}%`, "--cz": `${c[2]}%` }) as CSSProperties;
 
 const BASELINE = projectById("baseline");
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
@@ -69,7 +74,7 @@ export default function HelixHero() {
             <a href="#hx-career">Career</a>
             <a href="#hx-contact">Contact</a>
           </nav>
-          <a className="hx-askjump" href="#hx-ask">Ask an AI</a>
+          <a className="sc-askjump hx-askjump" href="#hx-ask">Ask an AI</a>
           <NextThemeButton />
         </div>
       </header>

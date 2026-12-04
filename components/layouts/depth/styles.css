@@ -191,8 +191,5 @@
   [data-theme="depth"] h2 { font-size: var(--text-2xl); }
 }
 
-/* Ask an AI, in the nav at every width, so the AI links are one tap from the top of a long page (council gate 2026-11-22). */
-[data-theme="depth"] .dp-askjump { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; color: inherit; font-size: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--dur-micro) var(--ease-out); }
-[data-theme="depth"] .dp-askjump:hover { text-decoration-thickness: 2px; }
-[data-theme="depth"] .dp-askjump:active { opacity: 0.8; }
-[data-theme="depth"] .dp-askjump:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* Ask an AI in the nav: the base is .sc-askjump in globals.css. */
+[data-theme="depth"] .dp-askjump { font-size: inherit; }

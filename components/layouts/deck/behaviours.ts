@@ -86,7 +86,7 @@ export function useFanPointer(
     const onVis = () => { if (document.hidden) stop(); else kick(); };
     const io = new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; if (!onScreen) stop(); });
     io.observe(h);
-    h.addEventListener("pointermove", onMove);
+    h.addEventListener("pointermove", onMove, { passive: true });
     h.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVis);
     return () => {

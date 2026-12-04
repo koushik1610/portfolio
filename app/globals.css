@@ -82,3 +82,8 @@ button, input, select, textarea { font: inherit; }
 .sc-ask-links a { display: inline-flex; align-items: center; min-height: 44px; transition: color var(--dur-micro) var(--ease-out); }
 .sc-ask-links a:hover { color: var(--color-accent); }
 .sc-ask-links a:active { opacity: 0.8; }
+/* The nav's "Ask an AI" link: jumps to the Ask block, at every width. Themes place it and may restyle it. */
+.sc-askjump { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; color: inherit; font-size: var(--text-sm); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--dur-micro) var(--ease-out); }
+.sc-askjump:hover { text-decoration-thickness: 2px; }
+.sc-askjump:active { opacity: 0.8; }
+.sc-askjump:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

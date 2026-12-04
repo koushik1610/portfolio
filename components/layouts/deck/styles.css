@@ -251,11 +251,8 @@
   [data-theme="deck"] .dk-dec__more summary { transition: none; }
 }
 
-/* Ask an AI, in the nav at every width, so the AI links are one tap from the top of a long page (council gate 2026-11-22). */
-[data-theme="deck"] .dk-nav .dk-askjump { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; color: inherit; font-size: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--dur-micro) var(--ease-out); }
-[data-theme="deck"] .dk-nav .dk-askjump:hover { text-decoration-thickness: 2px; }
-[data-theme="deck"] .dk-nav .dk-askjump:active { opacity: 0.8; }
-[data-theme="deck"] .dk-nav .dk-askjump:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* Ask an AI in the nav: the base is .sc-askjump in globals.css. */
+[data-theme="deck"] .dk-nav .dk-askjump { font-size: inherit; text-decoration: underline; text-decoration-thickness: 1px; }
 
 /* Between 1024 and 1280 the cards narrow and their line wraps to three rows; a deeper
    step keeps each card's line clear of the card in front (council gate 2026-11-22). */
