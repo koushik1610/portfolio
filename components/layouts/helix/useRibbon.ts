@@ -50,7 +50,8 @@ export function useRibbon(paused: boolean) {
       raf = requestAnimationFrame(frame);
     };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; spin = { ...spin, vel: 0 }; };
-    halt.current = stop;
+    /* Pause also lets go of a drag in progress, so unpausing never resumes a stale one. */
+    halt.current = () => { stop(); endDrag(); };
 
     const endDrag = () => {
       if (held && stage.hasPointerCapture(held.id)) stage.releasePointerCapture(held.id);

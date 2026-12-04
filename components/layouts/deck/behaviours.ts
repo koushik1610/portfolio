@@ -12,7 +12,9 @@ const REDUCE = "(prefers-reduced-motion: reduce)";
 
 /** True while the visitor asks for reduced motion. Follows the setting live. */
 export function useReducedMotion(): boolean {
-  const [reduce, setReduce] = useState(false);
+  /* Seeded from the media query: the theme renders only on the client, so the first
+     render already knows, and no motion effect mounts just to be torn down. */
+  const [reduce, setReduce] = useState(() => window.matchMedia(REDUCE).matches);
   useEffect(() => {
     const mq = window.matchMedia(REDUCE);
     const onChange = () => setReduce(mq.matches);
@@ -151,8 +153,18 @@ export function useOpenFromHash(prefix: string) {
       details.open = true;
       details.querySelector("summary")?.focus({ preventScroll: true });
     };
+    /* A card whose target is already the current hash fires no hashchange, so a row
+       the visitor closed would stay closed: such a click opens it directly. */
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href^='#']");
+      if (a && a.getAttribute("href") === window.location.hash) open();
+    };
     open();
     window.addEventListener("hashchange", open);
-    return () => window.removeEventListener("hashchange", open);
+    document.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("hashchange", open);
+      document.removeEventListener("click", onClick);
+    };
   }, [prefix]);
 }
