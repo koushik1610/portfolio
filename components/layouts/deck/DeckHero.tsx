@@ -93,9 +93,9 @@ export default function DeckHero() {
               <li><a href="#dk-decision">Decision</a></li>
               <li><a href="#dk-career">Career</a></li>
               <li><a href="#dk-contact">Contact</a></li>
+              <li><a className="dk-askjump" href="#dk-ask">Ask an AI</a></li>
             </ul>
           </nav>
-          <a className="dk-askjump" href="#dk-ask">Ask an AI</a>
           <NextThemeButton className="dk-next" />
         </div>
       </header>

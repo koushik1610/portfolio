@@ -58,7 +58,7 @@
 [data-theme="depth"] .dp-nav .sc-next { padding: 0; }
 
 /* Hero: the name fitted to the container, the figure in front of it. */
-[data-theme="depth"] .dp-hero { --name: calc(100cqi / 4.27); --fig-top: calc(var(--space-xl) + var(--name) * 0.9); position: relative; container-type: inline-size; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); align-content: start; min-height: calc(100svh - var(--space-2xl)); padding-top: var(--space-xl); overflow: clip; }
+[data-theme="depth"] .dp-hero { --name: calc(100cqi / 4.27); --fig-top: calc(var(--space-xl) + var(--name) * 0.62); position: relative; container-type: inline-size; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); align-content: start; min-height: calc(100svh - var(--space-2xl)); padding-top: var(--space-xl); overflow: clip; }
 /* --dp-tilt-x and --dp-tilt-y are written by Tilt.tsx (TiltHero), 0 at rest: the name drifts against the pointer. */
 [data-theme="depth"] .dp-name { position: relative; z-index: 1; max-width: none; font-family: var(--font-display); font-size: var(--name); font-weight: 400; line-height: 0.88; letter-spacing: var(--tracking-display); text-transform: uppercase; white-space: nowrap; transform: translate3d(calc(var(--dp-tilt-x, 0) * -14px), calc(var(--dp-tilt-y, 0) * -6px), 0); }
 [data-theme="depth"] .dp-name__first { color: var(--color-ink); }
