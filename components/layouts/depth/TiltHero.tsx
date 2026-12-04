@@ -10,8 +10,8 @@ import { initial, aim, leave, turn, step, type TiltState } from "./tilt";
 /* The one source for the two custom properties. TiltHero declares them on the
    hero at rest (0, 0) through its style attribute, and the effect updates them.
    styles.css reads them in `.dp-name` (the drift) and `.dp-figure` (the turn). */
-const TILT_X = "--tilt-x";
-const TILT_Y = "--tilt-y";
+const TILT_X = "--dp-tilt-x";
+const TILT_Y = "--dp-tilt-y";
 const REST = { [TILT_X]: "0", [TILT_Y]: "0" } as CSSProperties;
 
 function usePortraitTilt() {

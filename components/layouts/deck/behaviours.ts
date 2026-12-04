@@ -139,17 +139,6 @@ export function useScramble(line: RefObject<HTMLElement | null>, reduce: boolean
   }, [line, reduce, rng]);
 }
 
-/** Marquee pause off screen: toggles `is-off` on the marquee while it is out of view. */
-export function useOffscreenPause(ref: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([en]) => el.classList.toggle("is-off", !en.isIntersecting));
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref]);
-}
-
 /** Opens the project row a card links to. On load and on every hashchange, a
  *  `#dk-p-<id>` hash opens that row's <details> and focuses its summary. */
 export function useOpenFromHash(prefix: string) {

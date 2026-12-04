@@ -51,6 +51,7 @@ export default function FoldHero() {
             <a href="#fd-career">Career</a>
             <a href="#fd-contact">Contact</a>
           </nav>
+          <a className="fd-askjump" href="#fd-ask">Ask an AI</a>
           <NextThemeButton />
         </div>
       </header>
@@ -100,7 +101,7 @@ export default function FoldHero() {
                             </li>
                           ))}
                         </ul>
-                        {/* Jumps to #fold-open, which styles.css places at the end of the stage, so the scroll timeline reads 100% and the device is open. */}
+                        {/* Jumps to #fold-open, below: the end of the stage, where the device is open. */}
                         <a className="fd-unfold" href="#fold-open">Unfold</a>
                       </div>
                     </div>
@@ -109,7 +110,10 @@ export default function FoldHero() {
                 </div>
               </div>
             </div>
-            <span id="fold-open" className="fd-open" aria-hidden="true" />
+            {/* The Unfold link's target. It sits at --fd-open-at, the end of the unfold
+                timeline (set on .fd-stage in styles.css), so a jump here opens the device.
+                Hidden, and so never a target, where the scroll-driven fold does not run. */}
+            <span id="fold-open" className="fd-open" data-at="unfold-end" style={{ top: "var(--fd-open-at)" }} aria-hidden="true" />
           </div>
         </section>
 
@@ -214,7 +218,7 @@ export default function FoldHero() {
                   ))}
                 </ul>
               </div>
-              <AskAI className="fd-ask" headingLevel={2} />
+              <AskAI id="fd-ask" className="fd-ask" headingLevel={2} />
             </div>
           </div>
         </section>

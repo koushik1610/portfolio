@@ -66,8 +66,8 @@ export function useLanyard() {
       svg.setAttribute("viewBox", `0 0 ${r.width.toFixed(1)} ${r.height.toFixed(1)}`);
       cx = r.width / 2;
       L = badge.offsetTop;
-      const clip = badge.querySelector<HTMLElement>(".bd-clip");
-      const bar = clip?.querySelector<HTMLElement>(".bd-clip__bar");
+      const clip = badge.querySelector<HTMLElement>("[data-lanyard=\"clip\"]");
+      const bar = clip?.querySelector<HTMLElement>("[data-lanyard=\"bar\"]");
       reach = clip && bar ? -(clip.offsetTop + bar.offsetTop + bar.offsetHeight / 2) : 0;
       badge.style.setProperty("--bd-pivot", `${(-reach).toFixed(1)}px`);
       /* Only where the rig starts at the top of the page (the desktop hero) does the
@@ -138,7 +138,7 @@ export function useLanyard() {
         grab = angleAt(e.clientX, e.clientY) - s.theta;
         lastT = e.timeStamp;
         lastTheta = s.theta;
-        badge.classList.add("is-held");
+        badge.dataset.held = "";
         kick();
       }
       const theta = clamp(angleAt(e.clientX, e.clientY) - grab, -MAX_SWING, MAX_SWING);
@@ -158,7 +158,7 @@ export function useLanyard() {
       pid = -1;
       if (!dragging) return false;
       dragging = false;
-      badge.classList.remove("is-held");
+      delete badge.dataset.held;
       if (badge.hasPointerCapture(e.pointerId)) badge.releasePointerCapture(e.pointerId);
       s = { ...s, omega: clamp(s.omega, -MAX_THROW, MAX_THROW), alpha: 0 };
       kick();
@@ -196,7 +196,7 @@ export function useLanyard() {
         pid = -1;
         dragging = false;
         moved = false;
-        badge.classList.remove("is-held");
+        delete badge.dataset.held;
         s = REST;
         draw();
       }

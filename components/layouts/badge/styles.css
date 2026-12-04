@@ -62,7 +62,7 @@
 [data-theme="badge"] .bd-pend { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: var(--bd-w); padding-block: var(--space-3xl) var(--space-lg); transform-origin: 50% 0; transform: rotate(var(--bd-theta, 0rad)); }
 
 [data-theme="badge"] .bd-badge { position: relative; transform-origin: 50% var(--bd-pivot, 0px); transform: rotate(var(--bd-phi, 0rad)); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-[data-theme="badge"] .bd-badge.is-held { cursor: grabbing; }
+[data-theme="badge"] .bd-badge[data-held] { cursor: grabbing; }
 [data-theme="badge"] .bd-badge:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 6px; }
 /* The clip: a bar the strap loops round, a steel body, and a jaw through the slot. Flat
    steps of lightness, no gradient. The badge turns on its clip around the bar; useLanyard measures it
@@ -228,4 +228,15 @@
   [data-theme="badge"] .bd-entry__name { font-variation-settings: "wdth" 100; }
   [data-theme="badge"] .bd-pass { min-height: 0; }
   [data-theme="badge"] .bd-links li { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+}
+
+/* Ask an AI, in the nav at every width, so the AI links are one tap from the top of a long page (council gate 2026-11-22). */
+[data-theme="badge"] .bd-askjump { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; color: inherit; font-size: var(--text-sm); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--dur-micro) var(--ease-out); }
+[data-theme="badge"] .bd-askjump:hover { text-decoration-thickness: 2px; }
+[data-theme="badge"] .bd-askjump:active { opacity: 0.8; }
+[data-theme="badge"] .bd-askjump:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (max-width: 23.99rem) {
+  /* At 320px the wordmark, Ask an AI and Next theme share one row: a tighter gap keeps each on one line. */
+  [data-theme="badge"] .bd-nav__in { gap: var(--space-sm); }
+  [data-theme="badge"] .bd-nav .sc-next { white-space: nowrap; }
 }

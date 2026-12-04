@@ -4,7 +4,7 @@ import "./styles.css";
 import { Fragment, useRef, useState, type CSSProperties } from "react";
 import { buildCards, DECISION_ID, STATE } from "./cards";
 import { period } from "@/components/layouts/_shared/format";
-import { useFanPointer, useOffscreenPause, useOpenFromHash, useReducedMotion, useScramble } from "./behaviours";
+import { useFanPointer, useOpenFromHash, useReducedMotion, useScramble } from "./behaviours";
 import {
   IDENTITY,
   PROJECTS,
@@ -74,13 +74,10 @@ export default function DeckHero() {
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const deckRef = useRef<HTMLUListElement>(null);
-  const marqueeRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [paused, setPaused] = useState(false);
 
   const reduce = useReducedMotion();
   useFanPointer(heroRef, stageRef, deckRef, reduce);
-  useOffscreenPause(marqueeRef);
   useOpenFromHash("dk-p-");
 
   return (
@@ -98,6 +95,7 @@ export default function DeckHero() {
               <li><a href="#dk-contact">Contact</a></li>
             </ul>
           </nav>
+          <a className="dk-askjump" href="#dk-ask">Ask an AI</a>
           <NextThemeButton className="dk-next" />
         </div>
       </header>
@@ -171,13 +169,10 @@ export default function DeckHero() {
           </div>
         </section>
 
-        <section className={paused ? "dk-band is-paused" : "dk-band"} aria-labelledby="dk-cap-h">
+        <section className="dk-band" aria-labelledby="dk-cap-h">
           <div className="container dk-band__in">
             <h2 id="dk-cap-h" className="visually-hidden">Capabilities</h2>
             <ScrambleLine text={CAP_LINE} className="dk-capline" reduce={reduce} />
-            <button type="button" className="dk-toggle dk-pause" aria-pressed={paused} aria-controls="dk-marquee" onClick={() => setPaused((v) => !v)}>
-              Pause the list
-            </button>
           </div>
           <div className="container">
             <ul className="dk-caps">
@@ -188,15 +183,6 @@ export default function DeckHero() {
                 </li>
               ))}
             </ul>
-          </div>
-          <div ref={marqueeRef} id="dk-marquee" className="dk-marquee" aria-hidden="true">
-            <div className="dk-marquee__track">
-              {[0, 1].map((copy) => (
-                <ul key={copy} className="dk-marquee__list">
-                  {CAPABILITIES.map((c) => <li key={c.id}>{c.name}</li>)}
-                </ul>
-              ))}
-            </div>
           </div>
         </section>
 
@@ -281,7 +267,7 @@ export default function DeckHero() {
                 ))}
               </ul>
             </div>
-            <AskAI className="dk-ask" />
+            <AskAI id="dk-ask" className="dk-ask" />
           </div>
         </section>
 

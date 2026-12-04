@@ -160,7 +160,7 @@
       height: var(--fd-stage); view-timeline: --fd-unfold block;
     }
     [data-theme="fold"] .fd-frame { position: sticky; top: 0; display: grid; place-items: center; height: 100svh; padding: 0; container-type: size; }
-    [data-theme="fold"] .fd-open { display: block; position: absolute; left: 0; top: var(--fd-open-at); width: 1px; height: 1px; }
+    [data-theme="fold"] .fd-open { display: block; position: absolute; left: 0; width: 1px; height: 1px; } /* top: var(--fd-open-at), set on the element in FoldHero.tsx */
     [data-theme="fold"] .fd-device {
       --fd-h: min(var(--fd-w) / var(--fd-ratio), 100cqh - 2 * var(--space-xl));
       /* The name takes the smaller of two fits: the longer half across the open
@@ -321,3 +321,9 @@
   [data-theme="fold"] .fd-roles__when { grid-row: auto; }
   [data-theme="fold"] .fd-roles__org { grid-column: 1; }
 }
+
+/* Ask an AI, in the nav at every width, so the AI links are one tap from the top of a long page (council gate 2026-11-22). */
+[data-theme="fold"] .fd-askjump { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; color: inherit; font-size: var(--text-sm); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: color var(--dur-micro) var(--ease-out); }
+[data-theme="fold"] .fd-askjump:hover { text-decoration-thickness: 2px; }
+[data-theme="fold"] .fd-askjump:active { opacity: 0.8; }
+[data-theme="fold"] .fd-askjump:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

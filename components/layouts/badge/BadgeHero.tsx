@@ -58,8 +58,8 @@ function Badge() {
           aria-label={turned ? "ID badge, contact side" : "ID badge"}
           aria-describedby={still ? undefined : "bd-hint"}
         >
-          <span className="bd-clip" aria-hidden="true">
-            <span className="bd-clip__bar" />
+          <span className="bd-clip" data-lanyard="clip" aria-hidden="true">
+            <span className="bd-clip__bar" data-lanyard="bar" />
             <span className="bd-clip__body" />
             <span className="bd-clip__jaw" />
           </span>
@@ -128,6 +128,7 @@ export default function BadgeHero() {
             <a href="#bd-career">Career</a>
             <a href="#bd-contact">Contact</a>
           </nav>
+          <a className="bd-askjump" href="#bd-ask">Ask an AI</a>
           <NextThemeButton />
         </div>
       </header>
@@ -174,24 +175,24 @@ export default function BadgeHero() {
                 status in words. Explicit roles keep the table a table when a narrow
                 screen restacks its rows. */}
             <div className="bd-logcard bd-surface">
-            <table className="bd-entries" role="table">
+            <table className="bd-entries">
               <caption className="visually-hidden">Projects and their build status</caption>
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th scope="col" role="columnheader">Project</th>
-                  <th scope="col" role="columnheader">What it covers</th>
-                  <th scope="col" role="columnheader">Status</th>
+              <thead>
+                <tr>
+                  <th scope="col">Project</th>
+                  <th scope="col">What it covers</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
-              <tbody role="rowgroup">
+              <tbody>
                 {PROJECTS.map((p) => (
-                  <tr key={p.id} role="row" className={`bd-entry bd-entry--${p.status}`}>
-                    <th scope="row" role="rowheader" className="bd-entry__name">{p.name}</th>
-                    <td role="cell" className="bd-entry__body">
+                  <tr key={p.id} className={`bd-entry bd-entry--${p.status}`}>
+                    <th scope="row" className="bd-entry__name">{p.name}</th>
+                    <td className="bd-entry__body">
                       <p>{p.prose.short}</p>
                       {p.caveat ? <p className="bd-entry__caveat">{p.caveat}</p> : null}
                     </td>
-                    <td role="cell" className="bd-entry__state">{STATUS_LABEL[p.status]}</td>
+                    <td className="bd-entry__state">{STATUS_LABEL[p.status]}</td>
                   </tr>
                 ))}
               </tbody>
@@ -266,7 +267,7 @@ export default function BadgeHero() {
                 ))}
               </ul>
             </div>
-            <AskAI className="bd-ask" headingLevel={2} />
+            <AskAI id="bd-ask" className="bd-ask" headingLevel={2} />
           </div>
         </section>
 

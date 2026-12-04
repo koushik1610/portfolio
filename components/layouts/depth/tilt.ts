@@ -1,6 +1,6 @@
 /* The depth hero's tilt as a pure state machine: no DOM, no clock, no frames.
    TiltHero.tsx feeds it pointer positions, button presses and the time, and
-   writes `now` to the --tilt-x and --tilt-y custom properties each frame.
+   writes `now` to the --dp-tilt-x and --dp-tilt-y custom properties each frame.
    Tested by tilt.test.mjs (node --no-warnings components/layouts/depth/tilt.test.mjs). */
 
 export interface Point { x: number; y: number }

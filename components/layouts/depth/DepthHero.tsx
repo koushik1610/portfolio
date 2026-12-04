@@ -50,6 +50,7 @@ export default function DepthHero() {
           <a href="#dp-career">Career</a>
           <a href="#dp-contact">Contact</a>
         </nav>
+        <a className="dp-askjump" href="#dp-ask">Ask an AI</a>
         <NextThemeButton />
       </header>
 
@@ -173,7 +174,7 @@ export default function DepthHero() {
               ))}
             </ul>
           </div>
-          <AskAI className="dp-ask" />
+          <AskAI id="dp-ask" className="dp-ask" />
         </section>
 
         <SrSummary />

@@ -95,10 +95,10 @@ const TOOLS = [
 ] as const;
 
 /** "Ask an AI about me": plain text links and one line of provenance. */
-export function AskAI({ className, headingLevel = 3 }: { className?: string; headingLevel?: 2 | 3 }) {
+export function AskAI({ className, headingLevel = 3, id }: { className?: string; headingLevel?: 2 | 3; id?: string }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
-    <div className={className ? `sc-ask ${className}` : "sc-ask"}>
+    <div id={id} className={className ? `sc-ask ${className}` : "sc-ask"}>
       <H className="sc-ask-head">Ask an AI about me</H>
       <p className="sc-ask-note">
         Each opens with a prompt pointing at koushik.io/llms.txt. The answer is the tool&apos;s, not mine.
