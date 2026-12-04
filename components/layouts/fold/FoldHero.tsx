@@ -113,7 +113,7 @@ export default function FoldHero() {
             {/* The Unfold link's target. It sits at --fd-open-at, the end of the unfold
                 timeline (set on .fd-stage in styles.css), so a jump here opens the device.
                 Hidden, and so never a target, where the scroll-driven fold does not run. */}
-            <span id="fold-open" className="fd-open" data-at="unfold-end" style={{ top: "var(--fd-open-at)" }} aria-hidden="true" />
+            <span id="fold-open" className="fd-open" style={{ top: "var(--fd-open-at)" }} aria-hidden="true" />
           </div>
         </section>
 

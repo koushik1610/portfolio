@@ -57,6 +57,12 @@ export function useLanyard() {
     let requested = 0;
     let lead = 0;
 
+    /* data-held on the badge while it is dragged: styles.css shows the grabbing cursor. */
+    const setHeld = (on: boolean) => {
+      if (on) badge.dataset.held = "";
+      else delete badge.dataset.held;
+    };
+
     const draw = () => {
       pend.style.setProperty("--bd-theta", `${s.theta}rad`);
       pend.style.setProperty("--bd-phi", `${s.phi}rad`);
@@ -140,7 +146,7 @@ export function useLanyard() {
         grab = angleAt(e.clientX, e.clientY) - s.theta;
         lastT = e.timeStamp;
         lastTheta = s.theta;
-        badge.dataset.held = "";
+        setHeld(true);
         kick();
       }
       const theta = clamp(angleAt(e.clientX, e.clientY) - grab, -MAX_SWING, MAX_SWING);
@@ -160,7 +166,7 @@ export function useLanyard() {
       pid = -1;
       if (!dragging) return false;
       dragging = false;
-      delete badge.dataset.held;
+      setHeld(false);
       if (badge.hasPointerCapture(e.pointerId)) badge.releasePointerCapture(e.pointerId);
       s = { ...s, omega: clamp(s.omega, -MAX_THROW, MAX_THROW), alpha: 0 };
       kick();
@@ -198,7 +204,7 @@ export function useLanyard() {
         pid = -1;
         dragging = false;
         moved = false;
-        delete badge.dataset.held;
+        setHeld(false);
         s = REST;
         draw();
       }
