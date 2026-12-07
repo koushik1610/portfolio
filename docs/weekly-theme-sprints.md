@@ -1,7 +1,7 @@
 # Thursday-night portfolio run
 
-Once a week, new theme ideas come from the owner's saved Instagram reels and the last of the
-week's Claude usage is spent on the portfolio. Everything happens on Thursday night, so the
+Once a week, new theme ideas come from Instagram (the owner's saved reels, then new reels
+found by scrolling) and the last of the week's Claude usage is spent on the portfolio. Everything happens on Thursday night, so the
 rest of the week's usage stays free for other work. This file is the process;
 `scripts/weekly/` is the machinery. Set up 2026-11-22.
 
@@ -15,7 +15,7 @@ weekly reset:
 | Time | What happens |
 |---|---|
 | Thursday 12:00 | **Check** (no Claude session). Reads usage, works out tonight's windows and how many the week can afford, schedules them, and sends a macOS notification with the times |
-| Thursday 18:30 | **First window** (5 hours): research the new reels, triage, plan, then build |
+| Thursday 18:30 | **First window** (5 hours): research saved and new reels, triage, plan, then build |
 | Thursday 23:30 | **Second window** (5 hours): continue the build from the handoff, gate, ship what passes |
 | Friday 04:30 | Deadline, 30 minutes before the reset. Every tool is blocked from here |
 
@@ -33,9 +33,10 @@ the next Thursday builds it.
 
 ## The quality bar
 
-The portfolio must never look generic. One exceptional piece of work beats three decent ones,
-and doing nothing new is a valid outcome. Every Thursday, each option (a new theme, an upgrade
-to a live theme, retiring a weak one, or nothing) goes ahead only if it clears all of these:
+The portfolio must never look generic. Doing nothing new is a valid outcome only when no option
+clears the bar; when options do, the run uses the whole night. Every Thursday, each option (a
+new theme, a redo of a live theme, an upgrade, retiring a weak one, or nothing) goes ahead only
+if it clears all of these:
 
 1. **It stands out.** A hiring manager would remember it after closing the tab. Not a template
    layout with new colours, not a trend anyone could copy in an afternoon.
@@ -46,12 +47,25 @@ to a live theme, retiring a weak one, or nothing) goes ahead only if it clears a
    mechanic, signature object and layout.
 4. **It is honest.** Only real images of the owner (the photo, the cutout, crops of them). No
    generated faces, stock images, invented metrics or fake system chrome.
-5. **It fits the night.** It can reach the council gate in tonight's windows. Otherwise it is
-   planned now and built next Thursday.
+5. **It fits the hours left.** It is judged against all the time left in both windows. If it
+   cannot reach the gate tonight, it is built to a clean checkpoint on the branch and next
+   Thursday finishes it.
 
-At most one new theme a week, or one or two upgrades. The council (`portfolio-design-council`)
+The options that clear the bar form a ranked queue. The runs work down it, and when it is
+empty the second window takes the next planned item, then a passed but unqueued option, then
+the weakest theme's open defects. The council (`portfolio-design-council`)
 reviews the options that clear the bar, weighting the owner's taste: person-led, animated,
 interactive heroes, each a different idea. Retiring a theme is always the owner's call.
+
+## Research
+
+1. **Saved reels.** Every reel in the Portfolio/UI collection not yet in `seen.json`.
+2. **New reels** (owner, 2026-12-06). Scroll hashtag pages (`#portfoliowebsite`,
+   `#portfoliodesign`, `#webdesign`, `#creativewebsite`, `#awwwards`, `#threejs`, `#gsap` and
+   similar), the Reels tab, Explore, and related reels of strong finds. Keep reels that show a
+   real site in motion; skip tool promos, talking heads, AI imagery and template sales. Stop at
+   25 relevant reels or 40 minutes.
+3. **Read-only.** The run never likes, saves, follows, comments, shares or messages.
 
 ## Budget rules
 
@@ -93,8 +107,8 @@ AppleScript and timed out on that permission prompt.) To test the launch without
 | `scripts/weekly/guard.sh` | PreToolUse hook for these runs only (`THEME_SPRINT=1`): enforces the budget rules |
 | `scripts/weekly/schedule.sh` | Installs the Thursday 12:00 job and the one-off window runs |
 | `scripts/weekly/log-sprint.sh` | Records usage at the start and end of a run, so the cost per window is learned |
-| `scripts/weekly/prompts/thursday.md` | First window: reels, triage against the bar, plan, build |
-| `scripts/weekly/prompts/sprint.md` | Second window: continue, verify, gate, ship |
+| `scripts/weekly/prompts/thursday.md` | First window: saved and new reels, triage against the bar, ranked queue, build |
+| `scripts/weekly/prompts/sprint.md` | Second window: continue down the queue, verify, gate, ship, take the next item |
 
 Local, never committed:
 - `~/.config/portfolio-weekly/config.env`: `IG_SAVED_URL`, the saved collection's URL.
@@ -105,9 +119,9 @@ Local, never committed:
 ## Shipping
 
 Runs work on the branch `weekly/<plan date>`. Work goes to `main` (and so to koushik.io) when
-it passes the council gate: composite 95 or more, no seat below 80. The owner's decision of
-2026-11-22 also allows shipping after five fix rounds if no seat is below 80; the scores are
-recorded either way. Anything that does not pass stays on the branch with its fix list.
+it passes the council gate: **composite 90 or more, no seat below 80** (the owner's bar from
+2026-12-06; it was 95 before). A run gets up to five fix rounds to reach it, and the scores of
+every round are recorded. Anything that does not pass stays on the branch with its fix list.
 
 ## Operating it
 
