@@ -3,7 +3,7 @@
 # (docs/weekly-theme-sprints.md).
 #
 #   schedule.sh install              Thursday 12:00 check, every week
-#   schedule.sh add-run MODE EPOCH   one run (first|second) at that local time;
+#   schedule.sh add-run MODE EPOCH   one run (first|second|third) at that local time;
 #                                    the job removes itself after it fires
 #   schedule.sh list                 installed jobs and pending runs
 #   schedule.sh clear-runs [MODE]    remove pending runs (all, or one mode)
@@ -46,7 +46,7 @@ case "${1:-}" in
       /bin/bash "$here/launch.sh" check
     echo "installed: Thursday 12:00 check" ;;
   add-run)
-    mode="${2:?first|second}"; epoch="${3:?epoch}"
+    mode="${2:?first|second|third}"; epoch="${3:?epoch}"
     "$0" clear-runs "$mode" >/dev/null
     label="$prefix.run.$mode.$epoch"
     cal="<dict><key>Month</key><integer>$(date -r "$epoch" +%-m)</integer><key>Day</key><integer>$(date -r "$epoch" +%-d)</integer><key>Hour</key><integer>$(date -r "$epoch" +%-H)</integer><key>Minute</key><integer>$(date -r "$epoch" +%-M)</integer></dict>"

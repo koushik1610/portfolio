@@ -1,4 +1,4 @@
-# Thursday second window: continue the build until the deadline
+# Thursday second or third window: continue the build until the deadline
 
 You run unattended. Nobody answers questions. The full process is
 `docs/weekly-theme-sprints.md`. Read it first, then `CLAUDE.md` and tonight's plan: the

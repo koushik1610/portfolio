@@ -70,7 +70,9 @@ interactive heroes, each a different idea. Retiring a theme is always the owner'
 ## Owner brief
 
 To set a night's work by hand, put `owner-brief.md` in `.hallmark/weekly/<Thursday's date>/`
-(local, never committed). Both windows then follow it instead of researching and triaging.
+(local, never committed). Every window then follows it instead of researching and triaging.
+A line `Windows: 3` in the brief adds a third window before the usual two (13:30 for a 05:00
+reset).
 The usage guard still applies.
 
 ## Budget rules

@@ -5,12 +5,12 @@ Reads the usage JSON from scripts/weekly/usage.sh on stdin and the window log
 (one JSON object per finished run) from $SPRINT_LOG, default
 ~/.local/state/claude-cost/sprints.jsonl. Prints:
 
-  {"mode": "build" | "research", "windows": 0..2, "per_window_pct": x,
+  {"mode": "build" | "research", "windows": 0..3, "per_window_pct": x,
    "remaining_pct": y, "reason": "..."}
 
 Rules (docs/weekly-theme-sprints.md, "Budget rules"):
 - Plan up to CEILING_PCT of the weekly limit. The guard hook stops work at 98%.
-- At most MAX_WINDOWS windows, the last two before the weekly reset.
+- At most MAX_WINDOWS windows, the last ones before the weekly reset.
 - per_window_pct is the median weekly-percent cost of logged runs, or
   DEFAULT_WINDOW_PCT until three runs are logged.
 - With no window affordable the mode is "research": review the reels and plan only.
@@ -22,7 +22,7 @@ import sys
 
 CEILING_PCT = 95.0
 DEFAULT_WINDOW_PCT = 15.0
-MAX_WINDOWS = 2
+MAX_WINDOWS = int(os.environ.get("MAX_WINDOWS", "2"))  # launch.sh sets it
 
 
 def per_window_pct(log_path: str) -> float:
