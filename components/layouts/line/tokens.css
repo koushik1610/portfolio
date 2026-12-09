@@ -1,0 +1,21 @@
+/* line tokens: Hallmark custom scaffold. A tilt-shift model factory photographed on butter-yellow paper: yellow ground, powder-blue machines, navy ink, tomato only on the bottleneck and the finished drafts. */
+:root[data-theme="line"] {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display: clamp(2.75rem, 7.2vw, 7rem); --text-section: clamp(1.875rem, 2.4vw + 0.9rem, 3.25rem); --text-title: clamp(1.25rem, 0.6vw + 1rem, 1.5rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 120px; --section-gap-l: 152px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  /* paper is hex because the 3D scene reads it as its own background. */
+  --color-paper: #f5cb62; --color-paper-2: #bfdbe4; --color-paper-3: #fffdf7;
+  --color-ink: #1b2547; --color-ink-2: #2c375c; --color-muted: #3a4264;
+  --color-rule: rgb(27 37 71 / 0.28); --color-rule-inv: rgb(255 253 247 / 0.3);
+  --color-accent: #1f3a93; --color-accent-deep: #172c72; --color-accent-ink: #fffdf7; --color-focus: #1b2547;
+  --color-hot: #b8301b; --color-inv: #fffdf7; --color-inv-muted: #d5dcee; --color-shade: rgb(60 40 5 / 0.16);
+  --font-display: var(--nf-bevan), "Bevan", "Rockwell", Georgia, serif; --font-body: var(--nf-radio-canada), "Radio Canada", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --radius-card: 14px; --radius-pill: 10px; --rule-hair: 1px; --shadow-card: 0 18px 40px -18px var(--color-shade);
+  --tracking-display: -0.01em; --display-weight: 400;
+}

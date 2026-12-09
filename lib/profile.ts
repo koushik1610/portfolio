@@ -287,6 +287,18 @@ export const TOXIC_COMBINATION_EXAMPLE = {
   path: "Together, one privilege-escalation path",
 } as const;
 
+/* The attack-research pipeline as its stages, restated from
+   PROJECTS.attack-research-pipeline (PR2, PR2m) and nothing else. It has no cycle
+   times and no rates on purpose: none are published, so a theme that animates
+   it must say its timings are illustrative. */
+export const PIPELINE_STAGES = [
+  { id: "bulletins", plate: "Bulletins", title: "Bulletins come in", text: "Public bulletins and research blogs, read for new AWS, GCP, Docker, and Kubernetes attack techniques." },
+  { id: "triage", plate: "Triage", title: "A cheap model triages", text: "It sorts what came in, so only new attack techniques move down the line." },
+  { id: "analysis", plate: "Analysis", title: "A stronger model analyzes", text: "It turns each technique into a draft baseline control." },
+  { id: "review", plate: "Human review", title: "Every draft waits for a human", text: "Nothing becomes a control until a person has reviewed it." },
+  { id: "controls", plate: "Draft controls", title: "Draft controls come out", text: "A partner detection team adopted the staged design for their own workflow." },
+] as const;
+
 /** The revision every surface was written against: the Ascend master's lock. */
 export const CONTENT_REVISION = { label: "Rev. Nov 2026", master: "Ascend master v8, locked 2026-11-05" } as const;
 
