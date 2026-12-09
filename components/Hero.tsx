@@ -43,6 +43,7 @@ const HEROES: Record<ThemeSlug, ComponentType> = {
   helix: dynamic(() => import("./layouts/helix/HelixHero"), { ssr: false, loading: Placeholder }),
   deck: dynamic(() => import("./layouts/deck/DeckHero"), { ssr: false, loading: Placeholder }),
   badge: dynamic(() => import("./layouts/badge/BadgeHero"), { ssr: false, loading: Placeholder }),
+  rack: dynamic(() => import("./layouts/rack/RackHero"), { ssr: false, loading: Placeholder }),
   line: dynamic(() => import("./layouts/line/LineHero"), { ssr: false, loading: Placeholder }),
 };
 

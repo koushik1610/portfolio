@@ -7,14 +7,13 @@
    visible edge. All motion comes from sim.ts and from the scroll position. */
 
 import {
-  BufferGeometry, BoxGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide,
+  BufferGeometry, BoxGeometry, CanvasTexture, Color, ConeGeometry, DirectionalLight, DoubleSide,
   Float32BufferAttribute, Group, HalfFloatType, HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh,
   MeshBasicMaterial, MeshStandardMaterial, Object3D, OrthographicCamera, PCFShadowMap, PerspectiveCamera, PlaneGeometry,
   Scene, ShadowMaterial, ShaderMaterial, SphereGeometry, SRGBColorSpace, Texture, TorusGeometry, Vector2, Vector3,
-  WebGLRenderer, WebGLRenderTarget, Matrix4, Euler, MathUtils, type Material,
+  WebGLRenderer, WebGLRenderTarget, MathUtils, type Material,
 } from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { Kit } from "@/components/layouts/_shared/kit";
 import { ASIDE_FOR, STATIONS, step, type Sim, type StationId } from "./sim";
 
 /* ── Palette ─────────────────────────────────────────────────────────────── */
@@ -29,51 +28,6 @@ const X = { source: -23.4, belt: [-21, -11, 2, 15], triage: -12.5, analysis: 0, 
 const STATION_X: Record<StationId, number> = { triage: X.triage, analysis: X.analysis, review: X.review };
 const DECK = 0.95; // belt height
 const OFFSETS: Record<StationId, number[]> = { triage: [0, -1.5, 1.5], analysis: [0, -3, 3], review: [0, -3.7, 3.7] };
-
-/* ── A tiny kit ──────────────────────────────────────────────────────────── */
-type At = { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number };
-
-class Kit {
-  private parts: BufferGeometry[] = [];
-  add(geo: BufferGeometry, color: string, at: At = {}): this {
-    const g = geo.index ? geo.toNonIndexed() : geo;
-    for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "normal") g.deleteAttribute(k);
-    g.applyMatrix4(new Matrix4().makeRotationFromEuler(new Euler(at.rx ?? 0, at.ry ?? 0, at.rz ?? 0)).setPosition(at.x ?? 0, at.y ?? 0, at.z ?? 0));
-    const c = new Color(color);
-    const n = g.attributes.position.count;
-    const a = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
-    g.setAttribute("color", new Float32BufferAttribute(a, 3));
-    this.parts.push(g);
-    return this;
-  }
-  /** A rounded box with its BOTTOM at y. */
-  box(w: number, h: number, d: number, color: string, at: At = {}, r = 0.08) {
-    const rr = Math.min(r, w / 2.01, h / 2.01, d / 2.01);
-    return this.add(rr < 0.02 ? new BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, rr), color, { ...at, y: (at.y ?? 0) + h / 2 });
-  }
-  /** A cylinder with its BOTTOM at y. */
-  cyl(r: number, h: number, color: string, at: At = {}, r2 = r, seg = 22) {
-    return this.add(new CylinderGeometry(r2, r, h, seg), color, { ...at, y: (at.y ?? 0) + h / 2 });
-  }
-  /** A cylinder lying on its side, centred. */
-  roll(r: number, len: number, color: string, at: At & { along?: "x" | "z" } = {}, seg = 24) {
-    const q = at.along === "x" ? { rz: Math.PI / 2 } : { rx: Math.PI / 2 };
-    return this.add(new CylinderGeometry(r, r, len, seg), color, { ...at, ...q });
-  }
-  ball(r: number, color: string, at: At = {}) { return this.add(new SphereGeometry(r, 18, 14), color, at); }
-  mesh(mat: Material): Mesh {
-    const m = new Mesh(this.geo(), mat);
-    m.castShadow = m.receiveShadow = true;
-    return m;
-  }
-  geo(): BufferGeometry {
-    const g = mergeGeometries(this.parts, false)!;
-    this.parts.forEach((p) => p.dispose());
-    this.parts = [];
-    return g;
-  }
-}
 
 function person(k: Kit, x: number, z: number, shirt: string, y = 0) {
   k.cyl(0.3, 0.62, C.navy, { x, y, z }, 0.26, 14).cyl(0.33, 0.62, shirt, { x, y: y + 0.6, z }, 0.22, 14).ball(0.25, C.skin, { x, y: y + 1.44, z });

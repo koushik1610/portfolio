@@ -19,6 +19,7 @@ import "@/components/layouts/helix/tokens.css";
 import "@/components/layouts/deck/tokens.css";
 import "@/components/layouts/badge/tokens.css";
 import "@/components/layouts/line/tokens.css";
+import "@/components/layouts/rack/tokens.css";
 import "./resume/tokens.css";
 import "./globals.css";
 
