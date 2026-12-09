@@ -14,6 +14,10 @@ A PreToolUse guard (`scripts/weekly/guard.sh`) enforces the budget:
   Stop at once.
 Never work around the guard. Never start new work after the weekly reset.
 
+**Owner brief.** If the newest `.hallmark/weekly/<date>/` folder is dated today or yesterday
+and holds `owner-brief.md`, run step 1, then resume the brief from its Status section and its
+handoff. Where the two disagree, the brief wins. Finish with steps 7 and 8.
+
 ## Steps
 
 1. Run `scripts/weekly/log-sprint.sh start`.

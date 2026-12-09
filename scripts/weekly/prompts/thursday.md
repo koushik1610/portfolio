@@ -11,6 +11,11 @@ outcome only when no option clears the bar. When options do clear it, use the wh
 A PreToolUse guard (`scripts/weekly/guard.sh`) watches usage. If a tool call comes back
 with "SPRINT GUARD", write the handoff, commit what is safe on the branch, and stop.
 
+**Owner brief.** If the newest `.hallmark/weekly/<date>/` folder is dated today or yesterday
+and holds `owner-brief.md`, the owner has set tonight's work. Do step 1, then follow the brief
+instead of steps 2 to 5. Where the two disagree, the brief wins. The guard always applies.
+Before you stop, write the handoff and run `scripts/weekly/log-sprint.sh end "<summary>"`.
+
 ## 1. Budget and carry-over (5 minutes)
 
 1. Run `scripts/weekly/log-sprint.sh start` and `scripts/weekly/usage.sh --human`.

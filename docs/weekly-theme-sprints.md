@@ -67,6 +67,12 @@ interactive heroes, each a different idea. Retiring a theme is always the owner'
    25 relevant reels or 40 minutes.
 3. **Read-only.** The run never likes, saves, follows, comments, shares or messages.
 
+## Owner brief
+
+To set a night's work by hand, put `owner-brief.md` in `.hallmark/weekly/<Thursday's date>/`
+(local, never committed). Both windows then follow it instead of researching and triaging.
+The usage guard still applies.
+
 ## Budget rules
 
 1. **Never past 100%.** Windows are planned up to 95% of the week. At 93% of the week or of the
