@@ -14,7 +14,7 @@ import { ContactLabel } from "@/components/icons/SiteIcon";
 const BASELINE = projectById("baseline");
 const STOPS = [
   { id: "chassis", project: BASELINE, title: "The chassis is the AWS baseline", extra: "Everything else bolts to it." },
-  { id: "memory", project: projectById("security-mcp"), title: "The vault is the security MCP", extra: null },
+  { id: "memory", project: projectById("security-mcp"), title: "The vault holds the rules AI agents read", extra: null },
   { id: "accelerators", project: projectById("attack-research-pipeline"), title: "The accelerators research attacks", extra: null },
   { id: "controller", project: projectById("iam-review"), title: "The controller reviews IAM policies", extra: null },
 ] as const;

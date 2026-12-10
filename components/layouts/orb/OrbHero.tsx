@@ -12,16 +12,14 @@ import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 
 const DECISION = decisionById("d-04");
 const AREAS = [
-  { name: "Detection engineering", id: "baseline" },
-  { name: "IAM privilege analysis", id: "iam-review" },
-  { name: "AI security tooling", id: "security-mcp" },
-  { name: "Cloud attack paths", id: "toxic-combinations" },
-  { name: "Security research", id: "attack-research-pipeline" },
+  { name: "Cloud detection", id: "baseline" },
+  { name: "AI agent security", id: "agent-controls" },
+  { name: "Secure by default", id: "security-mcp" },
+  { name: "Identity and access", id: "iam-review" },
+  { name: "Security reviews", id: "review-assistant" },
 ].map((a) => ({ name: a.name, text: projectById(a.id).prose.medium }));
-const FIGURES = [STATS.signatures, STATS.awsDetectionScope, STATS.escalationPaths, STATS.cloudYears];
+const FIGURES = [STATS.signatures, STATS.awsDetectionScope, STATS.newDetections, STATS.cloudYears];
 const SECTIONS = [["Home", "#orb-main"], ["Work", "#work"], ["About", "#about-bio"], ["Contact", "#contact"]] as const;
-const WORK = ["baseline", "iam-review", "attack-research-pipeline", "security-mcp"].map(projectById);
-const REST = PROJECTS.filter((p) => !WORK.includes(p));
 const nth = (i: number) => String(i + 1).padStart(2, "0");
 
 export default function OrbHero() {
@@ -60,7 +58,7 @@ export default function OrbHero() {
           <section id="about-bio" className="ath-bio-section" aria-labelledby="orb-about-h">
             <div>
               <p className="ath-bio-label">About</p>
-              <h2 id="orb-about-h" className="ath-bio-quote">Security systems that <em>find what others miss</em> and hold under pressure.</h2>
+              <h2 id="orb-about-h" className="ath-bio-quote">Cloud defenses built to hold, and <em>tested until they do</em>.</h2>
             </div>
             <div>
               <p className="ath-bio-text">{IDENTITY.bio.full}</p>
@@ -97,7 +95,7 @@ export default function OrbHero() {
         <section id="work" className="ath-projects-section" aria-labelledby="orb-work-h">
           <div className="ath-projects-inner">
             <div className="ath-projects-header"><h2 id="orb-work-h" className="ath-projects-title">Selected Work</h2></div>
-            {[...WORK, ...REST].map((p, i) => (
+            {PROJECTS.map((p, i) => (
               <div key={p.id} className="ath-project-row">
                 <span className="ath-proj-num" aria-hidden="true">{nth(i)}</span>
                 <div className="ath-proj-info">

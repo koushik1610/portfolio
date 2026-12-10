@@ -61,7 +61,7 @@ export default function LineHero() {
                 <div className="ln-card__in">
                   <h2 id={`ln-${s.id}-h`}>{s.title}</h2>
                   <p>{s.text}</p>
-                  {i === 0 ? <p>This is my {PIPELINE.name.toLowerCase()}, built as a model plant. Attacks go in as bugs, and controls come out as locks.</p> : null}
+                  {i === 0 ? <p>This is my attack-research pipeline, built as a model plant. Attacks go in as bugs, and controls come out as locks.</p> : null}
                   {s.extra ? <p className="ln-hook">{s.extra}</p> : null}
                 </div>
               </div>
