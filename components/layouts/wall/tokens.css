@@ -1,4 +1,4 @@
-/* wall tokens: Hallmark custom scaffold. A dark hall of lit screens: near-black ground, white type, one electric blue at the far end, on Email and on the way out. */
+/* wall tokens: Hallmark custom scaffold. A wall of screens in a cobalt room: cobalt and white for everything, and red only where the attack is. */
 :root[data-theme="wall"] {
   color-scheme: dark;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
@@ -6,14 +6,14 @@
   --text-display: clamp(3rem, 7.6vw, 8rem); --text-section: clamp(2rem, 3vw + 0.75rem, 3.75rem); --text-title: clamp(1.25rem, 0.6vw + 1rem, 1.625rem); --text-lead: clamp(1.125rem, 0.45vw + 1rem, 1.4375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(70% 0.17 27); --color-success: oklch(75% 0.13 160);
+  --color-error: #ff3b22; --color-success: #dbe2ff;
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: #08080f; --color-paper-2: #12121d; --color-paper-3: #181826;
-  --color-ink: #f4f4fb; --color-ink-2: #dcdcee; --color-muted: #a9a9c0;
-  --color-rule: rgb(244 244 251 / 0.24);
-  --color-accent: #3a4dff; --color-accent-deep: #2536e6; --color-accent-ink: #fbfbff; --color-focus: #f4f4fb;
-  --color-blue: #1f2fe0; --color-scrim: rgb(8 8 15 / 0.9); --color-veil: rgb(8 8 15 / 0.72); --color-clear: rgb(8 8 15 / 0);
+  --color-paper: #1b2bd8; --color-paper-2: #eef1ff; --color-paper-3: #1624b8;
+  --color-ink: #fbfcff; --color-ink-2: #e3e8ff; --color-muted: #cdd5ff;
+  --color-rule: rgb(255 255 255 / 0.3);
+  --color-accent: #fbfcff; --color-accent-deep: #dfe5ff; --color-accent-ink: #1624b8; --color-focus: #fbfcff;
+  --color-cobalt: #1b2bd8; --color-navy: #0d1466; --color-navy-2: #39419a; --color-red: #ff3b22; --color-panel: rgb(13 20 102 / 0.9); --color-clear: rgb(27 43 216 / 0);
   --font-display: var(--nf-epilogue), "Epilogue", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
   --radius-card: 4px; --radius-pill: 6px; --rule-hair: 1px; --tracking-display: -0.03em; --display-weight: 800;
 }

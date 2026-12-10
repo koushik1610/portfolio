@@ -1,481 +1,392 @@
-/* A security appliance: the server, sealed, with a key vault, a signed
-   controller and a gate, inside a dome that attacks break on. Modelled from the proportions of published photographs of
-   eight-accelerator machines: a drive front, a wall of fans, two processors
-   between banks of memory, and a tray of eight tall heatsinks above them. No
-   maker's marks: it is nobody's machine, and it is not Yahoo's.
-
-   Loaded only by this theme, after first paint (Teardown.tsx). The canvas is
-   transparent, so the name in the page shows behind the machine. */
+/* The Heist. A house of five floors cut open like a doll's house, with the owner
+   looking over the roof. A burglar climbs down through it and is caught on each
+   floor by a different piece of his work. Built here from simple parts; the only
+   picture is the owner's photograph. rules.ts decides who is where. */
 
 import {
-  BoxGeometry, BufferGeometry, CapsuleGeometry, Color, ConeGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, IcosahedronGeometry, LineBasicMaterial, LineSegments, Quaternion, RingGeometry, Shape, SphereGeometry, WireframeGeometry, CylinderGeometry, DirectionalLight, Group, HemisphereLight, InstancedMesh, LinearFilter, MathUtils,
-  Mesh, MeshBasicMaterial, MeshStandardMaterial, NeutralToneMapping, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry,
-  PMREMGenerator, Scene, ShadowMaterial, SRGBColorSpace, Texture, TorusGeometry, Vector3, WebGLRenderer,
+  BoxGeometry, CanvasTexture, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedMesh, MathUtils,
+  Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, SphereGeometry, SRGBColorSpace,
+  TorusGeometry, Vector3, WebGLRenderer, type Material,
 } from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Kit } from "@/components/layouts/_shared/kit";
-import { GATE_AT, LAYERS, LANES, STOPS, between, clamp01, createPulses, litAt, offsetAt, stepPulses, type Layer } from "./machine";
+import type { StageActor } from "@/components/layouts/_shared/useScrollStage";
+import { CATCH, FLOORS, HATCH, ROOF, STOREY, burglarAt, floorY, smooth } from "./rules";
 
 const C = {
-  zinc: "#c9d0d0", zincDark: "#8f9a9c", shell: "#2b3235", shell2: "#434c50", black: "#14181a", pcb: "#10483a", pcb2: "#0c3a2f",
-  alu: "#dde2e2", copper: "#c4693a", gold: "#d9aa4c", chip: "#1d2224", white: "#f2f4f1", hot: "#f04e14",
+  cream: "#fff1dc", creamDark: "#ecd3b4", wine: "#5a1030", ink: "#2b0a1c", pink: "#f5a3bb", pinkDeep: "#e77a9b", rose: "#ff6f91",
+  mustard: "#f4b731", mustardDark: "#cf8f12", teal: "#1c8f8c", tealDark: "#0f5f62", lilac: "#b9a1e8", lilacDark: "#8468c4", sky: "#7cc8f0", skyDark: "#3d8fc4",
+  vault: "#7a1740", steel: "#c9d0d8", steelDark: "#7d8894", gold: "#ffc93c", red: "#e3202f", redDark: "#a50f22", black: "#231a22", white: "#fffaf2", green: "#3f8f5f", leaf: "#2f7a54", wood: "#b9713f",
 };
+const W = 8.4;            // half the house's width
+const D = 6.4;            // its depth; the front is z = 0
+const LAMPS = 57;
+const BARS = 16;
 
-/* ── Parts ───────────────────────────────────────────────────────────────── */
-/* Two kits a layer: m is bare metal, p is paint, plastic and board. */
-interface Part { m: Kit; p: Kit }
-const part = (): Part => ({ m: new Kit(), p: new Kit() });
-
-/** A shield, standing up, its middle at 0, about 2 tall before scale. */
-function shield(s: number, depth: number): ExtrudeGeometry {
-  const p = new Shape();
-  p.moveTo(0, 1); p.lineTo(0.82, 0.72); p.lineTo(0.82, 0.02); p.bezierCurveTo(0.82, -0.55, 0.42, -0.88, 0, -1.05);
-  p.bezierCurveTo(-0.42, -0.88, -0.82, -0.55, -0.82, 0.02); p.lineTo(-0.82, 0.72); p.lineTo(0, 1);
-  const g = new ExtrudeGeometry(p, { depth: depth / s, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 10 });
-  g.scale(s, s, s);
-  return g;
-}
-/** A shield with a keyhole in it, facing +z. */
-function crest(k: Kit, x: number, y: number, z: number, s: number, face: string, hole: string) {
-  k.add(shield(s, 0.1), face, { x, y, z });
-  k.roll(0.2 * s, 0.06, hole, { x, y: y + 0.18 * s, z: z + 0.2 }, 20).box(0.17 * s, 0.62 * s, 0.06, hole, { x, y: y - 0.42 * s, z: z + 0.2 }, 0);
-}
-/** A padlock, facing +z, its bottom at y. */
-function padlock({ m, p }: Part, x: number, y: number, z: number, s: number) {
-  p.box(1.2 * s, 0.95 * s, 0.5 * s, C.hot, { x, y, z }, 0.1 * s).roll(0.14 * s, 0.06, C.black, { x, y: y + 0.55 * s, z: z + 0.26 * s }, 16).box(0.1 * s, 0.34 * s, 0.06, C.black, { x, y: y + 0.18 * s, z: z + 0.25 * s }, 0);
-  m.add(new TorusGeometry(0.36 * s, 0.1 * s, 12, 24, Math.PI), C.alu, { x, y: y + 1.1 * s, z });
-  for (const d of [-0.36, 0.36]) m.cyl(0.1 * s, 0.25 * s, C.alu, { x: x + d * s, y: y + 0.88 * s, z }, 0.1 * s, 12);
-}
-
-function chassis({ m, p }: Part) {
-  m.box(8.8, 0.12, 5.5, C.zinc, {}, 0.02);
-  /* Near and far walls stop low, so the open machine shows its inside. */
-  for (const z of [-2.72, 2.72]) {
-    p.box(8.8, 1.25, 0.1, C.shell, { z }, 0.02);
-    m.box(8.8, 0.06, 0.16, C.zincDark, { y: 1.25, z }, 0.01);
-    for (let i = 0; i < 9; i++) m.roll(0.05, 0.16, C.alu, { x: -4 + i, y: 0.62, z }, 12);
+/* ── The house ───────────────────────────────────────────────────────────── */
+function house(k: Kit) {
+  const walls = [C.vault, C.sky, C.lilac, C.teal, C.mustard];
+  const floors = ["#4a0c28", C.skyDark, C.lilacDark, C.tealDark, C.mustardDark];
+  for (let i = 0; i < FLOORS; i++) {
+    const y = floorY(i);
+    k.box(W * 2, STOREY - 0.4, 0.3, walls[i], { y, z: -D }, 0);
+    k.box(W * 2, 0.9, 0.12, floors[i], { y, z: -D + 0.2 }, 0);
+    for (const s of [-1, 1]) k.box(0.3, STOREY - 0.4, D, walls[i], { x: s * (W - 0.15), y, z: -D / 2 }, 0);
+    /* The slab above, with the hatch the burglar drops through. */
+    const h = HATCH[FLOORS - 1 - i];
+    const top = y + STOREY - 0.4;
+    const a = h - 1.1, b = h + 1.1;
+    k.box(a + W, 0.4, D, floors[Math.min(FLOORS - 1, i + 1)], { x: (a - W) / 2, y: top, z: -D / 2 }, 0);
+    k.box(W - b, 0.4, D, floors[Math.min(FLOORS - 1, i + 1)], { x: (b + W) / 2, y: top, z: -D / 2 }, 0);
+    k.box(2.2, 0.4, D - 2.6, floors[Math.min(FLOORS - 1, i + 1)], { x: h, y: top, z: -D + (D - 2.6) / 2 }, 0);
+    /* Its cut edge, in cream. */
+    k.box(W * 2 + 0.9, 0.5, 0.26, C.cream, { y: top - 0.05, z: 0.13 }, 0.04);
+    /* A ladder down through the hatch. */
+    for (const dx of [-0.5, 0.5]) k.box(0.12, STOREY + 0.5, 0.12, C.wood, { x: h + dx, y, z: -1.5 }, 0);
+    for (let r = 0; r < 9; r++) k.box(1, 0.1, 0.1, C.wood, { x: h, y: y + 0.5 + r * 0.6, z: -1.5 }, 0);
   }
-  p.box(0.1, 1.25, 5.5, C.shell, { x: 4.35 }, 0.02);
-  /* Four power supplies along the back. */
-  for (let i = 0; i < 4; i++) {
-    const z = -1.98 + i * 1.32;
-    m.box(1.55, 1.05, 1.16, C.zincDark, { x: 3.5, y: 0.12, z }, 0.03).box(0.06, 0.94, 1.04, C.alu, { x: 4.42, y: 0.18, z }, 0.01);
-    for (let k = 0; k < 6; k++) p.box(0.03, 0.06, 0.8, C.black, { x: 4.46, y: 0.28 + k * 0.13, z: z - 0.06 }, 0);
-    p.box(0.22, 0.12, 0.34, C.shell2, { x: 4.54, y: 0.95, z }, 0.04);
+  /* The outer shell. */
+  for (const s of [-1, 1]) {
+    k.box(0.6, ROOF + 1, D + 0.4, C.cream, { x: s * (W + 0.3), z: -D / 2 }, 0.06);
+    for (let i = 0; i < FLOORS; i++) k.box(0.2, 2, 1.6, C.wine, { x: s * (W + 0.62), y: floorY(i) + 1.6, z: -2.4 }, 0.04).box(0.3, 0.2, 2, C.creamDark, { x: s * (W + 0.68), y: floorY(i) + 1.4, z: -2.4 }, 0.03);
   }
-  /* The front: sixteen drives in two rows under a vent, and two handles. */
-  p.box(0.14, 2.95, 5.5, C.shell, { x: -4.4 }, 0.03);
-  for (let r = 0; r < 2; r++) for (let i = 0; i < 8; i++) {
-    const z = -2.2 + i * 0.63;
-    const y = 0.22 + r * 0.76;
-    p.box(0.14, 0.68, 0.56, C.shell2, { x: -4.5, y, z }, 0.03).box(0.06, 0.5, 0.3, C.black, { x: -4.57, y: y + 0.12, z: z - 0.06 }, 0.02);
-    m.box(0.07, 0.56, 0.06, C.alu, { x: -4.6, y: y + 0.06, z: z + 0.2 }, 0.02);
-    p.box(0.07, 0.05, 0.05, C.white, { x: -4.6, y: y + 0.04, z: z - 0.18 }, 0);
-  }
-  for (let r = 0; r < 8; r++) for (let i = 0; i < 26; i++) p.box(0.05, 0.085, 0.13, C.black, { x: -4.46, y: 1.86 + r * 0.125, z: -2.42 + i * 0.194 + (r % 2) * 0.05 }, 0);
-  for (const z of [-2.95, 2.95]) {
-    m.box(0.14, 2.95, 0.36, C.zincDark, { x: -4.4, z }, 0.03).box(0.5, 0.14, 0.14, C.alu, { x: -4.7, y: 0.75, z }, 0.04).box(0.5, 0.14, 0.14, C.alu, { x: -4.7, y: 2.05, z }, 0.04).box(0.14, 1.44, 0.14, C.alu, { x: -4.95, y: 0.75, z }, 0.05);
-  }
-  p.cyl(0.08, 0.05, C.hot, { x: -4.5, y: 2.86, z: 2.4 });
-  for (const x of [-3.6, 3.6]) for (const z of [-2.2, 2.2]) p.cyl(0.24, 0.16, C.black, { x, y: -0.16, z });
+  k.box(W * 2 + 1.4, ROOF + 0.8, 0.4, C.cream, { z: -D - 0.3 }, 0.04);
+  k.box(W * 2 + 2, 0.9, D + 1.6, C.creamDark, { y: -0.9, z: -D / 2 + 0.3 }, 0.1);
+  /* The roof. */
+  k.box(W * 2 + 1.6, 0.34, 0.5, C.wine, { y: ROOF + 0.9, z: -D - 0.3 }, 0.04);
+  for (const s of [-1, 1]) k.box(0.9, 0.34, D + 1, C.wine, { x: s * (W + 0.3), y: ROOF + 0.9, z: -D / 2 }, 0.04);
+  k.box(2, 1.4, 1.8, C.steel, { x: 5.4, y: ROOF, z: -4.2 }, 0.1).roll(0.6, 0.2, C.steelDark, { x: 5.4, y: ROOF + 0.75, z: -3.24 });
+  k.cyl(0.7, 2, C.wood, { x: 2.9, y: ROOF + 0.9, z: -5 }, 0.7, 20).add(new ConeGeometry(0.95, 0.8, 20), C.wine, { x: 2.9, y: ROOF + 3.2, z: -5 });
+  for (const [dx, dz] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) k.box(0.12, 1, 0.12, C.wine, { x: 2.9 + dx, y: ROOF, z: -5 + dz }, 0);
+  for (const s of [-1.3, 1.3]) k.box(0.2, 0.5, 3, C.steel, { x: HATCH[0] + s, y: ROOF, z: -1.6 }, 0.02);
+
+  alarms(k, floorY(4)); keys(k, floorY(3)); pair(k, floorY(2)); agents(k, floorY(1)); vault(k, floorY(0));
+  street(k);
 }
 
-function fans({ m, p }: Part) {
-  for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) {
-    const at = fanAt(r, i);
-    for (const d of [-0.58, 0.58]) p.box(0.62, 1.24, 0.06, C.black, { x: at.x, y: at.y - 0.62, z: at.z + d }, 0.01);
-    for (const d of [-0.6, 0.56]) p.box(0.62, 0.06, 1.2, C.black, { x: at.x, y: at.y + d, z: at.z }, 0.01);
-    for (const x of [-0.28, 0.28]) m.add(new TorusGeometry(0.55, 0.045, 10, 40), C.zincDark, { x: at.x + x, y: at.y, z: at.z, ry: Math.PI / 2 });
-    p.box(0.03, 0.5, 0.06, C.hot, { x: at.x - 0.31, y: at.y + 0.1, z: at.z + 0.5 }, 0);
+/* Floor 4: the alarms. */
+function alarms(k: Kit, y: number) {
+  for (const x of [-3.4, -2, 4.4]) {
+    k.box(1.2, 3, 1.1, C.wine, { x, y, z: -5 }, 0.08);
+    for (let i = 0; i < 5; i++) k.box(0.9, 0.28, 0.06, i % 2 ? C.gold : C.cream, { x, y: y + 0.4 + i * 0.5, z: -4.43 }, 0.02);
   }
-  m.box(0.1, 2.6, 5.2, C.zinc, { x: -2.98, y: 0.14 }, 0.01);
+  k.box(2.6, 0.2, 1.2, C.cream, { x: 6.3, y: y + 1.3, z: -4.6 }, 0.05).box(0.2, 1.3, 1, C.cream, { x: 5.3, y, z: -4.6 }, 0.03).box(0.2, 1.3, 1, C.cream, { x: 7.3, y, z: -4.6 }, 0.03);
+  k.box(1.3, 0.9, 0.12, C.ink, { x: 6.3, y: y + 1.7, z: -4.7 }, 0.04).box(1.1, 0.7, 0.04, C.sky, { x: 6.3, y: y + 1.8, z: -4.62 }, 0.02);
 }
-const fanAt = (r: number, i: number) => ({ x: -3.5, y: 0.8 + r * 1.27, z: -1.92 + i * 1.28 });
-
-function board({ m, p }: Part) {
-  p.box(5.3, 0.1, 5.1, C.pcb, { x: -0.15, y: 0.34 }, 0.02);
-  for (const x of [-2.6, -0.15, 2.3]) for (const z of [-2.3, 2.3]) m.cyl(0.09, 0.24, C.gold, { x, y: 0.12, z });
-  for (const z of [-1.28, 1.28]) {
-    m.box(1.2, 0.1, 1.36, C.copper, { x: -0.9, y: 0.44, z }, 0.01).box(1.3, 0.12, 1.46, C.alu, { x: -0.9, y: 0.54, z }, 0.01);
-    for (let i = 0; i < 15; i++) m.box(0.032, 0.52, 1.42, C.alu, { x: -1.5 + i * 0.086, y: 0.66, z }, 0);
-    for (const x of [-1.42, -0.38]) for (const d of [-0.62, 0.62]) m.cyl(0.07, 0.16, C.zincDark, { x, y: 1.1, z: z + d }, 0.07, 12);
+/* Floor 3: who holds which key. Ten hooks, one for each way to gain access. */
+function keys(k: Kit, y: number) {
+  for (const [x, c] of [[-5.4, C.wine], [-1.9, C.red], [5.6, C.wine]] as const) {
+    k.box(2.2, 3.9, 0.2, C.cream, { x, y, z: -D + 0.3 }, 0.04).box(1.8, 3.6, 0.2, c, { x, y, z: -D + 0.42 }, 0.04).ball(0.16, C.gold, { x: x + 0.62, y: y + 1.8, z: -D + 0.62 });
+    k.box(0.16, 0.34, 0.06, C.ink, { x: x + 0.62, y: y + 1.25, z: -D + 0.56 }, 0);
   }
-  /* Regulators, capacitors, chips and the long slots the accelerators plug into. */
-  for (let i = 0; i < 12; i++) p.box(0.17, 0.13, 0.2, C.chip, { x: -1.95 + i * 0.2, y: 0.44, z: 0.16 }, 0.01).cyl(0.06, 0.18, C.zincDark, { x: -1.95 + i * 0.2, y: 0.44, z: -0.18 }, 0.06, 10);
-  for (let i = 0; i < 8; i++) p.box(0.15, 0.2, 1.1, i % 2 ? C.black : C.pcb2, { x: 1.02 + i * 0.18, y: 0.44, z: -1.5 }, 0.01);
-  m.box(0.72, 0.1, 0.72, C.zincDark, { x: 1.7, y: 0.44, z: 0.3 }, 0.02);
-  for (let i = 0; i < 9; i++) m.box(0.68, 0.16, 0.03, C.alu, { x: 1.7, y: 0.54, z: 0.02 + i * 0.07 }, 0);
-  for (let i = 0; i < 26; i++) m.box(0.5 + ((i * 7) % 5) * 0.25, 0.008, 0.02, C.copper, { x: -1.95 + ((i * 11) % 17) * 0.25, y: 0.441, z: -2.45 + i * 0.19 }, 0);
-}
-
-function memory({ m, p }: Part) {
-  /* The key vault: two sealed boxes with a wheel on each. */
-  for (const z of [-1.28, 1.28]) {
-    const x = 0.4;
-    m.box(1.06, 0.78, 1.9, C.alu, { x, y: 0.46, z }, 0.07).box(1.12, 0.1, 1.96, C.zincDark, { x, y: 1.0, z }, 0.03);
-    m.cyl(0.42, 0.1, C.zinc, { x, y: 1.22, z }, 0.42, 36).add(new TorusGeometry(0.27, 0.045, 10, 30), C.zincDark, { x, y: 1.46, z, rx: Math.PI / 2 }).cyl(0.07, 0.2, C.zincDark, { x, y: 1.3, z });
-    for (let i = 0; i < 3; i++) m.box(0.54, 0.05, 0.06, C.zincDark, { x, y: 1.43, z, ry: (i * Math.PI) / 3 }, 0);
-    for (let i = 0; i < 8; i++) m.cyl(0.035, 0.05, C.zincDark, { x: x + Math.cos(i * 0.785) * 0.36, y: 1.31, z: z + Math.sin(i * 0.785) * 0.36 }, 0.035, 8);
-    p.box(0.34, 0.06, 0.1, C.hot, { x, y: 1.23, z: z + 0.74 }, 0).cyl(0.05, 0.08, C.black, { x: x + 0.3, y: 1.23, z: z - 0.74 }, 0.05, 12);
+  k.box(4.2, 2.5, 0.14, C.wood, { x: 2.1, y: y + 1.7, z: -D + 0.3 }, 0.06);
+  for (let i = 0; i < 10; i++) {
+    const x = 0.5 + (i % 5) * 0.8, yy = y + 3.5 - Math.floor(i / 5) * 1.15;
+    const c = i === 7 ? C.red : C.gold;
+    k.add(new TorusGeometry(0.15, 0.05, 8, 16), c, { x, y: yy, z: -D + 0.46 }).box(0.08, 0.5, 0.08, c, { x, y: yy - 0.64, z: -D + 0.46 }, 0).box(0.18, 0.08, 0.08, c, { x: x + 0.08, y: yy - 0.6, z: -D + 0.46 }, 0);
   }
-  for (const z of [-1.28, 1.28]) for (const x0 of [-2.32]) for (let i = 0; i < 5; i++) {
-    const x = x0 + i * 0.17;
-    p.box(0.05, 0.66, 1.86, C.pcb2, { x, y: 0.48, z }, 0);
-    m.box(0.055, 0.05, 1.8, C.gold, { x, y: 0.44, z }, 0);
-    for (let k = 0; k < 7; k++) p.box(0.1, 0.34, 0.2, C.chip, { x, y: 0.64, z: z - 0.76 + k * 0.255 }, 0.01);
-    p.box(0.11, 0.09, 1.82, C.white, { x, y: 1.07, z }, 0);
-    for (const d of [-1, 1]) p.box(0.1, 0.34, 0.12, C.shell2, { x, y: 0.42, z: z + d }, 0.02);
+  k.box(1.6, 0.8, 1, C.mustard, { x: 4, y, z: -4.6 }, 0.2).box(1.6, 1.4, 0.3, C.mustard, { x: 4, y: y + 0.4, z: -5.1 }, 0.14);
+}
+/* Floor 2: a window left open on one side, a ladder left out on the other. */
+function pair(k: Kit, y: number) {
+  k.box(2.8, 3, 0.16, C.cream, { x: -4.2, y: y + 1.2, z: -D + 0.24 }, 0.04).box(2.3, 2.5, 0.1, "#bfe6ff", { x: -4.2, y: y + 1.45, z: -D + 0.32 }, 0.02);
+  k.box(1.25, 2.5, 0.1, C.cream, { x: -5.75, y: y + 1.45, z: -D + 0.9, ry: 1.1 }, 0.02).box(1, 2.2, 0.12, "#e6f6ff", { x: -5.75, y: y + 1.6, z: -D + 0.9, ry: 1.1 }, 0.02);
+  for (const s of [-1, 1]) k.box(0.6, 3.4, 0.2, C.wine, { x: -4.2 + s * 1.8, y: y + 1, z: -D + 0.4 }, 0.08);
+  for (const dx of [-0.6, 0.6]) k.box(0.14, 4.4, 0.14, C.mustard, { x: 3.4 + dx, y, z: -5, rx: -0.2 }, 0.02);
+  for (let i = 0; i < 6; i++) k.box(1.2, 0.12, 0.12, C.mustard, { x: 3.4, y: y + 0.5 + i * 0.65, z: -4.7 - i * 0.13 }, 0);
+  k.box(2.4, 1.6, 1, C.wine, { x: 6.5, y, z: -5.2 }, 0.08);
+  for (const dy of [0.25, 0.85]) k.box(2, 0.4, 0.06, C.cream, { x: 6.5, y: y + dy, z: -4.68 }, 0.03).ball(0.07, C.gold, { x: 6.5, y: y + dy + 0.2, z: -4.63 });
+  k.cyl(0.4, 0.6, C.red, { x: 6.1, y: y + 1.6, z: -5.2 }, 0.5).add(new SphereGeometry(0.75, 12, 10), C.leaf, { x: 6.1, y: y + 2.7, z: -5.2 });
+}
+/* Floor 1: the AI agents at their desks. */
+function agents(k: Kit, y: number) {
+  for (const x of [-5.2, -2.2, 4.6]) {
+    k.box(2.2, 0.16, 1.2, C.cream, { x, y: y + 1.3, z: -4 }, 0.04);
+    for (const s of [-0.95, 0.95]) k.box(0.16, 1.3, 1, C.cream, { x: x + s, y, z: -4 }, 0.02);
+    k.box(1, 0.7, 0.08, C.ink, { x: x + 0.2, y: y + 1.5, z: -3.9, rx: -0.2 }, 0.03).box(1, 0.06, 0.6, C.steelDark, { x: x + 0.2, y: y + 1.46, z: -4.2 }, 0.02);
+    robot(k, x - 0.1, y + 0.35, -5.1, C.white, C.red, 0.92);
   }
+  k.box(3, 1.7, 0.14, C.cream, { x: 1.2, y: y + 2.8, z: -D + 0.26 }, 0.05);
+  for (let i = 0; i < 16; i++) k.box(0.34, 0.26, 0.06, i < 15 ? C.teal : C.red, { x: 0.15 + (i % 4) * 0.7, y: y + 3 + Math.floor(i / 4) * 0.35, z: -D + 0.36 }, 0.03);
+}
+function robot(k: Kit, x: number, y: number, z: number, body: string, trim: string, s = 1) {
+  k.box(1.1 * s, 1.2 * s, 0.8 * s, body, { x, y: y + 0.5 * s, z }, 0.16).box(0.4 * s, 0.5 * s, 0.4 * s, C.steelDark, { x, y, z }, 0.05).box(0.44 * s, 0.34 * s, 0.06, trim, { x, y: y + 0.95 * s, z: z + 0.42 * s }, 0.04);
+  k.cyl(0.12 * s, 0.2 * s, C.steelDark, { x, y: y + 1.66 * s, z }).box(1.2 * s, 0.86 * s, 0.86 * s, body, { x, y: y + 1.84 * s, z }, 0.2).box(0.96 * s, 0.56 * s, 0.06, C.ink, { x, y: y + 1.98 * s, z: z + 0.43 * s }, 0.06);
+  for (const e of [-0.22, 0.22]) k.ball(0.09 * s, C.sky, { x: x + e * s, y: y + 2.27 * s, z: z + 0.47 * s });
+  k.cyl(0.04 * s, 0.34 * s, C.steelDark, { x, y: y + 2.68 * s, z }).ball(0.12 * s, trim, { x, y: y + 3.08 * s, z });
+  for (const e of [-1, 1]) k.box(0.24 * s, 0.9 * s, 0.28 * s, C.steel, { x: x + e * 0.7 * s, y: y + 0.7 * s, z }, 0.08);
+}
+/* Floor 0: the vault's surround. The door, the gold and the guard move, so they live apart. */
+const DOOR = { x: 3.9, y: 2.55, z: -D + 0.5 };
+function vault(k: Kit, y: number) {
+  k.add(new CylinderGeometry(2.42, 2.42, 0.5, 48), C.steelDark, { x: DOOR.x, y: DOOR.y, z: -D + 0.3, rx: Math.PI / 2 });
+  k.add(new CylinderGeometry(2.1, 2.1, 0.12, 48), "#2b0715", { x: DOOR.x, y: DOOR.y, z: -D + 0.52, rx: Math.PI / 2 });
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; k.ball(0.11, C.steel, { x: DOOR.x + Math.cos(a) * 2.26, y: DOOR.y + Math.sin(a) * 2.26, z: -D + 0.58 }); }
+  for (const x of [-7.2, 7.4]) k.cyl(0.34, 4.8, C.creamDark, { x, y, z: -5.3 }).box(1, 0.3, 1, C.cream, { x, y, z: -5.3 }, 0.04).box(1, 0.3, 1, C.cream, { x, y: y + 4.6, z: -5.3 }, 0.04);
+  k.box(8.6, 0.04, 2, C.red, { x: 0.4, y: y + 0.01, z: -2.6 }, 0);
+  for (const x of [-1.6, 6.7]) k.cyl(0.07, 1.3, C.gold, { x, y, z: -1.4 }).cyl(0.3, 0.08, C.gold, { x, y, z: -1.4 }).ball(0.14, C.gold, { x, y: y + 1.4, z: -1.4 });
+}
+/* Outside: a street, some planting, and the burglar's van. */
+function street(k: Kit) {
+  for (const [x, z, s] of [[-11.4, 0.8, 1.3], [-13.2, -2, 1.8], [11.2, 0.6, 1.2], [12.8, -2.4, 1.9], [-16, 1.5, 1]]) k.cyl(0.18 * s, 1.2 * s, C.wood, { x, y: -0.9, z }).add(new SphereGeometry(1.1 * s, 16, 12), C.leaf, { x, y: -0.9 + 1.9 * s, z });
+  const x = 15.4, z = 3.2;
+  k.box(5.6, 2.5, 2.6, C.white, { x, y: -0.35, z }, 0.3).box(1.8, 1.5, 2.6, C.white, { x: x - 3.4, y: -0.35, z }, 0.3).box(0.8, 0.8, 2.64, C.sky, { x: x - 3.2, y: 0.7, z }, 0.16);
+  k.box(5.4, 0.3, 2.64, C.rose, { x, y: 0.1, z }, 0.03);
+  for (const dx of [-3, 1.6]) for (const dz of [-1.2, 1.2]) k.roll(0.55, 0.4, C.black, { x: x + dx, y: -0.4, z: z + dz }).roll(0.25, 0.44, C.steel, { x: x + dx, y: -0.4, z: z + dz });
 }
 
-const MODULES = [-1.95, -0.65, 0.65, 1.95].flatMap((x) => [-1.4, 1.4].map((z) => [x, z] as const));
-function accelerators({ m, p }: Part) {
-  p.box(6, 0.12, 5.2, C.pcb, { y: 1.34 }, 0.02);
-  m.box(6.2, 0.08, 5.3, C.zincDark, { y: 1.26 }, 0.02);
-  for (const [x, z] of MODULES) {
-    p.box(1.16, 0.2, 2.06, C.black, { x, y: 1.46, z }, 0.04);
-    m.box(1.1, 0.1, 1.98, C.copper, { x, y: 1.66, z }, 0.02);
-    for (let i = 0; i < 17; i++) m.box(0.026, 0.84, 1.92, C.alu, { x: x - 0.52 + i * 0.065, y: 1.76, z }, 0);
-    for (const d of [-0.62, 0, 0.62]) m.roll(0.05, 1.14, C.copper, { x, y: 2.32, z: z + d, along: "x" }, 12);
-    p.box(1.18, 0.1, 0.24, C.shell, { x, y: 2.58, z: z - 0.86 }, 0.02).box(1.18, 0.1, 0.24, C.shell, { x, y: 2.58, z: z + 0.86 }, 0.02);
-    p.box(0.34, 0.012, 0.1, C.white, { x: x - 0.3, y: 2.68, z: z + 0.86 }, 0);
-  }
-  for (const x of [-1.95, -0.65, 0.65, 1.95]) { m.box(0.5, 0.1, 0.5, C.zincDark, { x, y: 1.46 }, 0.01); for (let i = 0; i < 7; i++) m.box(0.46, 0.34, 0.025, C.alu, { x, y: 1.56, z: -0.2 + i * 0.066 }, 0); }
-  for (const z of [-2.5, 2.5]) m.roll(0.07, 5.6, C.copper, { y: 1.56, z, along: "x" });
+/* ── The burglar ─────────────────────────────────────────────────────────── */
+interface Doll { root: Group; left: Group; right: Group; armL: Group; armR: Group; mark: Group }
+function burglar(mat: Material): Doll {
+  const root = new Group();
+  const k = new Kit();
+  for (let i = 0; i < 6; i++) k.cyl(0.56 - Math.abs(i - 1.5) * 0.015, 0.2, i % 2 ? C.white : C.red, { y: 0.62 + i * 0.2 }, 0.56 - Math.abs(i - 0.5) * 0.015, 22);
+  k.ball(0.55, C.red, { y: 1.78 });
+  k.add(new SphereGeometry(0.5, 22, 16), "#f0c9a4", { y: 2.1, z: 0.04 });
+  k.cyl(0.515, 0.24, C.black, { y: 2.06, z: 0.04 }, 0.515, 24);
+  for (const e of [-0.19, 0.19]) k.ball(0.12, C.white, { x: e, y: 2.19, z: 0.48 }).ball(0.06, C.black, { x: e + 0.03, y: 2.19, z: 0.58 });
+  k.add(new SphereGeometry(0.53, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2.1), C.red, { y: 2.2 }).cyl(0.555, 0.17, C.redDark, { y: 2.2 }, 0.555, 24).ball(0.15, C.white, { y: 2.78 });
+  k.ball(0.62, C.wood, { x: -0.5, y: 1.5, z: -0.55 }).cyl(0.16, 0.3, C.wood, { x: -0.42, y: 2, z: -0.5 }, 0.26);
+  root.add(k.mesh(mat));
+  const limb = (x: number, y: number, c: string, len: number, r: number) => { const g = new Group(); g.position.set(x, y, 0); g.add(new Kit().cyl(r, len, c, { y: -len }, r, 14).ball(r * 1.35, C.black, { y: -len, z: 0.06 }).mesh(mat)); root.add(g); return g; };
+  const left = limb(-0.24, 0.68, C.black, 0.5, 0.17), right = limb(0.24, 0.68, C.black, 0.5, 0.17);
+  const armL = limb(-0.58, 1.66, C.red, 0.72, 0.14), armR = limb(0.58, 1.66, C.red, 0.72, 0.14);
+  const mark = new Group();
+  mark.add(new Kit().box(0.26, 0.8, 0.26, C.white, { y: 0.4 }, 0.1).ball(0.17, C.white, { y: 0.14 }).mesh(new MeshBasicMaterial({ vertexColors: true })));
+  mark.position.y = 3.1;
+  root.add(mark);
+  return { root, left, right, armL, armR, mark };
 }
 
-function controller({ m, p }: Part) {
-  const X = 1.75, Y = 0.86, Z = 1.55;
-  p.box(1.9, 0.08, 1.5, C.pcb, { x: X, y: Y - 0.08, z: Z }, 0.02);
-  for (const dx of [-0.84, 0.84]) for (const dz of [-0.64, 0.64]) m.cyl(0.07, 0.13, C.gold, { x: X + dx, y: Y - 0.2, z: Z + dz }, 0.07, 12).cyl(0.06, 0.04, C.alu, { x: X + dx, y: Y, z: Z + dz }, 0.06, 12);
-  /* The controller chip under its heatsink, with memory, a battery and a clock beside it. */
-  p.box(0.62, 0.07, 0.62, C.black, { x: X - 0.1, y: Y, z: Z - 0.05 }, 0.01).box(0.56, 0.07, 0.56, C.hot, { x: X - 0.1, y: Y + 0.07, z: Z - 0.05 }, 0.01);
-  for (let i = 0; i < 9; i++) m.box(0.022, 0.2, 0.5, C.alu, { x: X - 0.33 + i * 0.058, y: Y + 0.14, z: Z - 0.05 }, 0);
-  for (let i = 0; i < 3; i++) p.box(0.24, 0.06, 0.2, C.chip, { x: X - 0.66, y: Y, z: Z - 0.34 + i * 0.32 }, 0.01);
-  m.cyl(0.2, 0.05, C.zinc, { x: X + 0.42, y: Y + 0.03, z: Z - 0.42 }, 0.2, 28).cyl(0.12, 0.02, C.zincDark, { x: X + 0.42, y: Y + 0.08, z: Z - 0.42 }, 0.12, 24);
-  p.cyl(0.23, 0.05, C.black, { x: X + 0.42, y: Y, z: Z - 0.42 }, 0.23, 28);
-  /* Signed: the shield on the chip. */
-  m.add(shield(0.22, 0.03), C.gold, { x: X - 0.1, y: Y + 0.37, z: Z - 0.05, rx: -Math.PI / 2 });
-  /* Two network ports and a service port on the edge. */
-  for (const z of [0.0, 0.42]) { m.box(0.5, 0.32, 0.36, C.zinc, { x: X + 0.74, y: Y, z: Z + z }, 0.02); p.box(0.02, 0.18, 0.24, C.black, { x: X + 1, y: Y + 0.05, z: Z + z }, 0).box(0.02, 0.03, 0.06, C.hot, { x: X + 1, y: Y + 0.26, z: Z + z + 0.1 }, 0); }
-  m.box(0.3, 0.12, 0.2, C.zincDark, { x: X + 0.84, y: Y, z: Z - 0.32 }, 0.03);
-  /* Headers, capacitors, resistors, traces, and the gold edge. */
-  p.box(0.86, 0.06, 0.16, C.black, { x: X - 0.2, y: Y, z: Z + 0.5 }, 0);
-  for (let i = 0; i < 12; i++) for (const d of [-0.035, 0.035]) m.box(0.022, 0.2, 0.022, C.gold, { x: X - 0.58 + i * 0.07, y: Y, z: Z + 0.5 + d }, 0);
-  for (let i = 0; i < 6; i++) m.cyl(0.05, 0.14, i % 3 ? C.zinc : C.zincDark, { x: X + 0.34 + (i % 2) * 0.13, y: Y, z: Z - 0.1 + Math.floor(i / 2) * 0.14 }, 0.05, 14);
-  for (let i = 0; i < 22; i++) p.box(0.05, 0.025, 0.03, i % 4 ? C.chip : C.white, { x: X - 0.5 + (i % 11) * 0.07, y: Y, z: Z - 0.46 + Math.floor(i / 11) * 0.8 - (i >= 11 ? 0.06 : 0) }, 0);
-  for (let i = 0; i < 24; i++) m.box(0.046, 0.012, 0.13, C.gold, { x: X - 0.8 + i * 0.066, y: Y, z: Z - 0.685 }, 0);
-  for (let i = 0; i < 14; i++) m.box(0.18 + ((i * 5) % 4) * 0.08, 0.004, 0.012, C.copper, { x: X - 0.5 + ((i * 7) % 9) * 0.09, y: Y, z: Z - 0.6 + i * 0.085 }, 0);
+/* ── Textures ────────────────────────────────────────────────────────────── */
+function paint(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  draw(c.getContext("2d")!);
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
+  return t;
 }
-
-function lid({ m, p }: Part) {
-  p.box(8.7, 0.1, 5.6, C.shell, { x: 0.02, y: 2.85 }, 0.03);
-  for (const z of [-2.75, 2.75]) p.box(8.7, 1.5, 0.08, C.shell, { x: 0.02, y: 1.38, z }, 0.02);
-  p.box(0.08, 1.5, 5.5, C.shell, { x: 4.34, y: 1.38 }, 0.02);
-  for (let r = 0; r < 5; r++) for (let i = 0; i < 30; i++) p.box(0.12, 0.012, 0.3, C.black, { x: -3.6 + i * 0.19, y: 2.95, z: -1.9 + r * 0.42 }, 0);
-  m.box(1.5, 0.05, 0.5, C.zincDark, { x: 3.1, y: 2.95 }, 0.02).box(0.9, 0.06, 0.24, C.alu, { x: 3.1, y: 3, z: 0 }, 0.02);
-  for (let i = 0; i < 8; i++) for (const z of [-2.6, 2.6]) m.cyl(0.06, 0.02, C.alu, { x: -4 + i * 1.14, y: 2.95, z }, 0.06, 10);
-  crest(p, 2.95, 2.08, 2.8, 0.56, C.hot, C.black);
-  padlock({ m, p }, -0.6, 0.95, 2.98, 0.62);
-  for (let i = 0; i < 16; i++) for (let r = 0; r < 3; r++) for (const z of [-2.795, 2.795]) p.box(0.16, 0.16, 0.01, C.black, { x: -1.9 + i * 0.24, y: 1.75 + r * 0.26, z }, 0);
-  m.box(1.5, 0.42, 0.02, C.alu, { x: -3.1, y: 2.05, z: 2.8 }, 0.01);
-  p.box(0.9, 0.06, 0.02, C.shell, { x: -3.3, y: 2.3, z: 2.815 }, 0).box(1.2, 0.04, 0.02, C.zincDark, { x: -3.15, y: 2.17, z: 2.815 }, 0);
-}
-const BUILD: Record<Layer, (k: Part) => void> = { chassis, fans, board, memory, accelerators, controller, lid };
-
-/* The bus out of the back, through the gate, to the thing it protects. */
-const BUS = { from: 4.5, to: 9.6, y: 1.9, z: [-0.62, 0, 0.62] };
-const GATE_X = BUS.from + (BUS.to - BUS.from) * GATE_AT;
-function gateFrame({ m, p }: Part) {
-  for (const z of BUS.z) m.box(BUS.to - BUS.from - 0.2, 0.14, 0.26, C.copper, { x: (BUS.from + BUS.to) / 2, y: BUS.y - 0.2, z }, 0.02);
-  for (const x of [5.5, 8.6]) { m.box(0.2, BUS.y - 0.3, 1.9, C.zincDark, { x, y: 0 }, 0.03); p.box(0.3, 0.12, 2.1, C.shell, { x, y: BUS.y - 0.32 }, 0.03).box(0.9, 0.14, 2.5, C.shell, { x, y: -0.14 }, 0.04); }
-  /* The frame the blade drops in. */
-  p.box(1.5, 0.3, 3.4, C.shell, { x: GATE_X, y: -0.14 }, 0.05);
-  for (const z of [-1.36, 1.36]) { p.box(0.6, 3.9, 0.36, C.hot, { x: GATE_X, y: 0.1, z }, 0.06); m.box(0.2, 3.6, 0.06, C.zincDark, { x: GATE_X, y: 0.2, z: z * 0.86 }, 0); for (let i = 0; i < 5; i++) m.roll(0.06, 0.02, C.alu, { x: GATE_X - 0.31, y: 0.6 + i * 0.72, z, along: "x" }, 10); }
-  p.box(0.78, 0.6, 3.1, C.hot, { x: GATE_X, y: 3.9 }, 0.08);
-  m.cyl(0.18, 0.5, C.zincDark, { x: GATE_X, y: 4.48, z: -0.75 }).cyl(0.18, 0.5, C.zincDark, { x: GATE_X, y: 4.48, z: 0.75 });
-  /* The gate's own shield. */
-  crest(p, GATE_X, 4.2, 1.56, 0.36, C.white, C.hot);
-  /* What the gate protects: the cloud, under lock. */
-  const cx = BUS.to + 1.3;
-  p.box(2.6, 0.3, 2.6, C.shell, { x: cx, y: -0.14 }, 0.06).cyl(0.5, 1.2, C.shell2, { x: cx, y: 0.1 }, 0.36, 30);
-  for (const [dx, dy, dz, r] of [[0, 0.3, 0, 1.15], [-1.1, -0.1, 0.1, 0.85], [1.15, -0.1, 0, 0.82], [-0.4, 0.8, -0.2, 0.8], [0.6, 0.65, 0.1, 0.72], [0.1, -0.2, 0.7, 0.8]]) p.add(new SphereGeometry(r, 30, 22), C.white, { x: cx + dx, y: 2.1 + dy, z: dz });
-  padlock({ m, p }, cx + 0.1, 1.35, 1.6, 0.85);
-}
+const words = (text: string, font: string, color: string) => paint(1024, 200, (g) => { g.font = `400 130px ${font}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = color; g.fillText(text, 512, 108); });
 
 /* ── Camera ──────────────────────────────────────────────────────────────── */
-interface Shot { x: number; y: number; z: number; az: number; el: number; d: number; fx: number; fy: number }
-const shot = (x: number, y: number, z: number, az: number, el: number, d: number, fx: number, fy: number): Shot => ({ x, y, z, az, el, d, fx, fy });
-const WIDE: Shot[] = [
-  shot(1.2, 2.9, 0, -29, 8.5, 34.5, 0.59, 0.475),
-  shot(0.2, 5.6, 0, -32, 13, 48, 0.69, 0.5),
-  shot(-0.1, 5.5, 0, -24, 27, 25, 0.68, 0.5),
-  shot(0, 8.3, 0, -40, 19, 28, 0.68, 0.5),
-  shot(3.6, 8.4, 3.7, 32, 36, 9.6, 0.69, 0.5),
-  shot(8.1, 2.1, 0, -20, 13, 27, 0.7, 0.52),
-];
-const TALL: Shot[] = [
-  shot(0.7, 3.2, 0, -31, 10, 57, 0.5, 0.52),
-  shot(0, 5.6, 0, -32, 14, 76, 0.5, 0.29),
-  shot(-0.7, 5.3, 0, -24, 27, 42, 0.5, 0.29),
-  shot(0, 8.3, 0, -40, 19, 48, 0.5, 0.29),
-  shot(3.6, 8.4, 3.7, 32, 36, 16, 0.5, 0.27),
-  shot(7, 2.2, 0, -18, 14, 42, 0.5, 0.23),
-];
+interface Shot { x: number; y: number; az: number; el: number; w: number; fx: number; fy: number }
+/* w is how many units wide the picture is. */
+const shot = (x: number, y: number, az: number, el: number, w: number, fx: number, fy: number): Shot => ({ x, y, az, el, w, fx, fy });
+const room = (level: number, az: number): Shot => shot(0, floorY(level) + 2.6, az, 5, 29, 0.68, 0.52);
+const roomTall = (level: number, az: number): Shot => shot(0, floorY(level) + 2.6, az, 5, 18.6, 0.5, 0.33);
+const WIDE: Shot[] = [shot(0, 31.6, -16, 4, 51, 0.68, 0.5), room(4, 13), room(3, -13), room(2, 12), room(1, -12), shot(0.2, 2.7, 9, 4, 28.5, 0.695, 0.52), shot(0, 20.5, -14, 4, 84, 0.68, 0.5)];
+const TALL: Shot[] = [shot(0, 32, -12, 4, 24, 0.51, 0.585), roomTall(4, 9), roomTall(3, -9), roomTall(2, 9), roomTall(1, -9), shot(0.2, 2.7, 6, 4, 18.6, 0.5, 0.28), shot(0, 20, -12, 4, 33, 0.5, 0.4)];
 const KEYS = Object.keys(WIDE[0]) as (keyof Shot)[];
 
-export interface Machine {
-  /** Scroll position as a stop number: 0 the hero, 5 the gate. */
-  scrollTo(stop: number, jump?: boolean): void;
-  /** What the visitor has set at the gate. */
-  request(open: boolean, sure: number): void;
-  resize(): void;
-  play(on: boolean): void;
-  settle(frames: number): void;
-  dispose(): void;
-  /** Stills only: show these layers alone, framed, for the parts pictures. */
-  portrait(layers: ReadonlyArray<Layer> | "gate", s: Partial<Shot>): void;
+export interface House extends StageActor {
+  /** How far the guard has been talked round, and whether the rule lets the door open. */
+  guard(sure: number, open: boolean): void;
 }
 
-export function createMachine(o: { canvas: HTMLCanvasElement; photo: HTMLImageElement; onLost: () => void }): Machine {
+export function createHouse(o: { canvas: HTMLCanvasElement; photo: HTMLImageElement; font: string; paper: string; onLost: () => void }): House {
   const { canvas } = o;
   const small = Math.min(window.innerWidth, window.innerHeight) < 640;
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.75 : 2));
-  renderer.setClearColor(0x000000, 0);
-  renderer.toneMapping = NeutralToneMapping;
+  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
-
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const env = pmrem.fromScene(room, 0.04);
-  room.dispose();
-  scene.environment = env.texture;
-  scene.environmentIntensity = 0.85;
-  const camera = new PerspectiveCamera(19, 1, 1, 260);
-  const sun = new DirectionalLight("#fff4e2", 2.2);
+  scene.background = new Color(o.paper);
+  const camera = new PerspectiveCamera(20, 1, 1, 600);
+  scene.add(new HemisphereLight("#fff6ee", "#f7c7cf", 2.1));
+  const sun = new DirectionalLight("#fff3e2", 2.1);
+  sun.position.set(-18, 31, 46);
+  sun.target.position.set(0, 14, -3);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(small ? 2048 : 4096);
-  sun.shadow.bias = -0.0005;
-  sun.shadow.normalBias = 0.03;
-  sun.shadow.radius = 4;
-  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 17, bottom: -9, near: 1, far: 90 });
-  sun.position.set(-13, 30, 18);
-  sun.target.position.set(2, 3, 0);
-  scene.add(sun, sun.target, new HemisphereLight("#f4fbff", "#b9c9bd", 0.7));
+  Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 24, bottom: -24, near: 1, far: 130 });
+  sun.shadow.normalBias = 0.05;
+  sun.shadow.radius = 3;
+  scene.add(sun, sun.target);
 
-  const ground = new Mesh(new PlaneGeometry(200, 200), new ShadowMaterial({ color: "#17372a", opacity: 0.26 }));
+  const mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.72 });
+  const kit = new Kit();
+  house(kit);
+  scene.add(kit.mesh(mat));
+  const ground = new Mesh(new PlaneGeometry(400, 200), new ShadowMaterial({ color: "#8c1c48", opacity: 0.24 }));
   ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.17;
+  ground.position.y = -0.9;
   ground.receiveShadow = true;
   scene.add(ground);
+  const one = <T extends Object3D>(m: T, x: number, y: number, z: number) => { m.position.set(x, y, z); scene.add(m); return m; };
+  one(new Mesh(new PlaneGeometry(4.6, 0.9), new MeshBasicMaterial({ map: words("FLOWERS", o.font, "#e3202f"), transparent: true })), 15.4, 1.35, 4.53);
 
-  /* Layers. Each owns its two materials, so one layer can light on its own. */
-  const hot = new Color(C.hot);
-  const layers = {} as Record<Layer, { group: Group; mats: MeshStandardMaterial[] }>;
-  const assemble = (build: (k: Part) => void) => {
-    const k = part();
-    build(k);
-    const mats = [
-      new MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.6, emissive: hot, emissiveIntensity: 0 }),
-      new MeshStandardMaterial({ vertexColors: true, roughness: 0.56, metalness: 0.05, emissive: hot, emissiveIntensity: 0 }),
-    ];
-    const group = new Group();
-    group.add(k.m.mesh(mats[0]), k.p.mesh(mats[1]));
-    scene.add(group);
-    return { group, mats };
-  };
-  for (const l of LAYERS) layers[l] = assemble(BUILD[l]);
+  /* The owner, over the roof, with the sun behind him. */
+  const pic = new CanvasTexture(o.photo);
+  pic.colorSpace = SRGBColorSpace; pic.anisotropy = 8;
+  const PW = 17, PH = (PW * o.photo.naturalHeight) / o.photo.naturalWidth;
+  one(new Mesh(new CircleGeometry(11, 72), new MeshBasicMaterial({ color: "#ffd9a0" })), 0, ROOF + 7.4, -D - 5);
+  one(new Mesh(new PlaneGeometry(PW, PH), new MeshBasicMaterial({ map: pic, transparent: true, alphaTest: 0.05 })), 0, ROOF - 3.4 + PH / 2, -D - 2);
 
-  /* Spinning fan blades. */
-  const blade = new Kit().roll(0.19, 0.3, C.shell2, { along: "x" });
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2;
-    blade.add(new BoxGeometry(0.05, 0.36, 0.26), C.zincDark, { y: Math.cos(a) * 0.33, z: Math.sin(a) * 0.33, rx: a, ry: 0 });
-  }
-  const blades = new InstancedMesh(blade.geo(), layers.fans.mats[1], 8);
-  blades.frustumCulled = false;
-  layers.fans.group.add(blades);
-
-  /* The lights on the accelerators: the models, working. */
-  const lamps = new InstancedMesh(new BoxGeometry(0.5, 0.03, 0.07), new MeshBasicMaterial({ color: "#ffb48f", toneMapped: false }), MODULES.length);
+  /* Floor 4: 57 lamps. */
+  const lamps = new InstancedMesh(new SphereGeometry(0.17, 14, 10), new MeshBasicMaterial({ color: "#ffffff" }), LAMPS);
   const dummy = new Object3D();
-  MODULES.forEach(([x, z], i) => { dummy.position.set(x + 0.2, 2.69, z - 0.86); dummy.updateMatrix(); lamps.setMatrixAt(i, dummy.matrix); });
-  layers.accelerators.group.add(lamps);
+  for (let i = 0; i < LAMPS; i++) { dummy.position.set(-6.75 + (i % 19) * 0.75, floorY(4) + 3.5 + Math.floor(i / 19) * 0.55, -D + 0.3); dummy.updateMatrix(); lamps.setMatrixAt(i, dummy.matrix); lamps.setColorAt(i, new Color(C.wine)); }
+  scene.add(lamps);
+  const beamGeo = new ConeGeometry(1.7, 6, 40, 1, true);
+  beamGeo.translate(0, -3, 0);
+  const beams = [-3.4, 3.4].map((dx) => { const m = new Mesh(beamGeo, new MeshBasicMaterial({ color: "#fff6c9", transparent: true, opacity: 0, side: DoubleSide, depthWrite: false })); one(m, CATCH[0] + dx, floorY(4) + 5, -2.2); m.rotation.z = -Math.atan2(-dx, 4.6) * 0.98; return m; });
 
-  /* The controller's own light, and the gate. */
-  const gate = assemble(gateFrame);
-  const bladeKit = new Kit().box(0.24, 2.5, 2.34, C.white, {}, 0.03);
-  for (let i = 0; i < 4; i++) bladeKit.box(0.26, 0.3, 2.34, C.black, { y: 0.02 + i * 0.62 }, 0);
-  for (const z of [-0.75, 0.75]) bladeKit.cyl(0.08, 2.1, C.alu, { y: 2.4, z });
-  const shutter = bladeKit.mesh(gate.mats[1]);
-  gate.group.add(shutter);
-  const signal = new Mesh(new CapsuleGeometry(0.16, 0.5, 6, 16), new MeshBasicMaterial({ toneMapped: false }));
-  signal.rotation.x = Math.PI / 2;
-  signal.position.set(GATE_X - 0.42, 4.2, 0);
-  gate.group.add(signal);
-  const beads = new InstancedMesh(new CylinderGeometry(0.13, 0.13, 0.1, 18), new MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), 60);
-  beads.frustumCulled = false;
-  gate.group.add(beads);
+  /* Floor 3: bars over the red door. */
+  const gk = new Kit();
+  for (let i = 0; i < 6; i++) gk.cyl(0.09, 4.3, C.steel, { x: -1.15 + i * 0.46 }, 0.09, 12);
+  for (const y of [0.5, 2.2, 3.9]) gk.box(2.6, 0.16, 0.16, C.steelDark, { y }, 0.02);
+  const grille = one(gk.mesh(mat), -1.9, floorY(3), -D + 0.9);
 
-  /* The dome, and the malware that breaks on it. */
-  const DOME = 7.7;
-  const wire = new WireframeGeometry(new IcosahedronGeometry(DOME, 3));
-  const src = wire.attributes.position.array;
-  const up: number[] = [];
-  for (let i = 0; i < src.length; i += 6) if (src[i + 1] >= -0.2 && src[i + 4] >= -0.2) up.push(...Array.from(src.slice(i, i + 6)));
-  wire.dispose();
-  const domeGeo = new BufferGeometry();
-  domeGeo.setAttribute("position", new Float32BufferAttribute(up, 3));
-  const domeMat = new LineBasicMaterial({ color: "#1c5c43", transparent: true });
-  const dome = new LineSegments(domeGeo, domeMat);
-  dome.position.set(0.3, 0, -0.4);
-  scene.add(dome);
-  const germ = new Kit().add(new IcosahedronGeometry(0.22, 1), "#8f1d08").add(new IcosahedronGeometry(0.1, 1), C.white, { x: 0.12, z: 0.14, y: 0.06 });
-  const yAxis = new Vector3(0, 1, 0);
-  for (let i = 0; i < 14; i++) {
-    const y = 1 - ((i + 0.5) / 14) * 2, a = i * 2.39996, r = Math.sqrt(1 - y * y);
-    const cone = new ConeGeometry(0.06, 0.2, 6);
-    const dir = new Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
-    cone.translate(0, 0.28, 0);
-    cone.applyQuaternion(new Quaternion().setFromUnitVectors(yAxis, dir));
-    germ.add(cone, "#14181a");
-  }
-  const DIRS = [[-0.9, 0.75, -0.1], [0.95, 0.75, 0.3], [0.75, 1.1, -0.3], [-0.55, 0.35, 0.95], [0.7, 0.4, 0.85], [0.35, 0.28, 1], [1, 0.4, -0.1]].map(([x, y, z]) => new Vector3(x, y, z).normalize());
-  const germs = new InstancedMesh(germ.geo(), new MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }), DIRS.length);
-  const hits = new InstancedMesh(new RingGeometry(0.72, 1, 40), new MeshBasicMaterial({ color: C.hot, side: DoubleSide, toneMapped: false, transparent: true, depthWrite: false }), DIRS.length);
-  germs.frustumCulled = hits.frustumCulled = false;
-  scene.add(germs, hits);
-  const zAxis = new Vector3(0, 0, 1);
-  function attack(t: number, here: number) {
-    dome.visible = germs.visible = hits.visible = !still && here > 0.01;
-    if (!dome.visible) return;
-    domeMat.opacity = 0.26 * here;
-    DIRS.forEach((dir, i) => {
-      const u = (t * 0.22 + i * 0.37) % 1;
-      const fall = Math.min(1, u / 0.72);
-      const size = u < 0.72 ? Math.min(1, u * 8) : Math.max(0.001, 1 - (u - 0.72) * 9);
-      dummy.position.copy(dir).multiplyScalar(DOME + 0.35 + (1 - fall * fall) * 3.4).add(dome.position);
-      dummy.rotation.set(t + i, t * 1.3, 0);
-      dummy.scale.setScalar(Math.max(0.001, size * 1.35 * here));
-      dummy.updateMatrix();
-      germs.setMatrixAt(i, dummy.matrix);
-      const burst = clamp01((u - 0.72) / 0.28);
-      dummy.position.copy(dir).multiplyScalar(DOME + 0.02).add(dome.position);
-      dummy.quaternion.setFromUnitVectors(zAxis, dir);
-      const e = 1 - (1 - burst) ** 3;
-      dummy.scale.setScalar(burst > 0 && burst < 0.98 ? 0.15 + e * 1.3 : 0.001);
-      dummy.updateMatrix();
-      hits.setMatrixAt(i, dummy.matrix);
-    });
-    (hits.material as MeshBasicMaterial).opacity = 0.75 * here;
-    germs.instanceMatrix.needsUpdate = hits.instanceMatrix.needsUpdate = true;
-    dummy.rotation.set(0, 0, 0);
-    dummy.scale.setScalar(1);
-  }
+  /* Floor 2: the red thread from the window to the ladder, and the net. */
+  const thread = new InstancedMesh(new BoxGeometry(0.5, 0.16, 0.1), new MeshBasicMaterial({ color: C.red }), 10);
+  for (let i = 0; i < 10; i++) { const u = i / 9; dummy.position.set(-2.4 + u * 5, floorY(2) + 3.5 + Math.sin(u * Math.PI) * 0.75, -D + 0.5); dummy.rotation.set(0, 0, Math.cos(u * Math.PI) * 0.42); dummy.updateMatrix(); thread.setMatrixAt(i, dummy.matrix); }
+  dummy.rotation.set(0, 0, 0);
+  thread.frustumCulled = false;
+  scene.add(thread);
+  const nk = new Kit();
+  for (let i = 0; i < 8; i++) nk.add(new TorusGeometry(1.75, 0.05, 6, 30, Math.PI), C.wine, { ry: (i / 8) * Math.PI });
+  for (const a of [0.05, 0.5, 0.95]) nk.add(new TorusGeometry(Math.cos(a) * 1.75, 0.055, 6, 40), C.wine, { y: Math.sin(a) * 1.75, rx: Math.PI / 2 });
+  const net = one(nk.mesh(mat), CATCH[2], floorY(2), -1.6);
+  net.scale.y = 1.75;
 
-  /* The owner, standing behind the machine. */
-  const tex = new Texture(o.photo);
-  tex.colorSpace = SRGBColorSpace;
-  tex.minFilter = LinearFilter;
-  tex.generateMipmaps = false;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  const PH = 7.4;
-  const man = new Mesh(new PlaneGeometry((PH * o.photo.naturalWidth) / o.photo.naturalHeight, PH), new MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
-  man.position.set(0.25, 0.15 + PH / 2, -3.5);
-  man.rotation.y = MathUtils.degToRad(WIDE[0].az);
-  man.renderOrder = -1;
-  scene.add(man);
+  /* Floor 1: sixteen bars, one for each control. Floor 0 borrows them at the end. */
+  const bars = new InstancedMesh(new CylinderGeometry(0.08, 0.08, 3.6, 12), new MeshStandardMaterial({ color: C.red, roughness: 0.5 }), BARS);
+  bars.castShadow = true;
+  bars.frustumCulled = false;
+  scene.add(bars);
 
-  const pulses = createPulses();
-  let open = false;
-  let sure = 0.6;
-  let lift = 0;
-  let w = 1, h = 1;
-  let stop = 0, at = 0;
-  let still: Partial<Shot> | null = null;
+  /* Floor 0: what is behind the door, the door, and the guard. */
+  const gold = new Kit();
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 4 - r; i++) gold.box(0.72, 0.4, 0.5, r % 2 ? C.mustardDark : C.gold, { x: (i - (3 - r) / 2) * 0.8, y: r * 0.42 }, 0.06);
+  const loot = one(gold.mesh(mat), DOOR.x, DOOR.y - 1.3, -D + 0.95);
+  const hinge = one(new Group(), DOOR.x + 2.1, DOOR.y, DOOR.z + 0.2);
+  const dk = new Kit();
+  dk.add(new CylinderGeometry(2.1, 2.1, 0.6, 48), C.steel, { x: -2.1, rx: Math.PI / 2 }).add(new TorusGeometry(1.62, 0.09, 10, 48), C.steelDark, { x: -2.1, z: 0.32 }).add(new CylinderGeometry(0.4, 0.4, 0.3, 24), C.gold, { x: -2.1, z: 0.4, rx: Math.PI / 2 });
+  hinge.add(dk.mesh(mat));
+  const wheel = new Group();
+  wheel.position.set(-2.1, 0, 0.62);
+  const wk = new Kit().add(new TorusGeometry(0.95, 0.1, 10, 36), C.gold);
+  for (let i = 0; i < 3; i++) wk.add(new BoxGeometry(1.9, 0.14, 0.12), C.gold, { rz: (i / 3) * Math.PI });
+  wheel.add(wk.mesh(mat));
+  hinge.add(wheel);
+  const gr = new Kit();
+  robot(gr, 0, 0, 0, C.teal, C.gold, 1.42);
+  const bot = one(gr.mesh(mat), 0.2, 0, -2.6);
+  const mouthC = document.createElement("canvas");
+  mouthC.width = 256; mouthC.height = 150;
+  const mouthT = new CanvasTexture(mouthC);
+  mouthT.colorSpace = SRGBColorSpace;
+  const face = new Mesh(new PlaneGeometry(1.34, 0.79), new MeshBasicMaterial({ map: mouthT }));
+  face.position.set(0, 3.21, 0.71);
+  bot.add(face);
+  let drawn = -1;
+  const mood = (sure: number) => {
+    const key = Math.round(sure * 3);
+    if (key === drawn) return;
+    drawn = key;
+    const g = mouthC.getContext("2d")!;
+    g.fillStyle = "#231a22"; g.fillRect(0, 0, 256, 150);
+    g.strokeStyle = g.fillStyle = key === 3 ? "#ff8fb0" : "#7cc8f0"; g.lineWidth = 13; g.lineCap = "round";
+    for (const x of [76, 180]) {
+      g.beginPath();
+      if (key === 3) { g.moveTo(x, 74); g.bezierCurveTo(x - 44, 44, x - 18, 16, x, 38); g.bezierCurveTo(x + 18, 16, x + 44, 44, x, 74); g.fill(); }
+      else if (key === 2) { g.arc(x, 66, 22, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+      else { g.arc(x, 56, 17, 0, 7); g.fill(); }
+    }
+    g.beginPath();
+    if (key === 0) { g.moveTo(104, 114); g.lineTo(152, 114); } else g.arc(128, 92 - key * 3, 22 + key * 5, 0.2, Math.PI - 0.2);
+    g.stroke();
+    mouthT.needsUpdate = true;
+  };
+  mood(0);
+
+  const thief = burglar(mat);
+  scene.add(thief.root);
+
+  let w = 1, h = 1, stop = 0, at = 0, time = 0, sure = 0, openTo = 0, openNow = 0, gait = 0, lastX = 0, lastY = 0;
   const now = { ...WIDE[0] };
-  const look = new Vector3();
+  const WINE = new Color(C.wine), HOT = new Color("#ff2a3a"), PALE = new Color("#fff3c4"), tint = new Color();
+  const near = (s: number) => smooth((0.42 - Math.abs(at - s)) / 0.3);
+  const v = new Vector3();
+
+  function act(dt: number) {
+    const b = burglarAt(at);
+    const moved = Math.hypot(b.x - lastX, b.y - lastY);
+    lastX = b.x; lastY = b.y;
+    gait += moved * 3.1;
+    const busy = moved > 0.002;
+    const z = b.climb ? -1.2 : -1.7;
+    thief.root.position.set(b.x, b.y + (busy && !b.climb ? Math.abs(Math.sin(gait)) * 0.14 : 0) + b.caught * Math.abs(Math.sin(time * 9)) * 0.1, MathUtils.damp(thief.root.position.z, z, 8, dt));
+    const turn = b.climb ? Math.PI : b.caught > 0.5 ? 0 : b.dir * 1.05;
+    thief.root.rotation.y = MathUtils.damp(thief.root.rotation.y, turn, 10, dt);
+    const sw = busy ? Math.sin(gait) * 0.75 : 0;
+    thief.left.rotation.x = sw; thief.right.rotation.x = -sw;
+    const up = b.climb ? 2.5 + Math.sin(gait) * 0.4 : b.caught * 2.7;
+    thief.armL.rotation.x = -up + (b.climb ? 0 : -sw * (1 - b.caught)); thief.armR.rotation.x = -up + (b.climb ? -Math.sin(gait) * 0.8 : sw * (1 - b.caught));
+    thief.armL.rotation.z = -0.22 - b.caught * 0.3; thief.armR.rotation.z = 0.22 + b.caught * 0.3;
+    thief.mark.visible = b.caught > 0.05;
+    thief.mark.scale.setScalar(Math.max(0.001, b.caught * (1 + Math.sin(time * 8) * 0.08)));
+
+    const alarm = near(1);
+    for (let i = 0; i < LAMPS; i++) { const on = alarm * (0.5 + 0.5 * Math.sin(time * 11 - i * 0.55)); lamps.setColorAt(i, tint.copy(WINE).lerp(i % 2 ? HOT : PALE, alarm ? MathUtils.clamp(0.25 * alarm + on, 0, 1) : 0)); }
+    lamps.instanceColor!.needsUpdate = true;
+    beams.forEach((m) => { (m.material as MeshBasicMaterial).opacity = alarm * 0.4; m.visible = alarm > 0.01; });
+    grille.position.y = floorY(3) + (1 - near(2)) * 4.4;
+    grille.visible = near(2) > 0.01;
+    const n2 = near(3);
+    net.position.y = floorY(2) + (1 - n2) * 4.2;
+    net.visible = n2 > 0.01;
+    thread.count = Math.round(smooth((at - 2.55) / 0.35) * 10);
+    /* The bars rise round them on floor 1, and again by the vault. */
+    const last = at > 5.2;
+    const rise = last ? smooth((at - 5.3) / 0.5) : near(4);
+    v.set(last ? CATCH[4] : CATCH[3], last ? 0 : floorY(1), -1.7);
+    bars.visible = rise > 0.01;
+    for (let i = 0; i < BARS; i++) { const a = (i / BARS) * Math.PI * 2; dummy.position.set(v.x + Math.cos(a) * 1.35, v.y - 1.8 + rise * 3.5, v.z + Math.sin(a) * 1.35); dummy.scale.setScalar(1); dummy.updateMatrix(); bars.setMatrixAt(i, dummy.matrix); }
+    bars.instanceMatrix.needsUpdate = true;
+
+    openNow = MathUtils.damp(openNow, openTo, 3.4, dt);
+    hinge.rotation.y = openNow * 1.75;
+    wheel.rotation.z = -openNow * 3 + Math.sin(time * 0.6) * 0.04;
+    loot.visible = openNow > 0.02;
+    bot.rotation.y = -0.42 + Math.sin(time * 0.9) * 0.1;
+    bot.position.y = sure >= 1 ? Math.abs(Math.sin(time * 5)) * 0.18 : Math.sin(time * 2) * 0.03;
+  }
 
   function view() {
-    const tall = w / h < 0.9;
-    const shots = tall ? TALL : WIDE;
-    const { i, f } = between(at);
-    for (const k of KEYS) now[k] = MathUtils.lerp(shots[i][k], shots[i + 1][k], f);
-    if (still) Object.assign(now, still);
-    const az = MathUtils.degToRad(now.az);
-    const el = MathUtils.degToRad(now.el);
-    const d = now.d * (tall ? Math.max(1, 0.46 / (w / h)) : Math.max(1, 1.5 / (w / h)));
-    look.set(now.x, now.y, now.z);
-    camera.position.set(now.x + Math.sin(az) * Math.cos(el) * d, now.y + Math.sin(el) * d, now.z + Math.cos(az) * Math.cos(el) * d);
-    camera.lookAt(look);
+    const shots = w / h < 0.9 ? TALL : WIDE;
+    const i = Math.min(shots.length - 2, Math.max(0, Math.floor(at)));
+    const f = MathUtils.smoothstep(at - i, 0.1, 0.9);
+    for (const key of KEYS) now[key] = MathUtils.lerp(shots[i][key], shots[i + 1][key], f);
+    /* A squarer window shows as much height, so nothing is cut. */
+    const wide = w / h < 0.9 ? now.w * Math.max(1, (w / h) / 0.6) : now.w * Math.max(0.72, Math.min(1.15, (w / h) / 1.6));
+    const d = wide / (2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * (w / h));
+    const az = MathUtils.degToRad(now.az + Math.sin(time * 0.3) * 0.7), el = MathUtils.degToRad(now.el);
+    camera.position.set(now.x + Math.sin(az) * Math.cos(el) * d, now.y + Math.sin(el) * d, -2.5 + Math.cos(az) * Math.cos(el) * d);
+    camera.lookAt(now.x, now.y, -2.5);
     camera.setViewOffset(w, h, (0.5 - now.fx) * w, (0.5 - now.fy) * h, w, h);
   }
 
-  function frame(dt: number, t: number) {
-    at = MathUtils.damp(at, stop, 7, dt);
+  function frame(dt: number) {
+    time += dt;
+    at = MathUtils.damp(at, stop, 6, dt);
     if (Math.abs(at - stop) < 0.0005) at = stop;
-    for (const l of LAYERS) {
-      layers[l].group.position.set(...offsetAt(l, at));
-      const lit = still ? 0 : litAt(l, at);
-      layers[l].mats[1].emissiveIntensity = lit * (l === "chassis" || l === "controller" ? 0 : 0.5);
-    }
-    for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) {
-      const f = fanAt(r, i);
-      dummy.position.set(f.x, f.y, f.z);
-      dummy.rotation.set(t * 9 + i, 0, 0);
-      dummy.updateMatrix();
-      blades.setMatrixAt(r * 4 + i, dummy.matrix);
-    }
-    blades.instanceMatrix.needsUpdate = true;
-    dummy.rotation.set(0, 0, 0);
-
-    /* The gate. */
-    stepPulses(pulses, dt, open, sure);
-    lift = MathUtils.damp(lift, open ? 1 : 0, open ? 5 : 11, dt);
-    shutter.position.set(GATE_X, BUS.y - 0.5 + lift * 1.45, 0);
-    (signal.material as MeshBasicMaterial).color.set(open ? "#ffffff" : "#8f2000");
-    let n = 0;
-    pulses.lanes.forEach((lane, k) => lane.forEach((x) => {
-      if (n >= 60) return;
-      dummy.position.set(BUS.from + (BUS.to - BUS.from) * x, BUS.y + 0.01, BUS.z[k % LANES]);
-      const edge = clamp01(Math.min(x, 1 - x) / 0.05);
-      dummy.scale.setScalar(Math.max(0.001, edge));
-      dummy.updateMatrix();
-      beads.setMatrixAt(n++, dummy.matrix);
-    }));
-    dummy.scale.setScalar(1);
-    beads.count = n;
-    beads.instanceMatrix.needsUpdate = true;
-    (lamps.material as MeshBasicMaterial).color.set("#ff7a3c").multiplyScalar(0.55 + 0.45 * sure + 0.15 * Math.sin(t * (2 + sure * 6)));
-
-    const here = clamp01(1 - at * 2.2);
-    attack(t, here);
-    man.visible = !still && here > 0.01;
-    (man.material as MeshBasicMaterial).opacity = here;
+    act(dt);
     view();
     renderer.render(scene, camera);
   }
 
   let raf = 0, prev = 0;
-  const loop = (ms: number) => {
-    raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (ms - (prev || ms)) / 1000);
-    prev = ms;
-    frame(dt, ms / 1000);
-  };
+  const loop = (ms: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, (ms - (prev || ms)) / 1000); prev = ms; frame(dt); };
   const lost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; o.onLost(); };
   canvas.addEventListener("webglcontextlost", lost);
 
-  const api: Machine = {
-    scrollTo(s, jump) { stop = Math.min(STOPS - 1, Math.max(0, s)); if (jump) at = stop; },
-    request(isOpen, howSure) { open = isOpen; sure = howSure; },
+  const api: House = {
+    scrollTo(s, jump) { stop = Math.min(WIDE.length - 1, Math.max(0, s)); if (jump) at = stop; },
+    guard(s, open) { sure = s; openTo = open ? 1 : 0; mood(s); },
     resize() {
-      w = Math.max(1, canvas.clientWidth);
-      h = Math.max(1, canvas.clientHeight);
+      w = Math.max(1, canvas.clientWidth); h = Math.max(1, canvas.clientHeight);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -484,28 +395,17 @@ export function createMachine(o: { canvas: HTMLCanvasElement; photo: HTMLImageEl
       if (on && !raf) { prev = 0; raf = requestAnimationFrame(loop); }
       if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
     },
-    settle(n) { for (let i = 0; i < n; i++) frame(1 / 60, i / 60); },
-    portrait(which, s) {
-      still = s;
-      for (const l of LAYERS) layers[l].group.visible = which !== "gate" && which.includes(l);
-      gate.group.visible = which === "gate";
-      ground.visible = which !== "gate" && !which.includes("controller");
-      frame(1 / 60, 0);
-    },
+    settle(n) { for (let i = 0; i < n; i++) frame(1 / 60); },
     dispose() {
       cancelAnimationFrame(raf);
       canvas.removeEventListener("webglcontextlost", lost);
       scene.traverse((ob) => {
         const m = ob as Mesh;
-        if (!m.isMesh) return;
+        if (!m.geometry) return;
         m.geometry.dispose();
-        for (const one of Array.isArray(m.material) ? m.material : [m.material]) one.dispose();
+        if ((ob as InstancedMesh).isInstancedMesh) (ob as InstancedMesh).dispose();
+        for (const x of (Array.isArray(m.material) ? m.material : [m.material]) as Material[]) { (x as MeshBasicMaterial).map?.dispose(); x.dispose(); }
       });
-      domeGeo.dispose(); domeMat.dispose();
-      [blades, lamps, beads, germs, hits].forEach((i) => i.dispose());
-      tex.dispose();
-      env.dispose();
-      pmrem.dispose();
       sun.shadow.map?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

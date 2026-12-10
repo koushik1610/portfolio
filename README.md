@@ -80,10 +80,10 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 | Theme | Hallmark material | What carries it | Ground |
 |---|---|---|---|
 | `unmask` | Custom | A red poster of him; a liquid lens wipes it open to the security view underneath, and scrolling floods the page with it | Vermilion |
-| `line` | Custom | His attack-research pipeline as a tilt-shift miniature plant: bugs go in, locks come out, and every one stops at his desk | Yellow |
-| `wall` | Custom | A round vault of screens with him dead centre at the end; each scroll takes one project off the wall and opens one gate | Near black, electric blue |
+| `line` | Custom | The Cloud Factory: cloud parts ride a night-shift belt past his inspection box, each project is a station, and visitors spot the broken part | Midnight and orange |
+| `wall` | Custom | 1,400 Accounts: 1,400 screens make his face, an attack breaks it, and each project pushes the attack back; clicking a screen starts another | Cobalt |
 | `orb` | Own, from before Hallmark | A film of drifting light behind translucent sheets, serif type, no accent | Grey |
-| `rack` | Custom | A security appliance under a dome that attacks break on; it comes apart as you scroll, and its gate opens for a written rule and never for the model | Celadon |
+| `rack` | Custom | The Heist: a burglar climbs down five floors to the vault and each project catches them; the AI guard can be talked round, the written rule cannot | Rose pink |
 | `flow` | Custom | A page of type that re-sets itself round him as he moves; drag him and the words make room | Lilac |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -178,7 +178,8 @@ node ~/.claude/skills/hallmark/scripts/sloplint.mjs components/layouts/rack --ge
 
 * [nutlope/hallmark](https://github.com/nutlope/hallmark), the theme materials and the linter
 * [itshover](https://github.com/itshover/itshover), icon paths (Apache-2.0)
-* [three.js](https://threejs.org) (MIT), the line, rack and wall themes' scenes, and [airsupHQ/factory-skill](https://github.com/airsupHQ/factory-skill) (MIT) and [elvarofficial/teardown](https://github.com/elvarofficial/teardown) (MIT), the ideas for them
+* [three.js](https://threejs.org) (MIT), the line, rack and wall themes' scenes
+* [airsupHQ/factory-skill](https://github.com/airsupHQ/factory-skill) (MIT), the idea for line's factory
 * [Fontsource](https://fontsource.org) for the open-licensed font files
 * [othneildrew/Best-README-Template](https://github.com/othneildrew/Best-README-Template)
 * [shields.io](https://shields.io)

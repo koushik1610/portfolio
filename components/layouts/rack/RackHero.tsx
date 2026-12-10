@@ -1,26 +1,24 @@
 import "./styles.css";
-import { Teardown } from "./Teardown";
-import { IDENTITY, PROJECTS, CAREER, CONTACT, AVAILABILITY, PORTRAITS, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
-import { STATS } from "@/lib/stats";
+import { Heist } from "./Heist";
+import { IDENTITY, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, PORTRAITS, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
 import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* Rack: a security appliance that comes apart as you scroll. Four of its layers
-   are four real pieces of work; the fifth part is the gate in front of the cloud. Teardown.tsx is the client
-   boundary, machine.ts is the maths, scene.ts is the 3D, this file is the page. */
+/* Rack: the Heist. A five-floor house cut open, with customer data in the vault
+   at the bottom. A burglar climbs down through it, and each floor is a piece of
+   his work that catches them. Heist.tsx is the client boundary, rules.ts the
+   rules, scene.ts the 3D, this file the page. */
 
-const BASELINE = projectById("baseline");
-const STOPS = [
-  { id: "chassis", project: BASELINE, title: "The chassis is the AWS baseline", extra: "Everything else bolts to it." },
-  { id: "memory", project: projectById("security-mcp"), title: "The vault holds the rules AI agents read", extra: null },
-  { id: "accelerators", project: projectById("attack-research-pipeline"), title: "The accelerators research attacks", extra: null },
-  { id: "controller", project: projectById("iam-review"), title: "The controller reviews IAM policies", extra: null },
-] as const;
-const PICTURED = STOPS.map((s) => ({ id: s.id, project: s.project }));
-const OTHERS = PROJECTS.filter((p) => !PICTURED.some((s) => s.project.id === p.id));
-const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
+/* From the top floor down, with how that floor catches them. */
+const FLOORS = [
+  { project: projectById("baseline"), how: "57 alarms go off at once." },
+  { project: projectById("iam-review"), how: "That key does not open that door." },
+  { project: projectById("toxic-combinations"), how: "The window was open. The ladder was out. Apart, nobody minds." },
+  { project: projectById("agent-controls"), how: "Asking a robot nicely gets you 16 bars." },
+];
+const OTHERS = PROJECTS.filter((p) => !FLOORS.some((f) => f.project === p));
 const DECISION = decisionById("d-04");
 
 export default function RackHero() {
@@ -32,9 +30,9 @@ export default function RackHero() {
         <div className="rk-nav__in container">
           <a className="rk-wordmark" href="#rack-main">KK<span className="visually-hidden"> {IDENTITY.name}</span></a>
           <nav className="rk-nav__links" aria-label="Sections">
-            <a href="#rk-inside">Inside</a>
-            <a href="#rk-work">Parts</a>
-            <a href="#rk-career">Career</a>
+            <a href="#rk-in">Break in</a>
+            <a href="#rk-vault">The vault</a>
+            <a href="#rk-work">Work</a>
             <a href="#rk-contact">Contact</a>
           </nav>
           <a className="sc-askjump rk-askjump" href="#rk-ask">Ask an AI</a>
@@ -43,74 +41,56 @@ export default function RackHero() {
       </header>
 
       <main {...skipTarget("rack-main")}>
-        <Teardown
+        <Heist
           hook={IDENTITY.hook}
-          hero={
-            <section className="rk-hero" data-stop aria-labelledby="rk-name">
-              <h1 id="rk-name" className="rk-name container">{IDENTITY.name}</h1>
-              <div className="container rk-hero__say">
-                <p className="lead">{IDENTITY.lede}</p>
-                <CtaRow />
+          end={
+            <section className="rk-stop rk-stop--end" data-stop aria-labelledby="rk-end-h">
+              <div className="container">
+                <div className="rk-note">
+                  <h2 id="rk-end-h">Five floors, and any one can fail</h2>
+                  <p className="lead">That is why there are five.</p>
+                  <p>{IDENTITY.method}</p>
+                </div>
               </div>
             </section>
           }
         >
-          {STOPS.map((s, i) => (
-            <section key={s.id} id={i === 0 ? "rk-inside" : undefined} className="rk-stop" data-stop aria-labelledby={`rk-${s.id}-h`}>
+          <section className="rk-hero" data-stop aria-labelledby="rk-name">
+            <div className="container rk-hero__in">
+              <h1 id="rk-name" className="rk-name">{IDENTITY.name}</h1>
+              <p className="lead">{IDENTITY.lede}</p>
+              <CtaRow />
+            </div>
+          </section>
+          {FLOORS.map(({ project, how }, i) => (
+            <section key={project.id} id={i === 0 ? "rk-in" : undefined} className="rk-stop" data-stop aria-labelledby={`rk-${project.id}-h`}>
               <div className="container">
                 <div className="rk-note">
-                  <h2 id={`rk-${s.id}-h`}>{s.title}</h2>
-                  <p>{s.project.prose.medium}</p>
-                  {s.extra ? <p className="rk-extra">{s.extra}</p> : null}
+                  <h2 id={`rk-${project.id}-h`}>{project.name}</h2>
+                  <p className="lead">{how}</p>
+                  <p>{project.prose.medium}</p>
                 </div>
               </div>
             </section>
           ))}
-        </Teardown>
+        </Heist>
 
-        <section className="rk-own" aria-labelledby="rk-own-h">
-          <div className="container rk-own__in">
-            <h2 id="rk-own-h">{IDENTITY.method}</h2>
-            <dl className="rk-figs">
-              {FIGURES.map((s) => (
-                <div key={s.label}>
-                  <dt>{s.label}</dt>
-                  <dd className="rk-fig num">{s.value}</dd>
-                  <dd>{s.context}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        <section id="rk-work" className="rk-work" aria-labelledby="rk-work-h">
-          <div className="container">
-            <h2 id="rk-work-h">The parts, up close</h2>
-            <ul className="rk-parts">
-              {PICTURED.map(({ id, project }) => (
-                <li key={id} className={`rk-part rk-part--${id}`}>
-                  <img src={`/rack/${id}.webp`} alt="" width={900} height={640} loading="lazy" decoding="async" />
-                  <div>
-                    <h3>{project.name}</h3>
-                    <p>{project.prose.short}</p>
-                    {project.caveat ? <p className="rk-caveat">{project.caveat}</p> : null}
-                    <p className="rk-status">{STATUS_LABEL[project.status]}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <ul className="rk-others">
-              {OTHERS.map((p) => (
-                <li key={p.id}>
+        <section id="rk-work" aria-labelledby="rk-work-h">
+          <h2 id="rk-work-h" className="visually-hidden">More work</h2>
+          {OTHERS.map((p, i) => (
+            <article key={p.id} className={`rk-band rk-band--${i + 1}`}>
+              <div className="container rk-band__in">
+                <div>
                   <h3>{p.name}</h3>
-                  <p>{p.prose.short}</p>
-                  {p.caveat ? <p className="rk-caveat">{p.caveat}</p> : null}
+                  <p className="lead">{PROJECT_WHY[p.id].wrong}</p>
+                  <p>{p.prose.medium}</p>
                   <p className="rk-status">{STATUS_LABEL[p.status]}</p>
-                </li>
-              ))}
-            </ul>
-            <p className="rk-legal">I drew this machine to explain the work. It is not a picture of Yahoo hardware.</p>
-          </div>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
+                <img src={`/work/${p.id}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" />
+              </div>
+            </article>
+          ))}
         </section>
 
         <section className="rk-decision" aria-labelledby="rk-decision-h">
@@ -136,7 +116,7 @@ export default function RackHero() {
           </div>
         </section>
 
-        <section id="rk-career" className="rk-career" aria-labelledby="rk-career-h">
+        <section className="rk-career" aria-labelledby="rk-career-h">
           <div className="container rk-split">
             <h2 id="rk-career-h">Where I have worked</h2>
             <ol className="rk-roles">
@@ -154,7 +134,7 @@ export default function RackHero() {
         <section id="rk-contact" className="rk-contact" aria-labelledby="rk-contact-h">
           <div className="container rk-contact__in">
             <div className="rk-contact__main">
-              <h2 id="rk-contact-h">Behind the gate, a person</h2>
+              <h2 id="rk-contact-h">The front door works too</h2>
               <p className="lead">{AVAILABILITY}.</p>
               <CtaRow />
               <ul className="rk-links">
@@ -170,6 +150,7 @@ export default function RackHero() {
               </ul>
               <AskAI id="rk-ask" />
             </div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
             <img className="rk-me" src={PORTRAITS.cutout.src} alt={PORTRAITS.cutout.alt} width={PORTRAITS.cutout.width} height={PORTRAITS.cutout.height} loading="lazy" decoding="async" />
           </div>
         </section>
