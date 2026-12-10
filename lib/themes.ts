@@ -27,10 +27,10 @@ export interface Theme {
 
 export const themes: ReadonlyArray<Theme> = [
   { slug: "unmask", name: "Unmask", genre: "atmospheric" },
-  { slug: "line", name: "Line", genre: "playful" },
+  { slug: "line", name: "Line", genre: "atmospheric" },
   { slug: "wall", name: "Wall", genre: "atmospheric" },
   { slug: "orb", name: "Orb", genre: "editorial" },
-  { slug: "rack", name: "Rack", genre: "editorial" },
+  { slug: "rack", name: "Rack", genre: "playful" },
   { slug: "flow", name: "Flow", genre: "editorial" },
 ];
 

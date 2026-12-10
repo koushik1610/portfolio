@@ -59,6 +59,39 @@ try {
       await page.close();
     }
   }
+
+  /* A deploy renames every chunk, so a page opened before it asks for files that
+     are gone. "once": the page must reload itself and show the next theme.
+     "always": with the files missing for good, it must still show the name and
+     the Email me control instead of Next's crash screen. */
+  for (const missing of ["once", "always"]) {
+    const page = await browser.newPage();
+    let gone = false;
+    await page.setViewport({ width: 1280, height: 800 });
+    await page.setRequestInterception(true);
+    page.on("request", (q) => {
+      if (missing === "once" && q.isNavigationRequest()) gone = false;
+      /* The theme chunks have numbered names; the app's own do not. */
+      if (gone && /\/_next\/static\/chunks\/\d+\.[^/]+\.js/.test(q.url())) q.respond({ status: 404, body: "" });
+      else q.continue();
+    });
+    await page.goto(`${base}/`, { waitUntil: "networkidle0", timeout: 30000 });
+    await page.waitForSelector(".sc-next", { timeout: 10000 });
+    const before = await page.evaluate(() => document.documentElement.dataset.theme);
+    gone = true;
+    await page.click(".sc-next");
+    await new Promise((r) => setTimeout(r, 4000));
+    const r = await page.evaluate(() => ({
+      h1: document.querySelector("h1")?.textContent.trim(),
+      theme: document.documentElement.dataset.theme,
+      email: [...document.querySelectorAll("a")].some((a) => a.textContent.trim() === "Email me"),
+    }));
+    const where = `old page after a deploy, files missing ${missing}`;
+    if (r.h1 !== name) failures.push(`${where}: h1 is "${r.h1}"`);
+    if (!r.email) failures.push(`${where}: no "Email me" control`);
+    if (r.theme !== allSlugs[(allSlugs.indexOf(before) + 1) % allSlugs.length]) failures.push(`${where}: data-theme is ${r.theme}, was ${before}`);
+    await page.close();
+  }
 } finally {
   await browser.close();
 }

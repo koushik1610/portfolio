@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import dynamic from "next/dynamic";
 import { resolveTheme } from "@/lib/rotation";
+import { reloadOnce } from "@/lib/reload";
 import type { ThemeSlug } from "@/lib/themes";
 import { IDENTITY, EMAIL_HREF } from "@/lib/profile";
 import { SR_SUMMARY } from "@/lib/stats";
@@ -12,32 +13,42 @@ import { SR_SUMMARY } from "@/lib/stats";
    the <head> script has already set data-theme, so the placeholder paints in
    the right colours. The placeholder holds 100dvh so nothing shifts while the
    chunk loads. */
+const Basics = () => (
+  <main style={{ maxWidth: "65ch", margin: "0 auto", padding: "48px 16px" }}>
+    <h1>{IDENTITY.name}</h1>
+    <p>{IDENTITY.lede}</p>
+    <p>{SR_SUMMARY}</p>
+    <p>
+      <a href={EMAIL_HREF}>Email me</a>, or read the <a href="/resume/">résumé</a>.
+    </p>
+  </main>
+);
+
 const Placeholder = () => (
   <div style={{ minHeight: "100dvh" }}>
     {/* The exported HTML has no theme markup (every theme is client-only), so
         this is what a crawler or a no-JS fetcher reads. Inert when JS runs. */}
     <noscript>
-      <main style={{ maxWidth: "65ch", margin: "0 auto", padding: "48px 16px" }}>
-        <h1>{IDENTITY.name}</h1>
-        <p>{IDENTITY.lede}</p>
-        <p>{SR_SUMMARY}</p>
-        <p>
-          <a href={EMAIL_HREF}>Email me</a>, or read the <a href="/resume/">résumé</a>.
-        </p>
-      </main>
+      <Basics />
     </noscript>
   </div>
 );
 
+/* A theme's chunk did not arrive, most often because the site was deployed while
+   this page was open. Reload for the new file names. If that did not help, show
+   the basics, because an uncaught failure here is Next's crash screen. */
+const missing = (): Promise<{ default: ComponentType }> | { default: ComponentType } =>
+  reloadOnce() ? new Promise<never>(() => {}) : { default: Basics };
+
 /* A Record, not a switch: a slug added to THEME_SLUGS without a component here
    is a compile error. */
 const HEROES: Record<ThemeSlug, ComponentType> = {
-  unmask: dynamic(() => import("./layouts/unmask/UnmaskHero"), { ssr: false, loading: Placeholder }),
-  line: dynamic(() => import("./layouts/line/LineHero"), { ssr: false, loading: Placeholder }),
-  wall: dynamic(() => import("./layouts/wall/WallHero"), { ssr: false, loading: Placeholder }),
-  orb: dynamic(() => import("./layouts/orb/OrbHero"), { ssr: false, loading: Placeholder }),
-  rack: dynamic(() => import("./layouts/rack/RackHero"), { ssr: false, loading: Placeholder }),
-  flow: dynamic(() => import("./layouts/flow/FlowHero"), { ssr: false, loading: Placeholder }),
+  unmask: dynamic(() => import("./layouts/unmask/UnmaskHero").catch(missing), { ssr: false, loading: Placeholder }),
+  line: dynamic(() => import("./layouts/line/LineHero").catch(missing), { ssr: false, loading: Placeholder }),
+  wall: dynamic(() => import("./layouts/wall/WallHero").catch(missing), { ssr: false, loading: Placeholder }),
+  orb: dynamic(() => import("./layouts/orb/OrbHero").catch(missing), { ssr: false, loading: Placeholder }),
+  rack: dynamic(() => import("./layouts/rack/RackHero").catch(missing), { ssr: false, loading: Placeholder }),
+  flow: dynamic(() => import("./layouts/flow/FlowHero").catch(missing), { ssr: false, loading: Placeholder }),
 };
 
 export default function Hero() {

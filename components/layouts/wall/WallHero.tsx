@@ -1,20 +1,23 @@
 import "./styles.css";
-import { Flight } from "./Flight";
-import { IDENTITY, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById } from "@/lib/profile";
+import { Screens } from "./Screens";
+import { IDENTITY, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
+import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { BigName } from "@/components/layouts/_shared/BigName";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
 import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* Wall: a round vault of screens with the owner at the end of it, dead centre.
-   Scrolling flies down its axis, takes one project at a time off the wall, and
-   opens one gate after each. Flight.tsx is the client
-   boundary, path.ts the maths, scene.ts the 3D, this file the page. */
+/* Wall: 1,400 screens, one for each account, that together show his face. An
+   attack breaks the face apart, and each project pushes it back until he is
+   whole. Screens.tsx is the client boundary, spread.ts the maths, scene.ts the
+   3D, this file the page. */
 
 const DECISION = decisionById("d-11");
 const FIRST = IDENTITY.name.split(" ")[0];
-const picture = (id: string) => `/work/${id}.webp`;
+/* In the order they push the attack back. */
+const PUSHES = ["baseline", "iam-review", "toxic-combinations", "agent-controls"].map(projectById);
+const OTHERS = PROJECTS.filter((p) => !PUSHES.includes(p));
 
 export default function WallHero() {
   return (
@@ -25,9 +28,9 @@ export default function WallHero() {
         <div className="wl-nav__in container">
           <a className="wl-wordmark" href="#wall-main">KK<span className="visually-hidden"> {IDENTITY.name}</span></a>
           <nav className="wl-nav__links" aria-label="Sections">
+            <a href="#wl-attack">The attack</a>
+            <a href="#wl-try">Try it</a>
             <a href="#wl-work">Work</a>
-            <a href="#wl-decision">Decision</a>
-            <a href="#wl-career">Career</a>
             <a href="#wl-contact">Contact</a>
           </nav>
           <a className="sc-askjump wl-askjump" href="#wl-ask">Ask an AI</a>
@@ -36,7 +39,14 @@ export default function WallHero() {
       </header>
 
       <main {...skipTarget("wall-main")}>
-        <Flight pictures={PROJECTS.map((p) => picture(p.id))}>
+        <Screens
+          end={
+            <div className="wl-note wl-note--end">
+              <h2 id="wl-try-h">Whole again</h2>
+              <p className="lead">{IDENTITY.method}</p>
+            </div>
+          }
+        >
           <section className="wl-hero" data-stop aria-labelledby="wl-name">
             <div className="container wl-hero__in">
               <h1 id="wl-name" className="wl-name">{IDENTITY.name}</h1>
@@ -47,58 +57,66 @@ export default function WallHero() {
             </div>
           </section>
 
-          {PROJECTS.map((p, i) => (
-            <section key={p.id} id={i === 0 ? "wl-work" : undefined} className="wl-stop" data-stop aria-labelledby={`wl-${p.id}`}>
+          <section id="wl-attack" className="wl-stop" data-stop aria-labelledby="wl-attack-h">
+            <div className="container">
+              <div className="wl-note">
+                <h2 id="wl-attack-h">It starts with one account</h2>
+                <p>I look after {STATS.awsDetectionScope.value} of them, and every screen here is one. Break into one, and the next is closer than you would like.</p>
+              </div>
+            </div>
+          </section>
+
+          {PUSHES.map((p) => (
+            <section key={p.id} className="wl-stop" data-stop aria-labelledby={`wl-${p.id}`}>
               <div className="container">
                 <div className="wl-note">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
-                  <img className="wl-shot" src={picture(p.id)} alt="" width={960} height={600} loading="lazy" decoding="async" />
                   <h2 id={`wl-${p.id}`}>{p.name}</h2>
-                  <dl className="wl-why">
-                    <div><dt>The problem</dt><dd>{PROJECT_WHY[p.id].wrong}</dd></div>
-                    <div><dt>Why it mattered</dt><dd>{PROJECT_WHY[p.id].mattered}</dd></div>
-                  </dl>
-                  <p className="wl-status">{STATUS_LABEL[p.status]}{p.caveat ? <span>{p.caveat}</span> : null}</p>
+                  <p>{p.prose.medium}</p>
                 </div>
               </div>
             </section>
           ))}
+        </Screens>
 
-          <section className="wl-stop wl-stop--end" data-stop aria-labelledby="wl-end-h">
-            <div className="container">
-              <div className="wl-note">
-                <h2 id="wl-end-h">Every gate, and the person behind them</h2>
-                <p className="lead">{IDENTITY.method}</p>
-                <a className="th-btn" href="#wl-contact">Get in touch</a>
-              </div>
-            </div>
-          </section>
-        </Flight>
-
-        <section id="wl-decision" className="wl-decision" aria-labelledby="wl-decision-h">
-          <div className="container wl-split">
-            <div>
-              <h2 id="wl-decision-h">{DECISION.title}</h2>
-              <p className="wl-problem">{DECISION.problem}</p>
-            </div>
-            <div>
-              <dl className="wl-choice">
-                <div><dt>I built</dt><dd>{DECISION.decided}</dd></div>
-                <div><dt>I turned down</dt><dd>{DECISION.rejected}</dd></div>
-              </dl>
-              <details className="wl-more">
-                <summary>Why it was tempting, and what it costs</summary>
-                <dl className="wl-choice">
-                  {DECISION.whyTempting ? <div><dt>Why it was tempting</dt><dd>{DECISION.whyTempting}</dd></div> : null}
-                  {DECISION.cost ? <div><dt>Cost</dt><dd>{DECISION.cost}</dd></div> : null}
-                  {DECISION.limitation ? <div><dt>Limitation</dt><dd>{DECISION.limitation}</dd></div> : null}
-                </dl>
-              </details>
-            </div>
+        <section id="wl-work" className="wl-work" aria-labelledby="wl-work-h">
+          <div className="container">
+            <h2 id="wl-work-h">Off the wall, also mine</h2>
+            <ul className="wl-others">
+              {OTHERS.map((p) => (
+                <li key={p.id}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
+                  <img src={`/work/${p.id}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" />
+                  <div>
+                    <h3>{p.name}</h3>
+                    <p>{PROJECT_WHY[p.id].wrong} {PROJECT_WHY[p.id].mattered}</p>
+                    <p className="wl-status">{STATUS_LABEL[p.status]}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        <section id="wl-career" className="wl-career" aria-labelledby="wl-career-h">
+        <section className="wl-decision" aria-labelledby="wl-decision-h">
+          <div className="container">
+            <h2 id="wl-decision-h">{DECISION.title}</h2>
+            <p className="wl-problem">{DECISION.problem}</p>
+            <dl className="wl-choice">
+              <div><dt>I built</dt><dd>{DECISION.decided}</dd></div>
+              <div><dt>I turned down</dt><dd>{DECISION.rejected}</dd></div>
+            </dl>
+            <details className="wl-more">
+              <summary>Why it was tempting, and what it costs</summary>
+              <dl className="wl-choice">
+                {DECISION.whyTempting ? <div><dt>Why it was tempting</dt><dd>{DECISION.whyTempting}</dd></div> : null}
+                {DECISION.cost ? <div><dt>Cost</dt><dd>{DECISION.cost}</dd></div> : null}
+                {DECISION.limitation ? <div><dt>Limitation</dt><dd>{DECISION.limitation}</dd></div> : null}
+              </dl>
+            </details>
+          </div>
+        </section>
+
+        <section className="wl-career" aria-labelledby="wl-career-h">
           <div className="container wl-split">
             <h2 id="wl-career-h">Where I have worked</h2>
             <ol className="wl-roles">
