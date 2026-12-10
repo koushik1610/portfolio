@@ -12,12 +12,12 @@ import json
 import sys
 from pathlib import Path
 
-DEFAULT_MASTER = Path.home() / "Code/projects/koushik-docs/ascend-run-2026-10-31/master-v8.json"
+DEFAULT_MASTER = Path.home() / "Code/projects/koushik-docs/work-profile-2026/master-v9.json"
 OUT = Path(__file__).resolve().parent.parent / "lib" / "resume.ts"
 
 # Bullet IDs per role, in render order. Every ID must exist in the master.
 SELECTION = {
-    "YahooP": ["PR1", "PR6", "PR7", "PR8", "PR2m", "PR3", "PR5m"],
+    "YahooP": ["PR1", "PR6", "PR9", "PR8", "PR11", "PR7", "PR3", "PR2m", "PR12", "PR5m"],
     "Yahoo": ["Y4", "Y5", "Y6", "Y3", "Y8", "Y9", "Y11", "Y12", "Y14", "Y15"],
     "CYR3CON": ["C5", "C1", "C2"],
     "Infosys": ["I1"],

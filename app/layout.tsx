@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { fontVariables } from "@/lib/fonts";
 import { rotationScript } from "@/lib/rotation";
+import { CONTACT, IDENTITY } from "@/lib/profile";
 import { SITE_DESCRIPTION } from "@/lib/stats";
 import ThemeApplier from "@/components/ThemeApplier";
 /* Token files load statically and are each scoped to their own data-theme, so
@@ -36,6 +37,19 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://koushik.io"),
 };
 
+/* Who this page is about, for search engines: the words recruiters search. */
+const PERSON = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: IDENTITY.name,
+  jobTitle: IDENTITY.title,
+  worksFor: { "@type": "Organization", name: IDENTITY.employer },
+  url: "https://koushik.io",
+  image: "https://koushik.io/profile.jpeg",
+  sameAs: CONTACT.filter((c) => c.ext).map((c) => c.href),
+  knowsAbout: ["Cloud security", "AWS security", "Identity and access management (IAM)", "Detection engineering", "AI agent security", "Threat modeling", "Security architecture review", "Security automation", "Secure by default", "Model Context Protocol (MCP)", "Python", "Terraform"],
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fontVariables} suppressHydrationWarning>
@@ -44,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             it cannot disagree with the React side. suppressHydrationWarning on
             <html> covers the attribute it adds. */}
         <script dangerouslySetInnerHTML={{ __html: rotationScript() }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }} />
       </head>
       <body>
         <ThemeApplier />

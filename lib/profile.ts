@@ -88,24 +88,21 @@ export const IDENTITY = {
   shortTitle: "Principal Security Engineer",
   employer: "Yahoo",
   team: "Paranoids",
-  /* THE HERO SENTENCE. Replaces the 2026-08 "AI-native security platforms"
-     line, which no master v7 summary uses. Hallmark allows the hero one sentence of twelve words
-     or fewer, and the recruiter has to learn level and employer in ten
-     seconds, so the sentence carries both. Ten words. */
-  lede: "Principal security engineer at Yahoo, owning the AWS security baseline.",
-  /* The first line under the hero: what the work is, with AI as the method
-     rather than the identity. Master S1, cut. */
-  method: "I build the AI tooling that runs it, and keep deterministic gates wherever a decision touches access.",
+  /* THE HERO SENTENCE. Level and employer in the first half, what he does about
+     it in the second. Twelve words. */
+  lede: "Principal security engineer at Yahoo. I\u00a0build cloud defenses, then test them.",
+  /* The first line under the hero. */
+  method: "I own the security rules for 1,400+ AWS accounts, and I built the tools that let AI coding agents look them up.",
   bio: assertProse("IDENTITY.bio", {
-    short: "Principal security engineer. Owns the AWS security baseline.",
+    short: "Principal security engineer. I build and test cloud defenses.",
     medium:
-      "Principal security engineer at Yahoo. I own the AWS security baseline for every engineering team, with 200+ detection signatures across 1,400+ accounts behind it.",
+      "I own the AWS security baseline at Yahoo: 200+ detections across 1,400+ accounts. I run new ones on the real accounts before anyone has to rely on them.",
     full:
-      "Ten years in engineering, nine of them in cloud security on AWS. I own the AWS security baseline for every engineering team at Yahoo, deciding which controls ship and when each is enforced. I build AI tooling for security work and the controls that keep it safe: models where they help, deterministic gates where a decision touches access, and a benchmark before any tool is trusted.",
+      "I have spent ten years in engineering, nine of them securing the cloud. At Yahoo I own the AWS security baseline, so I decide which rules ship, when they are enforced, and when they retire. Lately my work is about AI agents: giving them security rules before they write code, and writing the rules for the agents themselves. I set the pass mark before I run the test, and I say what failed.",
   }),
   openTo: "Principal and Staff security engineering roles, and cloud security management",
   /* One line of position, used where a theme wants a sentence and not a name. */
-  hook: "Models where they help. Deterministic gates where a decision touches access.",
+  hook: "AI can draft the work. A person or a written rule makes the decision.",
 } as const;
 
 /* ── Contact ─────────────────────────────────────────────────────────────── */
@@ -166,126 +163,130 @@ export interface Project {
   caveat?: string;
 }
 
-/* Ordered by what a hiring manager should meet first. Master bullet ids in each
-   comment are the provenance. */
+/* Ordered by what a hiring manager should meet first (council, 2026-12-10, against
+   49 saved job postings): real tests with real results, then AI agents, then
+   identity. Facts from the owner's work record of December 2026 and master v8. */
 export const PROJECTS: ReadonlyArray<Project> = [
   {
-    id: "baseline", // PR1, PR6, Y4, Y5
-    name: "The AWS security baseline",
+    id: "baseline", // PR1, PR6, Y4, Y5, and the 2026 release
+    name: "Turning on 57 new alarms",
     shortName: "AWS baseline",
     prose: assertProse("PROJECTS.baseline", {
-      short: "Which controls ship, and when each is enforced.",
+      short: "I tested every alarm before anyone had to hear it.",
       medium:
-        "Owned since month three in 2022. 200+ Python signatures across 1,400+ AWS accounts turn each failed control into a per-resource finding with the fix attached.",
+        "I own Yahoo's AWS security baseline. I ran 57 new detections across 1,400+ accounts before release and forecast the alerts. The total landed within about 1%.",
       full:
-        "I decide which controls ship for every engineering team on AWS, when each is enforced, and which retire. 200+ Python signatures check them across 1,400+ accounts. In 2026 I released 57 new detections, AI agent controls included, with no errors: I tested each on the whole fleet first and forecast its alerts. Severity follows what an attacker gains. Metrics follow detection, not tickets, so hiding a finding cannot improve the chart.",
+        "I own Yahoo's AWS security baseline: 200+ detections across 1,400+ accounts. I decide which rules ship, when they are enforced, and when they retire. Before releasing 57 new detections I ran each one across every account, fixed what that found, and forecast the alerts. The total landed within about 1%, false alarms on the noisiest fell by over 90%, and 55 were enforced on the date we announced.",
     }),
-    stat: STATS.signatures,
+    stat: STATS.newDetections,
     stack: ["AWS", "Python", "IAM", "CSPM"],
     status: "shipped",
   },
   {
-    id: "toxic-combinations", // PR7
-    name: "Toxic-combination correlation engine",
-    shortName: "Correlation engine",
-    prose: assertProse("PROJECTS.toxic-combinations", {
-      short: "Misconfigurations riskier together than alone.",
-      medium:
-        "AI-assisted engine that identifies toxic combinations in cloud misconfigurations, higher risk than the individual findings. 15 AWS combinations, from pathfinding.cloud.",
-      full:
-        "Two findings that are low severity alone can form a privilege-escalation path together: a missing IMDSv2 requirement and an over-privileged IAM role on the same instance is one. I built an AI-assisted correlation engine that identifies these toxic combinations in cloud misconfigurations, which carry higher risk than the individual findings. I defined 15 AWS combinations from DataDog's public pathfinding.cloud catalog.",
-    }),
-    stat: STATS.awsToxicCombinations,
-    statLabel: "AWS combinations",
-    stack: ["AWS", "IAM", "Correlation"],
-    status: "partial",
-    caveat: "Measured and validated, rollout pending. The escalation paths are DataDog's public catalog.",
-  },
-  {
-    id: "security-mcp", // PR8, PR8p
-    name: "Security controls over MCP",
-    shortName: "Security MCP",
+    id: "security-mcp", // PR8
+    name: "Security rules AI coding agents look up",
+    shortName: "Rules for coding agents",
     prose: assertProse("PROJECTS.security-mcp", {
-      short: "Security controls in context for AI coding tools.",
+      short: "At first agents ignored them, so I kept testing.",
       medium:
-        "600+ security controls that AI coding agents look up before they write. At first they were ignored, in 0 of 24 test builds. After 19 rounds of evals, 32 of 33 used them.",
+        "In the first production test, agents used my rules in 0 of 24 builds. A one-line hint made it 22 of 24. After 19 rounds of testing, the team's final design reached 32 of 33.",
       full:
-        "I proposed and built MCP tools that put 600+ AWS, GCP, Kubernetes, and Docker controls in front of Claude and other coding agents before they write. In the first production test, agents used them in 0 of 24 builds: the tools were right, and nothing told an agent when to call them. After 19 rounds of evals, over 1,000 agent sessions, it was 32 of 33.",
+        "I proposed and built tools that hand AI coding agents 600+ cloud security rules before they write code. In the first production test they used them in 0 of 24 builds. The tools worked, and nothing told an agent to look. A one-line hint made it 22 of 24. After 19 rounds and over 1,000 test sessions, the team's final design reached 32 of 33.",
     }),
     stat: STATS.mcpBaselines,
     stack: ["MCP", "Claude", "Evals", "Terraform"],
     status: "shipped",
   },
   {
+    id: "review-assistant", // PR3, Y8, and the unattended-mode test
+    name: "A review assistant that cannot post",
+    shortName: "Review assistant",
+    prose: assertProse("PROJECTS.review-assistant", {
+      short: "It drafts. A person decides what gets sent.",
+      medium:
+        "It gathers the evidence and drafts the questions for a cloud security review. I tested it working alone, against a bar I set first. It asked the wrong questions, so that mode stays off.",
+      full:
+        "It opens a file for each cloud security review, pulls live evidence and drafts the questions. A person approves everything that goes out. I wanted to know if it could work alone, so I set the pass mark first and tested it. It failed on asking the right questions, so that mode stays off.",
+    }),
+    stat: STATS.securityReviews,
+    stack: ["Claude Code", "Guardrails", "Human approval"],
+    status: "shipped",
+  },
+  {
+    id: "agent-controls", // the 2026 baseline release
+    name: "Controls for AI agents on AWS",
+    shortName: "AI agent controls",
+    prose: assertProse("PROJECTS.agent-controls", {
+      short: "Identity, memory, tools and logging for AI agents.",
+      medium:
+        "I wrote 16 security controls for an AI-agent runtime, covering identity, memory, tools and logging, and ran a security workshop on it with the provider's engineers.",
+      full:
+        "An AI agent in the cloud has its own identity, its own memory and a set of tools, and each one is something an attacker could use. I wrote 16 controls for an AI-agent runtime to cover them, alongside 47 other new AWS controls. I also ran a security-first workshop on the runtime with the cloud provider's engineers.",
+    }),
+    stat: STATS.agentControls,
+    stack: ["AWS", "AI agents", "Identity", "Logging"],
+    status: "shipped",
+  },
+  {
+    id: "toxic-combinations", // PR7
+    name: "Two small problems, one attack",
+    shortName: "Correlation engine",
+    prose: assertProse("PROJECTS.toxic-combinations", {
+      short: "Findings that are harmless apart and a way in together.",
+      medium:
+        "Two low-severity findings can add up to one attack. My engine finds 15 such combinations on AWS. It is measured and validated, and rollout is pending.",
+      full:
+        "A server with one weak setting is a small problem. So is a role with too much access. Put them on the same machine and they are a way in. I built an engine that looks for 15 of these combinations on AWS, drawn from DataDog's public pathfinding.cloud catalog, and shows them as one attack path. It is measured and validated, and rollout is pending.",
+    }),
+    stat: STATS.awsToxicCombinations,
+    statLabel: "AWS combinations",
+    stack: ["AWS", "IAM", "Attack paths"],
+    status: "partial",
+    caveat: "Measured and validated. The attack paths come from DataDog's public catalog.",
+  },
+  {
     id: "iam-review", // Y9
-    name: "review-aws-iam-policies",
+    name: "Who can do what in AWS",
     shortName: "IAM policy review",
     prose: assertProse("PROJECTS.iam-review", {
-      short: "10 escalation classes, benchmarked before it was trusted.",
+      short: "10 ways to gain access, tested before I trusted it.",
       medium:
-        "IAM analysis over 10 privilege-escalation classes: deterministic checks plus a model pass, every finding tagged with its source, paths mapped to pathfinding.cloud.",
+        "It checks AWS policies for 10 kinds of privilege escalation. I planted 32 problems before I ran it, so its score means something. It is only tested on the kinds I planted.",
       full:
-        "An IAM analysis tool covering 10 privilege-escalation classes. It pairs deterministic checks with a model pass, tags each finding with the source that produced it, and maps paths to DataDog's public pathfinding.cloud catalog of 65+. The benchmark came first: 32 ground-truth findings in 11 synthetic Terraform fixtures, written before the tool was evaluated against them.",
+        "It reads AWS access policies and looks for 10 kinds of privilege escalation, the ways a small permission turns into a big one. Fixed rules and a model check the same policy, and every finding says which of them found it. I wrote the answer key first: 32 problems planted in 11 test setups. The paths map to DataDog's public pathfinding.cloud catalog.",
     }),
     stat: STATS.goatFindings,
-    statLabel: "ground-truth findings",
+    statLabel: "problems planted first",
     stack: ["Python", "AWS IAM", "Terraform", "LLM"],
     status: "shipped",
-    caveat: "The benchmark measures the classes that were encoded, and nothing outside them.",
+    caveat: "The test covers the kinds I planted, and nothing outside them.",
   },
   {
     id: "attack-research-pipeline", // PR2, PR2m
-    name: "Attack-research pipeline",
+    name: "From attack news to draft controls",
+    shortName: "Attack-research pipeline",
     prose: assertProse("PROJECTS.attack-research-pipeline", {
-      short: "New attack research in, draft baseline controls out.",
+      short: "It drafts the rules. People decide which ones count.",
       medium:
-        "An LLM pipeline that turns new AWS, GCP, Docker, and Kubernetes attack techniques into draft controls. A cheap model triages, a stronger one analyzes, a human reviews every draft.",
+        "It reads about two dozen security feeds a day and drafts new rules. A cheap model sorts, a stronger one writes, and a person approves each before it counts.",
       full:
-        "I proposed and built an LLM pipeline that reads public bulletins and research blogs for new AWS, GCP, Docker, and Kubernetes attack techniques and turns them into draft baseline controls. A cheap model triages, a stronger one analyzes, and every draft waits for human review. A partner detection team adopted its staged design for their own workflow, and I fixed two configuration weaknesses in their deployment during the handoff.",
+        "It reads about two dozen security feeds a day, looking for new attacks on AWS, Google Cloud, Docker and Kubernetes, and drafts the rule that would stop them. A cheap model sorts, a stronger one writes, and a person approves each draft. It wrote 279 and people promoted one, so I rebuilt the review as an app. A partner detection team adopted the design.",
     }),
     stack: ["Python", "LLM pipelines", "Human review"],
     status: "shipped",
   },
-  {
-    id: "attack-path-analysis", // PR5, PR5m
-    name: "GCP attack-path analysis",
-    prose: assertProse("PROJECTS.attack-path-analysis", {
-      short: "AI analysis of GCP attack paths and toxic combinations.",
-      medium:
-        "AI-enabled analysis of GCP attack-path simulation and toxic combinations from Security Command Center, built on Cloud Run, BigQuery, and Terraform.",
-      full:
-        "AI-enabled analysis of GCP's attack-path simulation and the toxic combinations from Security Command Center. Simulation only covers a bounded set of resources at a time, so I proposed and built a system on Cloud Run, BigQuery, and Terraform that rotates resources through that limit, covering the full resource set and reaching the people who own the resources. The AWS side is designed and not built.",
-    }),
-    stack: ["GCP", "Security Command Center", "BigQuery", "Terraform"],
-    status: "partial",
-    caveat: "GCP is built. AWS is designed, not built.",
-  },
-  {
-    id: "incident-context", // P2
-    name: "Incident context engine",
-    prose: assertProse("PROJECTS.incident-context", {
-      short: "Full incident context, and how to kill the chain.",
-      medium:
-        "In progress. A context correlation engine for security incidents: an asset's configuration history, and how to kill the attack chain based on AI triage.",
-      full:
-        "In progress. I am building a context correlation engine for security incidents. It brings the complete context around an asset's configuration history and, based on AI triage of the incident, shows how to kill the attack chain.",
-    }),
-    stack: ["Incident response", "AI triage", "Correlation"],
-    status: "progress",
-    caveat: "In progress, not shipped.",
-  },
 ] as const;
 
-/* "Why" asked twice of each project: what was wrong, then why that mattered.
-   Every line restates something PROJECTS or DECISIONS above already says. */
+/* Each project as two short lines: what was wrong, then why that mattered. Most
+   themes show only these, so they carry the story alone. */
 export const PROJECT_WHY: Readonly<Record<string, { wrong: string; mattered: string }>> = {
-  baseline: { wrong: "A failed check that only gets closed or hidden is still there.", mattered: "So the numbers follow what is detected, never what is closed." },
-  "toxic-combinations": { wrong: "Two findings can each look harmless.", mattered: "Together they can be a way in, and read one by one nobody sees it." },
-  "security-mcp": { wrong: "AI coding tools do not know a company's security rules, and ignored mine at first.", mattered: "A rule nobody reads protects nothing, so I tested until they used it." },
-  "iam-review": { wrong: "When a scanner finds nothing, is it clean or broken?", mattered: "You cannot trust it until you know, so I wrote the answer key first." },
-  "attack-research-pipeline": { wrong: "New attacks are published across many bulletins and blogs.", mattered: "Reading about one protects nothing until it becomes a control." },
-  "attack-path-analysis": { wrong: "Google's simulation only looks at so many resources at a time.", mattered: "The rest are never tested, so mine takes turns through all of them." },
-  "incident-context": { wrong: "An incident does not arrive with the history behind it.", mattered: "That history shows where to break the attacker's chain." },
+  baseline: { wrong: "A bad cloud alarm floods every account owner.", mattered: "A broken one looks exactly like good news. So I ran all 57 on the real accounts first." },
+  "security-mcp": { wrong: "AI coding agents ignored my security rules.", mattered: "They used them in 0 of 24 builds. After 19 rounds of testing, it was 32 of 33." },
+  "review-assistant": { wrong: "An AI can spot the problem and still ask the wrong question.", mattered: "So mine drafts, and a person decides what gets sent." },
+  "agent-controls": { wrong: "An AI agent has its own identity, memory and tools.", mattered: "Each one is something an attacker could use, so I wrote 16 controls to cover them." },
+  "toxic-combinations": { wrong: "Two findings can each look harmless.", mattered: "Together they can be a way in. I built an engine that finds those pairs." },
+  "iam-review": { wrong: "When a scanner finds nothing, is it clean or broken?", mattered: "You cannot tell, so I wrote the answer key first." },
+  "attack-research-pipeline": { wrong: "New attacks turn up in dozens of blogs and bulletins.", mattered: "Reading about one protects nothing, so mine drafts the rule and a person decides." },
 };
 
 /* The correlation engine's worked example, from master bullet PR7 ("a missing IMDSv2 requirement
@@ -310,98 +311,14 @@ export const PIPELINE_STAGES = [
   { id: "controls", plate: "Draft controls", title: "Draft controls come out", text: "A partner detection team adopted the staged design for their own workflow." },
 ] as const;
 
-/** The revision every surface was written against: the Ascend master's lock. */
-export const CONTENT_REVISION = { label: "Rev. Nov 2026", master: "Ascend master v8, locked 2026-11-05" } as const;
+/** The revision every surface was written against. */
+export const CONTENT_REVISION = { label: "Rev. Dec 2026", master: "Owner's work record, December 2026" } as const;
 
 export const projectById = (id: string): Project => {
   const p = PROJECTS.find((x) => x.id === id);
   if (!p) throw new Error(`profile.ts: no project "${id}". Ids: ${PROJECTS.map((x) => x.id).join(", ")}`);
   return p;
 };
-
-/* ── Capabilities ────────────────────────────────────────────────────────── */
-
-export interface Capability {
-  id: string;
-  name: string;
-  prose: Prose;
-  stat: CanonicalStat;
-}
-
-export const CAPABILITIES: ReadonlyArray<Capability> = [
-  {
-    id: "baseline",
-    name: "Baseline ownership",
-    prose: assertProse("CAPABILITIES.baseline", {
-      short: "Deciding which controls ship, and enforcing them.",
-      medium:
-        "Owns the AWS baseline for every engineering team, its enforcement program, and metrics built so that suppressing a finding cannot improve the chart.",
-      full:
-        "Owns the AWS security baseline for every engineering team on AWS, a role taken at month three in 2022. Designed the high-severity enforcement program: a three-tier severity model based on what an attacker gains, the full control-to-tier mapping published a quarter before enforcement, and a written exception with an expiry for any declined fix.",
-    }),
-    stat: STATS.severityTiers,
-  },
-  {
-    id: "detection",
-    name: "Configuration-state detection",
-    prose: assertProse("CAPABILITIES.detection", {
-      short: "200+ signatures, owned down to the false positives.",
-      medium:
-        "200+ Python signatures across 1,400+ AWS accounts, owned as production software: correctness, false positives, and findings that never reached an owner.",
-      full:
-        "Deploys and maintains 200+ Python signatures across 1,400+ AWS accounts, covering AWS service controls and IAM. Owns their correctness: tests each change on the whole fleet before release, cut the noisiest false alarms by over 90% before enforcement, and fixed a shared policy helper that hid real access. Posture detection, not detection and response.",
-    }),
-    stat: STATS.signatures,
-  },
-  {
-    id: "identity",
-    name: "IAM and toxic combinations",
-    prose: assertProse("CAPABILITIES.identity", {
-      short: "Escalation paths found by combining findings.",
-      medium:
-        "An AI-assisted engine identifies 15 AWS toxic combinations. review-aws-iam-policies covers 10 escalation classes, benchmarked against 32 findings written first.",
-      full:
-        "An AI-assisted correlation engine identifies 15 AWS toxic combinations drawn from DataDog's public pathfinding.cloud catalog. review-aws-iam-policies covers 10 privilege-escalation classes, pairs deterministic checks with a model pass, and was benchmarked against 32 ground-truth findings in 11 Terraform fixtures written before evaluation.",
-    }),
-    stat: STATS.awsToxicCombinations,
-  },
-  {
-    id: "ai-tooling",
-    name: "AI tooling with gates",
-    prose: assertProse("CAPABILITIES.ai-tooling", {
-      short: "Models where they help, rules where access is decided.",
-      medium:
-        "Baselines served to Claude over MCP, an AI-assisted review workspace, an attack-research pipeline, and a deterministic suppression advisor. Human approval on every write.",
-      full:
-        "Serves AWS, GCP, Kubernetes, and Docker baselines to Claude through a security MCP server. Runs reviews through an assistant workspace that drafts findings, with nothing written until I approve the exact text. Built a deterministic advisory engine for suppression requests, and chose rules over a model because the decision gates access.",
-    }),
-    stat: STATS.modelsOrchestrated,
-  },
-  {
-    id: "review",
-    name: "Architecture review",
-    prose: assertProse("CAPABILITIES.review", {
-      short: "100+ reviews, every objection tied to a written control.",
-      medium:
-        "100+ cloud security architecture reviews since 2021 across AWS, GCP, and Azure, for every business unit. Accepted risk always has an owner and an expiry.",
-      full:
-        "Led 100+ cloud security architecture reviews since 2021 across AWS, GCP, and Azure for every business unit. Each objection is tied to a named written control and each accepted risk gets an owner and an expiry. Control interpretation is self-service: when a question recurs, the control text gets rewritten until teams cite it correctly without asking.",
-    }),
-    stat: STATS.securityReviews,
-  },
-  {
-    id: "leadership",
-    name: "Team leadership",
-    prose: assertProse("CAPABILITIES.leadership", {
-      short: "Led infrastructure and security teams of up to 7.",
-      medium:
-        "Team lead at CYR3CON for the infrastructure and security teams, up to 7 engineers: sprint planning, project scope, and mentoring across AWS and on-prem.",
-      full:
-        "Team lead at CYR3CON for the infrastructure and security teams, up to 7 engineers. Ran sprint planning, defined project scope, and mentored both teams, which owned AWS infrastructure and security, on-prem data-center servers, firewalls, and shared engineering tooling. At Yahoo, taught assistant-driven development to a partner team that now ships into a platform I own.",
-    }),
-    stat: STATS.teamLed,
-  },
-] as const;
 
 /* ── Career ──────────────────────────────────────────────────────────────── */
 
@@ -423,7 +340,7 @@ export const CAREER: ReadonlyArray<Role> = [
     org: "Yahoo, Cloud Security",
     title: "Principal Technical Security Engineer",
     period: "Oct 2026 – now",
-    note: "Owns the AWS security baseline and the 200+ signatures behind it. Built its toxic-combination correlation engine and AI-enabled GCP attack-path analysis, and embedded security controls in its MCP server.",
+    note: "Owns the AWS security baseline and the 200+ detections behind it. Writes the security rules AI agents look up, and the ones that bind the agents.",
     current: true,
   },
   {
@@ -431,7 +348,7 @@ export const CAREER: ReadonlyArray<Role> = [
     org: "Yahoo, Cloud Security",
     title: "Senior Technical Security Engineer",
     period: "Feb 2022 – Sep 2026",
-    note: "Took the baseline at month three. Designed the high-severity enforcement program and led 100+ architecture reviews.",
+    note: "Took the baseline at month three. Designed the high-severity enforcement program and reviewed cloud designs for every business unit.",
   },
   {
     id: "cyr3con",

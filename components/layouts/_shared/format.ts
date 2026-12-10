@@ -6,7 +6,7 @@ import type { BuildStatus } from "@/lib/profile";
 /** A project's build status as visible text. `progress` is never flattened into shipped. */
 export const STATUS_LABEL: Record<BuildStatus, string> = {
   shipped: "Shipped",
-  partial: "Partly built",
+  partial: "Built, rollout pending",
   progress: "In progress",
 };
 

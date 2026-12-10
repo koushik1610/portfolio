@@ -46,7 +46,7 @@ export default function UnmaskHero() {
 
         <section id="un-work" className="un-work" aria-labelledby="un-work-h">
           <div className="container">
-            <h2 id="un-work-h">What I found, and what I built</h2>
+            <h2 id="un-work-h">What was wrong, and what I did</h2>
             <ul className="un-list">
               {PROJECTS.map((p) => (
                 <li key={p.id} className="un-item">
