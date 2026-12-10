@@ -7,8 +7,9 @@ import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_s
 import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* Wall: a tunnel of screens with the owner at the end of it. Scrolling flies
-   down it and takes one project at a time off the wall. Flight.tsx is the client
+/* Wall: a round vault of screens with the owner at the end of it, dead centre.
+   Scrolling flies down its axis, takes one project at a time off the wall, and
+   opens one gate after each. Flight.tsx is the client
    boundary, path.ts the maths, scene.ts the 3D, this file the page. */
 
 const DECISION = decisionById("d-11");
@@ -39,8 +40,10 @@ export default function WallHero() {
           <section className="wl-hero" data-stop aria-labelledby="wl-name">
             <div className="container wl-hero__in">
               <h1 id="wl-name" className="wl-name">{IDENTITY.name}</h1>
-              <p className="lead">{IDENTITY.lede}</p>
-              <CtaRow />
+              <div className="wl-hero__say">
+                <p className="lead">{IDENTITY.lede}</p>
+                <CtaRow />
+              </div>
             </div>
           </section>
 
@@ -64,7 +67,7 @@ export default function WallHero() {
           <section className="wl-stop wl-stop--end" data-stop aria-labelledby="wl-end-h">
             <div className="container">
               <div className="wl-note">
-                <h2 id="wl-end-h">And one person behind it</h2>
+                <h2 id="wl-end-h">Every gate, and the person behind them</h2>
                 <p className="lead">{IDENTITY.method}</p>
                 <a className="th-btn" href="#wl-contact">Get in touch</a>
               </div>

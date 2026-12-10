@@ -18,9 +18,9 @@ Principal Technical Security Engineer, Yahoo, Cloud Security (Oct 2026 to presen
 
 ## What he built
 
-**AI-assisted toxic-combination correlation engine.** Identifies toxic combinations in cloud misconfigurations, which carry higher risk than the individual findings: for example, a missing IMDSv2 requirement and an over-privileged IAM role on the same instance form one privilege-escalation path. 15 AWS combinations, defined from documented escalation paths in DataDog's public pathfinding.cloud catalog.
+**AI-assisted toxic-combination correlation engine.** Identifies toxic combinations in cloud misconfigurations, which carry higher risk than the individual findings: for example, a missing IMDSv2 requirement and an over-privileged IAM role on the same instance form one privilege-escalation path. 15 AWS combinations, defined from documented escalation paths in DataDog's public pathfinding.cloud catalog. Measured and validated, rollout pending.
 
-**Security controls over MCP.** Embedded security controls into the security team's MCP server, bringing the AWS, GCP, Kubernetes, and Docker baselines into the context of Claude and other AI engines. Developers shift security left, and the code and infrastructure they build is more secure by default. In evals that mimicked feature work across repositories, Terraform included, Claude identified and fetched the applicable baseline in every trial.
+**Security controls over MCP.** Proposed and built MCP tools that put 600+ AWS, GCP, Kubernetes, and Docker security controls in front of Claude and other AI coding agents before they write infrastructure code. Live in production since November 2026. In the first production test, agents used the tools in 0 of 24 builds. After 19 rounds of evals and over 1,000 agent sessions, they used them in 32 of 33.
 
 **Attack-research pipeline.** Proposed and built an LLM pipeline that turns new AWS, GCP, Docker, and Kubernetes attack techniques from public bulletins and research blogs into draft baseline controls. A cheap model triages, a stronger one analyzes, and every draft waits for human review. A partner detection team adopted its staged design.
 

@@ -97,9 +97,11 @@ export const STATS = {
     context: "The low end of the observed range for one full sweep of the personal research pipeline on metered pricing.",
   },
   mcpBaselines: {
-    value: "4",
-    label: "baselines served as MCP tools",
-    context: "AWS, GCP, Kubernetes, and Docker. In evals mimicking feature work, Claude fetched the applicable baseline in every trial.",
+    /* 2026-12-09, owner's work profile: 600+ controls live in production since November
+       2026. "Every trial" is withdrawn: the first production test was 0 of 24. */
+    value: "600+",
+    label: "controls served as MCP tools",
+    context: "AWS, GCP, Kubernetes, and Docker, live in production since November 2026. In production tests, coding agents went from using them in 0 of 24 sessions to 32 of 33.",
   },
   severityTiers: {
     value: "3",
@@ -137,7 +139,7 @@ export const SR_SUMMARY =
   `${S.experience.value} in engineering, ${S.cloudYears.value} of them in cloud security on AWS. ` +
   `He owns the AWS security baseline for every engineering team on AWS and deploys and maintains ${S.signatures.value} detection signatures across ${S.awsDetectionScope.value} AWS accounts. ` +
   `He built an AI-assisted correlation engine that identifies ${S.awsToxicCombinations.value} AWS toxic combinations drawn from DataDog's public pathfinding.cloud catalog; ` +
-  `embedded security controls in an MCP server that serves ${S.mcpBaselines.value} baselines (AWS, GCP, Kubernetes, Docker) to Claude and other AI engines; proposed and built an attack-research pipeline and AI-enabled GCP attack-path analysis; ` +
+  `built MCP tools that serve ${S.mcpBaselines.value} AWS, GCP, Kubernetes, and Docker security controls to Claude and other AI coding agents; proposed and built an attack-research pipeline and AI-enabled GCP attack-path analysis; ` +
   `and benchmarked review-aws-iam-policies against ${S.goatFindings.value} ground-truth findings he wrote first. ` +
   `He has led ${S.securityReviews.value} cloud security architecture reviews since 2021, and earlier led infrastructure and security teams of up to ${S.teamLed.value} engineers at CYR3CON. ` +
   "He is open to Principal and Staff security engineering roles and to cloud security management.";

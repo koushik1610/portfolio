@@ -1,4 +1,5 @@
-/* The server, modelled from the proportions of published photographs of
+/* A security appliance: the server, sealed, with a key vault, a signed
+   controller and a gate, inside a dome that attacks break on. Modelled from the proportions of published photographs of
    eight-accelerator machines: a drive front, a wall of fans, two processors
    between banks of memory, and a tray of eight tall heatsinks above them. No
    maker's marks: it is nobody's machine, and it is not Yahoo's.
@@ -7,7 +8,7 @@
    transparent, so the name in the page shows behind the machine. */
 
 import {
-  BoxGeometry, CapsuleGeometry, Color, CylinderGeometry, DirectionalLight, Group, HemisphereLight, InstancedMesh, LinearFilter, MathUtils,
+  BoxGeometry, BufferGeometry, CapsuleGeometry, Color, ConeGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, IcosahedronGeometry, LineBasicMaterial, LineSegments, Quaternion, RingGeometry, Shape, SphereGeometry, WireframeGeometry, CylinderGeometry, DirectionalLight, Group, HemisphereLight, InstancedMesh, LinearFilter, MathUtils,
   Mesh, MeshBasicMaterial, MeshStandardMaterial, NeutralToneMapping, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry,
   PMREMGenerator, Scene, ShadowMaterial, SRGBColorSpace, Texture, TorusGeometry, Vector3, WebGLRenderer,
 } from "three";
@@ -24,6 +25,27 @@ const C = {
 /* Two kits a layer: m is bare metal, p is paint, plastic and board. */
 interface Part { m: Kit; p: Kit }
 const part = (): Part => ({ m: new Kit(), p: new Kit() });
+
+/** A shield, standing up, its middle at 0, about 2 tall before scale. */
+function shield(s: number, depth: number): ExtrudeGeometry {
+  const p = new Shape();
+  p.moveTo(0, 1); p.lineTo(0.82, 0.72); p.lineTo(0.82, 0.02); p.bezierCurveTo(0.82, -0.55, 0.42, -0.88, 0, -1.05);
+  p.bezierCurveTo(-0.42, -0.88, -0.82, -0.55, -0.82, 0.02); p.lineTo(-0.82, 0.72); p.lineTo(0, 1);
+  const g = new ExtrudeGeometry(p, { depth: depth / s, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 10 });
+  g.scale(s, s, s);
+  return g;
+}
+/** A shield with a keyhole in it, facing +z. */
+function crest(k: Kit, x: number, y: number, z: number, s: number, face: string, hole: string) {
+  k.add(shield(s, 0.1), face, { x, y, z });
+  k.roll(0.2 * s, 0.06, hole, { x, y: y + 0.18 * s, z: z + 0.2 }, 20).box(0.17 * s, 0.62 * s, 0.06, hole, { x, y: y - 0.42 * s, z: z + 0.2 }, 0);
+}
+/** A padlock, facing +z, its bottom at y. */
+function padlock({ m, p }: Part, x: number, y: number, z: number, s: number) {
+  p.box(1.2 * s, 0.95 * s, 0.5 * s, C.hot, { x, y, z }, 0.1 * s).roll(0.14 * s, 0.06, C.black, { x, y: y + 0.55 * s, z: z + 0.26 * s }, 16).box(0.1 * s, 0.34 * s, 0.06, C.black, { x, y: y + 0.18 * s, z: z + 0.25 * s }, 0);
+  m.add(new TorusGeometry(0.36 * s, 0.1 * s, 12, 24, Math.PI), C.alu, { x, y: y + 1.1 * s, z });
+  for (const d of [-0.36, 0.36]) m.cyl(0.1 * s, 0.25 * s, C.alu, { x: x + d * s, y: y + 0.88 * s, z }, 0.1 * s, 12);
+}
 
 function chassis({ m, p }: Part) {
   m.box(8.8, 0.12, 5.5, C.zinc, {}, 0.02);
@@ -87,7 +109,16 @@ function board({ m, p }: Part) {
 }
 
 function memory({ m, p }: Part) {
-  for (const z of [-1.28, 1.28]) for (const x0 of [-2.32, 0.02]) for (let i = 0; i < 5; i++) {
+  /* The key vault: two sealed boxes with a wheel on each. */
+  for (const z of [-1.28, 1.28]) {
+    const x = 0.4;
+    m.box(1.06, 0.78, 1.9, C.alu, { x, y: 0.46, z }, 0.07).box(1.12, 0.1, 1.96, C.zincDark, { x, y: 1.0, z }, 0.03);
+    m.cyl(0.42, 0.1, C.zinc, { x, y: 1.22, z }, 0.42, 36).add(new TorusGeometry(0.27, 0.045, 10, 30), C.zincDark, { x, y: 1.46, z, rx: Math.PI / 2 }).cyl(0.07, 0.2, C.zincDark, { x, y: 1.3, z });
+    for (let i = 0; i < 3; i++) m.box(0.54, 0.05, 0.06, C.zincDark, { x, y: 1.43, z, ry: (i * Math.PI) / 3 }, 0);
+    for (let i = 0; i < 8; i++) m.cyl(0.035, 0.05, C.zincDark, { x: x + Math.cos(i * 0.785) * 0.36, y: 1.31, z: z + Math.sin(i * 0.785) * 0.36 }, 0.035, 8);
+    p.box(0.34, 0.06, 0.1, C.hot, { x, y: 1.23, z: z + 0.74 }, 0).cyl(0.05, 0.08, C.black, { x: x + 0.3, y: 1.23, z: z - 0.74 }, 0.05, 12);
+  }
+  for (const z of [-1.28, 1.28]) for (const x0 of [-2.32]) for (let i = 0; i < 5; i++) {
     const x = x0 + i * 0.17;
     p.box(0.05, 0.66, 1.86, C.pcb2, { x, y: 0.48, z }, 0);
     m.box(0.055, 0.05, 1.8, C.gold, { x, y: 0.44, z }, 0);
@@ -123,6 +154,8 @@ function controller({ m, p }: Part) {
   for (let i = 0; i < 3; i++) p.box(0.24, 0.06, 0.2, C.chip, { x: X - 0.66, y: Y, z: Z - 0.34 + i * 0.32 }, 0.01);
   m.cyl(0.2, 0.05, C.zinc, { x: X + 0.42, y: Y + 0.03, z: Z - 0.42 }, 0.2, 28).cyl(0.12, 0.02, C.zincDark, { x: X + 0.42, y: Y + 0.08, z: Z - 0.42 }, 0.12, 24);
   p.cyl(0.23, 0.05, C.black, { x: X + 0.42, y: Y, z: Z - 0.42 }, 0.23, 28);
+  /* Signed: the shield on the chip. */
+  m.add(shield(0.22, 0.03), C.gold, { x: X - 0.1, y: Y + 0.37, z: Z - 0.05, rx: -Math.PI / 2 });
   /* Two network ports and a service port on the edge. */
   for (const z of [0.0, 0.42]) { m.box(0.5, 0.32, 0.36, C.zinc, { x: X + 0.74, y: Y, z: Z + z }, 0.02); p.box(0.02, 0.18, 0.24, C.black, { x: X + 1, y: Y + 0.05, z: Z + z }, 0).box(0.02, 0.03, 0.06, C.hot, { x: X + 1, y: Y + 0.26, z: Z + z + 0.1 }, 0); }
   m.box(0.3, 0.12, 0.2, C.zincDark, { x: X + 0.84, y: Y, z: Z - 0.32 }, 0.03);
@@ -142,7 +175,9 @@ function lid({ m, p }: Part) {
   for (let r = 0; r < 5; r++) for (let i = 0; i < 30; i++) p.box(0.12, 0.012, 0.3, C.black, { x: -3.6 + i * 0.19, y: 2.95, z: -1.9 + r * 0.42 }, 0);
   m.box(1.5, 0.05, 0.5, C.zincDark, { x: 3.1, y: 2.95 }, 0.02).box(0.9, 0.06, 0.24, C.alu, { x: 3.1, y: 3, z: 0 }, 0.02);
   for (let i = 0; i < 8; i++) for (const z of [-2.6, 2.6]) m.cyl(0.06, 0.02, C.alu, { x: -4 + i * 1.14, y: 2.95, z }, 0.06, 10);
-  for (let i = 0; i < 22; i++) for (let r = 0; r < 3; r++) for (const z of [-2.795, 2.795]) p.box(0.16, 0.16, 0.01, C.black, { x: -1.9 + i * 0.24, y: 1.75 + r * 0.26, z }, 0);
+  crest(p, 2.95, 2.08, 2.8, 0.56, C.hot, C.black);
+  padlock({ m, p }, -0.6, 0.95, 2.98, 0.62);
+  for (let i = 0; i < 16; i++) for (let r = 0; r < 3; r++) for (const z of [-2.795, 2.795]) p.box(0.16, 0.16, 0.01, C.black, { x: -1.9 + i * 0.24, y: 1.75 + r * 0.26, z }, 0);
   m.box(1.5, 0.42, 0.02, C.alu, { x: -3.1, y: 2.05, z: 2.8 }, 0.01);
   p.box(0.9, 0.06, 0.02, C.shell, { x: -3.3, y: 2.3, z: 2.815 }, 0).box(1.2, 0.04, 0.02, C.zincDark, { x: -3.15, y: 2.17, z: 2.815 }, 0);
 }
@@ -159,11 +194,13 @@ function gateFrame({ m, p }: Part) {
   for (const z of [-1.36, 1.36]) { p.box(0.6, 3.9, 0.36, C.hot, { x: GATE_X, y: 0.1, z }, 0.06); m.box(0.2, 3.6, 0.06, C.zincDark, { x: GATE_X, y: 0.2, z: z * 0.86 }, 0); for (let i = 0; i < 5; i++) m.roll(0.06, 0.02, C.alu, { x: GATE_X - 0.31, y: 0.6 + i * 0.72, z, along: "x" }, 10); }
   p.box(0.78, 0.6, 3.1, C.hot, { x: GATE_X, y: 3.9 }, 0.08);
   m.cyl(0.18, 0.5, C.zincDark, { x: GATE_X, y: 4.48, z: -0.75 }).cyl(0.18, 0.5, C.zincDark, { x: GATE_X, y: 4.48, z: 0.75 });
-  /* What the gate protects: a sealed cabinet. */
-  p.box(1.5, 3.3, 2.7, C.shell2, { x: BUS.to + 0.6, y: -0.14 }, 0.08).box(0.06, 2.6, 2.1, C.shell, { x: BUS.to - 0.16, y: 0.2 }, 0.02);
-  m.box(0.1, 0.5, 2, C.alu, { x: BUS.to - 0.2, y: BUS.y - 0.36 }, 0.03).box(1.2, 0.06, 2.4, C.zincDark, { x: BUS.to + 0.6, y: 3.16 }, 0.02);
-  for (let i = 0; i < 7; i++) p.box(0.9, 0.07, 0.03, C.black, { x: BUS.to + 0.6, y: 2.2 + i * 0.12, z: 1.36 }, 0);
-  m.box(0.1, 0.6, 0.1, C.alu, { x: BUS.to + 1.1, y: 1.1, z: 1.4 }, 0.03);
+  /* The gate's own shield. */
+  crest(p, GATE_X, 4.2, 1.56, 0.36, C.white, C.hot);
+  /* What the gate protects: the cloud, under lock. */
+  const cx = BUS.to + 1.3;
+  p.box(2.6, 0.3, 2.6, C.shell, { x: cx, y: -0.14 }, 0.06).cyl(0.5, 1.2, C.shell2, { x: cx, y: 0.1 }, 0.36, 30);
+  for (const [dx, dy, dz, r] of [[0, 0.3, 0, 1.15], [-1.1, -0.1, 0.1, 0.85], [1.15, -0.1, 0, 0.82], [-0.4, 0.8, -0.2, 0.8], [0.6, 0.65, 0.1, 0.72], [0.1, -0.2, 0.7, 0.8]]) p.add(new SphereGeometry(r, 30, 22), C.white, { x: cx + dx, y: 2.1 + dy, z: dz });
+  padlock({ m, p }, cx + 0.1, 1.35, 1.6, 0.85);
 }
 
 /* ── Camera ──────────────────────────────────────────────────────────────── */
@@ -172,10 +209,10 @@ const shot = (x: number, y: number, z: number, az: number, el: number, d: number
 const WIDE: Shot[] = [
   shot(1.2, 2.9, 0, -29, 8.5, 34.5, 0.59, 0.475),
   shot(0.2, 5.6, 0, -32, 13, 48, 0.69, 0.5),
-  shot(-0.7, 5.3, 0, -24, 27, 25, 0.68, 0.5),
+  shot(-0.1, 5.5, 0, -24, 27, 25, 0.68, 0.5),
   shot(0, 8.3, 0, -40, 19, 28, 0.68, 0.5),
   shot(3.6, 8.4, 3.7, 32, 36, 9.6, 0.69, 0.5),
-  shot(7, 2.1, 0, -20, 13, 25, 0.69, 0.52),
+  shot(8.1, 2.1, 0, -20, 13, 27, 0.7, 0.52),
 ];
 const TALL: Shot[] = [
   shot(0.7, 3.2, 0, -31, 10, 57, 0.5, 0.52),
@@ -283,6 +320,62 @@ export function createMachine(o: { canvas: HTMLCanvasElement; photo: HTMLImageEl
   beads.frustumCulled = false;
   gate.group.add(beads);
 
+  /* The dome, and the malware that breaks on it. */
+  const DOME = 7.7;
+  const wire = new WireframeGeometry(new IcosahedronGeometry(DOME, 3));
+  const src = wire.attributes.position.array;
+  const up: number[] = [];
+  for (let i = 0; i < src.length; i += 6) if (src[i + 1] >= -0.2 && src[i + 4] >= -0.2) up.push(...Array.from(src.slice(i, i + 6)));
+  wire.dispose();
+  const domeGeo = new BufferGeometry();
+  domeGeo.setAttribute("position", new Float32BufferAttribute(up, 3));
+  const domeMat = new LineBasicMaterial({ color: "#1c5c43", transparent: true });
+  const dome = new LineSegments(domeGeo, domeMat);
+  dome.position.set(0.3, 0, -0.4);
+  scene.add(dome);
+  const germ = new Kit().add(new IcosahedronGeometry(0.22, 1), "#8f1d08").add(new IcosahedronGeometry(0.1, 1), C.white, { x: 0.12, z: 0.14, y: 0.06 });
+  const yAxis = new Vector3(0, 1, 0);
+  for (let i = 0; i < 14; i++) {
+    const y = 1 - ((i + 0.5) / 14) * 2, a = i * 2.39996, r = Math.sqrt(1 - y * y);
+    const cone = new ConeGeometry(0.06, 0.2, 6);
+    const dir = new Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+    cone.translate(0, 0.28, 0);
+    cone.applyQuaternion(new Quaternion().setFromUnitVectors(yAxis, dir));
+    germ.add(cone, "#14181a");
+  }
+  const DIRS = [[-0.9, 0.75, -0.1], [0.95, 0.75, 0.3], [0.75, 1.1, -0.3], [-0.55, 0.35, 0.95], [0.7, 0.4, 0.85], [0.35, 0.28, 1], [1, 0.4, -0.1]].map(([x, y, z]) => new Vector3(x, y, z).normalize());
+  const germs = new InstancedMesh(germ.geo(), new MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }), DIRS.length);
+  const hits = new InstancedMesh(new RingGeometry(0.72, 1, 40), new MeshBasicMaterial({ color: C.hot, side: DoubleSide, toneMapped: false, transparent: true, depthWrite: false }), DIRS.length);
+  germs.frustumCulled = hits.frustumCulled = false;
+  scene.add(germs, hits);
+  const zAxis = new Vector3(0, 0, 1);
+  function attack(t: number, here: number) {
+    dome.visible = germs.visible = hits.visible = !still && here > 0.01;
+    if (!dome.visible) return;
+    domeMat.opacity = 0.26 * here;
+    DIRS.forEach((dir, i) => {
+      const u = (t * 0.22 + i * 0.37) % 1;
+      const fall = Math.min(1, u / 0.72);
+      const size = u < 0.72 ? Math.min(1, u * 8) : Math.max(0.001, 1 - (u - 0.72) * 9);
+      dummy.position.copy(dir).multiplyScalar(DOME + 0.35 + (1 - fall * fall) * 3.4).add(dome.position);
+      dummy.rotation.set(t + i, t * 1.3, 0);
+      dummy.scale.setScalar(Math.max(0.001, size * 1.35 * here));
+      dummy.updateMatrix();
+      germs.setMatrixAt(i, dummy.matrix);
+      const burst = clamp01((u - 0.72) / 0.28);
+      dummy.position.copy(dir).multiplyScalar(DOME + 0.02).add(dome.position);
+      dummy.quaternion.setFromUnitVectors(zAxis, dir);
+      const e = 1 - (1 - burst) ** 3;
+      dummy.scale.setScalar(burst > 0 && burst < 0.98 ? 0.15 + e * 1.3 : 0.001);
+      dummy.updateMatrix();
+      hits.setMatrixAt(i, dummy.matrix);
+    });
+    (hits.material as MeshBasicMaterial).opacity = 0.75 * here;
+    germs.instanceMatrix.needsUpdate = hits.instanceMatrix.needsUpdate = true;
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.setScalar(1);
+  }
+
   /* The owner, standing behind the machine. */
   const tex = new Texture(o.photo);
   tex.colorSpace = SRGBColorSpace;
@@ -360,6 +453,7 @@ export function createMachine(o: { canvas: HTMLCanvasElement; photo: HTMLImageEl
     (lamps.material as MeshBasicMaterial).color.set("#ff7a3c").multiplyScalar(0.55 + 0.45 * sure + 0.15 * Math.sin(t * (2 + sure * 6)));
 
     const here = clamp01(1 - at * 2.2);
+    attack(t, here);
     man.visible = !still && here > 0.01;
     (man.material as MeshBasicMaterial).opacity = here;
     view();
@@ -407,7 +501,8 @@ export function createMachine(o: { canvas: HTMLCanvasElement; photo: HTMLImageEl
         m.geometry.dispose();
         for (const one of Array.isArray(m.material) ? m.material : [m.material]) one.dispose();
       });
-      [blades, lamps, beads].forEach((i) => i.dispose());
+      domeGeo.dispose(); domeMat.dispose();
+      [blades, lamps, beads, germs, hits].forEach((i) => i.dispose());
       tex.dispose();
       env.dispose();
       pmrem.dispose();

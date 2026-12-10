@@ -1,4 +1,5 @@
-/* The miniature. Loaded only by this theme, after first paint (Ride.tsx).
+/* The miniature: a cloud-security plant. Bugs go in at the dish, locks come out
+   at the cloud, and every one stops at the owner's desk. Loaded only by this theme, after first paint (Ride.tsx).
 
    Everything is built from vertex-coloured parts merged into a handful of draw
    calls, lit by one sun, and photographed through a tilt-shift lens: a two-pass
@@ -7,12 +8,13 @@
    visible edge. All motion comes from sim.ts and from the scroll position. */
 
 import {
-  BufferGeometry, BoxGeometry, CanvasTexture, Color, ConeGeometry, DirectionalLight, DoubleSide,
-  Float32BufferAttribute, Group, HalfFloatType, HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh,
+  BoxGeometry, CanvasTexture, Color, ConeGeometry, DirectionalLight, DoubleSide,
+  Group, HalfFloatType, HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh,
   MeshBasicMaterial, MeshStandardMaterial, Object3D, OrthographicCamera, PCFShadowMap, PerspectiveCamera, PlaneGeometry,
   Scene, ShadowMaterial, ShaderMaterial, SphereGeometry, SRGBColorSpace, Texture, TorusGeometry, Vector2, Vector3,
   WebGLRenderer, WebGLRenderTarget, MathUtils, type Material,
 } from "three";
+import { CylinderGeometry } from "three";
 import { Kit } from "@/components/layouts/_shared/kit";
 import { ASIDE_FOR, STATIONS, step, type Sim, type StationId } from "./sim";
 
@@ -20,7 +22,7 @@ import { ASIDE_FOR, STATIONS, step, type Sim, type StationId } from "./sim";
 const C = {
   floor: "#f7f0e0", edge: "#c98a4b", powder: "#9dcbe0", powderDeep: "#5d9cba", white: "#fffaf0", navy: "#24325f",
   belt: "#39425f", tomato: "#dc4429", wood: "#c58a4d", woodDark: "#8d5a2c", leaf: "#5f9770", leafDark: "#47795b",
-  pink: "#f0a992", steel: "#b9c2cb", card: "#d9a860", skin: "#b97f57", yellow: "#efb52f", glass: "#cfe8f1",
+  pink: "#f0a992", steel: "#b9c2cb", card: "#d9a860", skin: "#b97f57", yellow: "#efb52f", brick: ["#c4684a", "#b65a3e", "#d0795a", "#a94f37"], bug: "#c9301f",
 };
 
 /* Where each thing stands along the line (x). Belts run between the stations. */
@@ -42,6 +44,41 @@ function crates(k: Kit, x: number, z: number, n: number) {
   k.box(1.7, 0.16, 1.3, C.woodDark, { x, z }, 0.02);
   for (let i = 0; i < n; i++) k.box(0.74, 0.62, 0.56, i % 3 ? C.card : C.pink, { x: x - 0.4 + (i % 2) * 0.8, y: 0.16 + Math.floor(i / 4) * 0.63, z: z - 0.3 + (Math.floor(i / 2) % 2) * 0.6 }, 0.03);
 }
+/** A padlock, its bottom at y: what the line makes. */
+function padlock(k: Kit, x: number, y: number, z: number, s: number, body: string, bar: string, hole: string, ry = 0) {
+  const at = (dx: number, dy: number, dz: number, more: object = {}) => ({ x: x + (dx * Math.cos(ry) + dz * Math.sin(ry)) * s, y: y + dy * s, z: z + (dz * Math.cos(ry) - dx * Math.sin(ry)) * s, ry, ...more });
+  k.box(1.5 * s, 1.15 * s, 0.6 * s, body, at(0, 0, 0), 0.14 * s);
+  k.add(new TorusGeometry(0.46 * s, 0.13 * s, 12, 24, Math.PI), bar, at(0, 1.35, 0));
+  for (const d of [-0.46, 0.46]) k.cyl(0.13 * s, 0.34 * s, bar, at(d, 1.05, 0), 0.13 * s, 12);
+  k.box(0.14 * s, 0.4 * s, 0.06 * s, hole, at(0, 0.28, 0.3), 0).add(new SphereGeometry(0.14 * s, 12, 10), hole, at(0, 0.68, 0.27));
+}
+/** A bug: what goes in. Its belly at y. */
+function bug(k: Kit, x: number, y: number, z: number, s: number) {
+  const body = new SphereGeometry(0.3 * s, 14, 10);
+  body.scale(1.25, 0.62, 0.95);
+  k.add(body, C.bug, { x, y: y + 0.14 * s, z }).add(new SphereGeometry(0.15 * s, 10, 8), "#2a2320", { x: x + 0.36 * s, y: y + 0.14 * s, z });
+  k.box(0.6 * s, 0.03 * s, 0.03 * s, "#2a2320", { x: x - 0.03 * s, y: y + 0.31 * s, z }, 0);
+  for (const dx of [-0.2, 0.02, 0.24]) for (const side of [-1, 1]) k.box(0.04 * s, 0.04 * s, 0.26 * s, "#2a2320", { x: x + dx * s, y: y + 0.05 * s, z: z + side * 0.34 * s, rx: side * 0.35 }, 0);
+}
+/** The cloud. */
+function cloud(k: Kit, x: number, y: number, z: number, s: number) {
+  for (const [dx, dy, dz, r] of [[0, 0.35, 0, 1.25], [-1.35, 0, 0.1, 0.95], [1.4, 0.02, -0.1, 0.98], [-0.6, 0.75, -0.3, 0.9], [0.75, 0.62, 0.25, 0.85], [-2.2, -0.3, 0, 0.6], [2.25, -0.3, 0, 0.62], [0, -0.15, 0.6, 0.9]]) k.add(new SphereGeometry(r * s, 24, 18), C.white, { x: x + dx * s, y: y + dy * s, z: z + dz * s });
+}
+/** A server cabinet with its front to the visitor. Its lights are drawn apart. */
+const CABINETS: [number, number][] = [];
+for (let b = 0; b < 5; b++) for (let i = 0; i < 2; i++) CABINETS.push([-23 + b * 4.6 + i * 1.75, -8.6]);
+CABINETS.push([X.source - 2.2, 0], [X.source - 0.3, 0]);
+const CAB = { h: 3.1, w: 1.6, d: 1.5, rows: 7 };
+function cabinet(k: Kit, x: number, z: number, i: number) {
+  k.box(CAB.w, CAB.h, CAB.d, i % 2 ? C.powder : "#abd6e8", { x, z }, 0.08).box(CAB.w + 0.1, 0.18, CAB.d + 0.1, C.navy, { x, y: CAB.h, z }, 0.05);
+  k.box(CAB.w - 0.3, CAB.h - 0.4, 0.06, C.navy, { x, y: 0.2, z: z + CAB.d / 2 }, 0.02);
+  for (let r = 0; r < CAB.rows; r++) k.box(CAB.w - 0.42, 0.26, 0.06, "#33437a", { x, y: 0.3 + r * 0.36, z: z + CAB.d / 2 + 0.03 }, 0.02);
+}
+/** A security camera on a post, looking down the line. */
+function camera(k: Kit, x: number, z: number, ry: number) {
+  k.cyl(0.08, 3.4, C.navy, { x, z }).box(0.5, 0.34, 1, C.white, { x, y: 3.4, z, ry, rx: 0 }, 0.08).cyl(0.02, 0.02, C.navy, { x, y: 3.4, z });
+  k.add(new SphereGeometry(0.15, 12, 10), C.tomato, { x: x + Math.sin(ry) * 0.5, y: 3.57, z: z + Math.cos(ry) * 0.5 });
+}
 
 /* ── Static world ────────────────────────────────────────────────────────── */
 function world(k: Kit) {
@@ -56,49 +93,36 @@ function world(k: Kit) {
   for (let i = 0; i < 89; i++) k.roll(0.075, 1.1, "#525d80", { x: -20.8 + i * 0.5, y: DECK, z: 0 }, 8);
   for (let i = 0; i < 19; i++) for (const z of [-0.55, 0.55]) k.box(0.16, DECK - 0.36, 0.16, C.navy, { x: -20.4 + i * 2.4, z }, 0.02);
 
-  /* Bulletins: a newsprint roll feeding a press. */
-  k.box(3.4, 2.4, 2.7, C.powder, { x: X.source - 0.2, z: 0 }, 0.2).box(3.6, 0.28, 2.9, C.navy, { x: X.source - 0.2, y: 2.4 }, 0.1).box(3.5, 0.3, 2.8, C.white, { x: X.source - 0.2, y: 0.5 }, 0.1);
-  for (const z of [-1.2, 1.2]) k.box(0.3, 2.6, 0.3, C.navy, { x: X.source - 3.7, z }, 0.05);
-  k.roll(1.25, 2, C.white, { x: X.source - 3.7, y: 2.3 }, 34).roll(0.3, 2.6, C.tomato, { x: X.source - 3.7, y: 2.3 }).roll(1.28, 0.06, C.steel, { x: X.source - 3.7, y: 2.3, z: 1.0 }, 34);
-  k.box(2.6, 0.05, 1.8, C.white, { x: X.source - 2.4, y: 3.2, rz: -0.22 }, 0);
-  for (let i = 0; i < 3; i++) k.roll(0.34, 0.1, i === 1 ? C.tomato : C.white, { x: X.source - 1.2 + i * 0.95, y: 1.7, z: 1.38 });
-  k.cyl(0.07, 2.2, C.navy, { x: X.source + 0.9, y: 2.6, z: -0.8 }).add(new SphereGeometry(0.85, 22, 10, 0, Math.PI * 2, 0, 1.0), C.white, { x: X.source + 0.9, y: 4.4, z: -0.6, rx: -2.3, rz: 0.3 }).ball(0.13, C.tomato, { x: X.source + 0.95, y: 5.2, z: 0.1 });
+  /* Bulletins: a dish that listens, and two cabinets it feeds. */
+  CABINETS.forEach(([x, z], i) => cabinet(k, x, z, i));
+  k.box(4.3, 0.4, 2.6, C.white, { x: X.source - 1.1, z: 0, y: -0.02 }, 0.06).box(1.4, 1.9, 1.7, C.powder, { x: X.source + 1.5, z: 0 }, 0.14).box(1.5, 0.2, 1.8, C.navy, { x: X.source + 1.5, y: 1.9 }, 0.06);
+  {
+    const x = X.source - 0.4, tilt = 0.95, up = Math.cos(tilt), out = Math.sin(tilt);
+    const at = (d: number) => ({ x, y: 5 + d * up, z: -0.7 + d * out, rx: tilt });
+    k.cyl(0.22, 1.9, C.navy, { x, y: 3.2, z: -0.9 });
+    k.add(new CylinderGeometry(2, 0.4, 0.9, 40), C.white, at(0)).add(new CylinderGeometry(1.8, 0.5, 0.06, 40), "#e3eef2", at(0.44)).add(new TorusGeometry(1.95, 0.07, 8, 48), C.navy, { ...at(0.45), rx: tilt + Math.PI / 2 });
+    k.add(new CylinderGeometry(0.06, 0.06, 1.5, 8), C.navy, at(1.1)).ball(0.26, C.tomato, at(1.9));
+  }
 
   /* The set-aside tray under triage. */
   k.box(3, 0.9, 2, C.wood, { x: X.triage, z: 3.6 }, 0.08).box(2.7, 0.1, 1.7, C.woodDark, { x: X.triage, y: 0.84, z: 3.6 }, 0.02);
   for (let i = 0; i < 9; i++) k.box(0.85, 0.07, 0.6, i % 2 ? "#f1ead9" : C.white, { x: X.triage - 0.75 + (i % 3) * 0.7, y: 0.95 + Math.floor(i / 3) * 0.08, z: 3.4 + ((i * 7) % 5) * 0.1, ry: ((i * 13) % 7) * 0.2 - 0.6 }, 0.01);
   k.box(1.5, 0.08, 1.9, C.powder, { x: X.triage, y: 1.02, z: 1.6, rx: 0.08 }, 0.02);
 
-  /* Behind the line: a saw-tooth factory wall, open where the owner stands. */
-  const teeth = 6;
-  for (let i = 0; i < teeth; i++) {
-    const x = -25 + i * 4.7;
-    k.box(4.7, 4.2, 0.6, i % 2 ? "#abd6e8" : C.powder, { x, z: -11.6 }, 0.02);
-    const tooth = new BufferGeometry();
-    const w = 2.35, h = 1.9, d = 3.4;
-    const p = [[-w, 0, 0], [w, 0, 0], [w, h, 0], [-w, 0, -d], [w, 0, -d], [w, h, -d]];
-    const f = [0, 1, 2, 5, 4, 3, 0, 2, 5, 0, 5, 3, 1, 4, 5, 1, 5, 2, 0, 3, 4, 0, 4, 1];
-    tooth.setAttribute("position", new Float32BufferAttribute(f.flatMap((n) => p[n]), 3));
-    tooth.computeVertexNormals();
-    k.add(tooth, i % 2 ? C.white : "#f6e8cd", { x, y: 4.2, z: -11.3 });
-    k.box(4.7, 4.2, 3, C.powder, { x, z: -13.2 }, 0.02);
-    for (const dx of [-1.1, 1.1]) {
-      k.box(1.5, 1.9, 0.1, C.white, { x: x + dx, y: 1.3, z: -11.28 }, 0.02).box(1.26, 1.66, 0.1, C.navy, { x: x + dx, y: 1.42, z: -11.24 }, 0.02).box(1.26, 0.06, 0.12, C.white, { x: x + dx, y: 2.2, z: -11.22 }, 0).box(0.06, 1.66, 0.12, C.white, { x: x + dx, y: 1.42, z: -11.22 }, 0);
-    }
+  /* Behind the line: the firewall, open where the owner stands. */
+  for (let row = 0; row < 6; row++) for (let i = 0; i < 14; i++) {
+    const x = -26.4 + i * 2.06 + (row % 2) * 1.03;
+    if (row === 5 && i % 2) continue; // battlements
+    k.box(1.98, 0.86, 1.3, C.brick[(i * 7 + row * 5) % 4], { x, y: row * 0.92, z: -11.8 }, 0.06);
   }
-  k.box(28.5, 0.2, 3.9, C.white, { x: -13.25, y: 4.12, z: -12.9 }, 0.04);
+  k.box(29.6, 5.4, 0.9, "#e9c8a4", { x: -12.4, z: -11.9, y: -0.2 }, 0);
 
-  /* A water tower over the wall's end, and racks of crates in front of it. */
-  for (const dx of [-1.1, 1.1]) for (const dz of [-1.1, 1.1]) k.box(0.18, 5.2, 0.18, C.navy, { x: -29 + dx * 0.9, z: -9 + dz }, 0.02);
-  k.cyl(1.75, 2.3, C.tomato, { x: -29, y: 5.1, z: -9 }, 1.75, 28).add(new ConeGeometry(2, 1.1, 28), C.white, { x: -29, y: 7.95, z: -9 }).cyl(1.8, 0.3, C.white, { x: -29, y: 6.1, z: -9 }, 1.8, 28);
-  for (let b = 0; b < 5; b++) {
-    const x = -22 + b * 4.6;
-    for (const dx of [-2, 2]) for (const dz of [-0.6, 0.6]) k.box(0.14, 3.2, 0.14, C.tomato, { x: x + dx, z: -8.6 + dz }, 0.02);
-    for (let y = 0; y < 3; y++) {
-      k.box(4.1, 0.1, 1.4, C.navy, { x, y: 0.25 + y * 1.05, z: -8.6 }, 0.02);
-      for (let c = 0; c < 4; c++) if ((b * 5 + y * 3 + c * 7) % 6) k.box(0.8, 0.55 + ((b + c + y) % 3) * 0.12, 0.95, [C.card, C.pink, C.white, C.yellow][(b + c * 2 + y) % 4], { x: x - 1.45 + c * 0.97, y: 0.35 + y * 1.05, z: -8.6 }, 0.03);
-    }
-  }
+  /* The cloud the line protects, under lock. */
+  cloud(k, 25.6, 6.2, -5.2, 1.9);
+  for (const dx of [-1.6, 1.6]) k.cyl(0.1, 4.6, C.navy, { x: 25.6 + dx, z: -5.2 });
+  k.cyl(2.6, 0.2, C.powder, { x: 25.6, z: -5.2 }, 2.6, 40);
+  padlock(k, 25.6, 4.5, -2.6, 1.15, C.yellow, C.navy, C.navy);
+  camera(k, -17.6, -4, 0.6); camera(k, 6.6, -4.6, -0.5);
 
   /* Greenery, crates and people: an empty floor reads as a render. */
   const trees: [number, number, number, number][] = [[-31, -6.5, 1.25, 0], [-30.5, 9.4, 1, 1], [20.5, -11.5, 1.5, 0], [24, -12.6, 1.2, 1], [27.5, -10.5, 1.6, 0], [31, -12, 1.3, 1], [32, 5, 1.2, 0], [30.5, 8.8, 1, 1], [8, -13.2, 1.3, 1], [33, -6, 1, 0], [-18, 10, 0.8, 0], [3, 10.2, 0.8, 1], [17, 10.2, 0.9, 0], [-31.5, -2, 1.1, 1], [-8, 10.3, 0.7, 1]];
@@ -130,11 +154,11 @@ function unit(id: StationId, n: number, mat: Material): Unit {
   if (id === "triage") {
     for (const z of [-1.05, 1.05]) k.box(0.95, 2.3, 0.4, C.white, { z }, 0.12);
     k.box(1.1, 0.7, 2.6, C.powder, { y: 2 }, 0.16).box(1.14, 0.14, 2.64, C.navy, { y: 2.2 }, 0.04);
-    k.cyl(0.06, 0.6, C.navy, { y: 2.7 }).ball(0.16, C.tomato, { y: 3.35 });
+    k.box(0.9, 0.5, 0.06, C.navy, { y: 2.12, z: 1.33 }, 0.02).cyl(0.06, 0.6, C.navy, { y: 2.7 }).ball(0.16, C.tomato, { y: 3.35 });
     lk.box(0.1, 0.95, 1.5, C.tomato, { y: -0.95 }, 0.03);
     live.position.set(0.3, 1.98, 0);
-    glow = new Mesh(new BoxGeometry(0.06, 0.05, 1.5), new MeshBasicMaterial({ color: "#ffef9e" }));
-    glow.position.set(-0.2, 1.97, 0);
+    glow = new Mesh(new BoxGeometry(0.05, 1.02, 1.64), new MeshBasicMaterial({ color: "#ff5a3c", transparent: true, opacity: 0.55, depthWrite: false }));
+    glow.position.set(-0.2, 1.48, 0);
     group.add(glow);
   } else if (id === "analysis") {
     k.box(2.6, 3.6, 2.6, C.powder, { z: -2.9 }, 0.22).box(2.75, 0.35, 2.75, C.navy, { y: 3.6, z: -2.9 }, 0.1).box(2.68, 0.3, 2.68, C.white, { y: 0.2, z: -2.9 }, 0.08);
@@ -154,7 +178,7 @@ function unit(id: StationId, n: number, mat: Material): Unit {
     for (const x of [-1.35, 1.35]) for (const z of [-3.4, -2]) k.box(0.18, 1.2, 0.18, C.woodDark, { x, z }, 0.02);
     k.box(0.9, 0.85, 1.4, C.wood, { x: 0.95, y: 0.3, z: -2.7 }, 0.04);
     k.cyl(0.22, 0.08, C.navy, { x: -1.15, y: 1.35, z: -3.1 }).cyl(0.05, 1.1, C.navy, { x: -1.15, y: 1.35, z: -3.1 }).add(new ConeGeometry(0.42, 0.5, 20, 1), C.tomato, { x: -1.0, y: 2.5, z: -2.95, rz: 0.25 });
-    for (let i = 0; i < 4; i++) k.box(0.8, 0.16, 0.6, i % 2 ? C.white : C.pink, { x: 1.05, y: 1.35 + i * 0.16, z: -3, ry: i * 0.15 }, 0.02);
+    padlock(k, 0.95, 1.35, -2.9, 0.5, C.yellow, C.navy, C.navy, -0.2); padlock(k, 1.25, 1.35, -2.35, 0.34, C.tomato, C.navy, C.white, 0.3);
     k.box(1.2, 0.1, 1.5, C.powder, { y: DECK - 0.02, z: -1.25, rx: -0.2 }, 0.02);
     if (n > 0) { person(k, 0, -4.4, n === 1 ? C.yellow : C.powderDeep, 0.25); k.box(1.2, 0.3, 1, C.wood, { z: -4.4 }, 0.05); }
     /* The stamp. */
@@ -247,7 +271,7 @@ const WIDE: Shot[] = [
   shot(-12.5, 1.4, 0.6, 24, 25, 27, 0.66, 0.52),
   shot(0, 1.8, -1, -22, 21, 31, 0.66, 0.52),
   shot(13, 3.9, -3.2, -14, 11, 33, 0.67, 0.5, 0.5, 0.22),
-  shot(3, 0.4, -1.5, 40, 32, 108, 0.68, 0.5, 0.5, 0.12, 0.8),
+  shot(5.4, 1.4, -1.5, 40, 30, 116, 0.69, 0.5, 0.5, 0.14, 0.8),
 ];
 const TALL: Shot[] = [
   shot(13, 3.6, -4, 24, 14, 64, 0.5, 0.72, 0.28, 0.22, 0.9),
@@ -327,6 +351,33 @@ export function createMiniature(o: { canvas: HTMLCanvasElement; sim: Sim; paper:
   face.rotation.y = 0.1;
   scene.add(face);
 
+  /* The wall's own name, in paint. */
+  {
+    const { tex, w } = plate("FIREWALL", o.font);
+    const m = new Mesh(new PlaneGeometry(2.4 * w, 2.4), new MeshBasicMaterial({ map: tex, color: "#fff3df", transparent: true, depthWrite: false }));
+    (m.material as MeshBasicMaterial).onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n diffuseColor.rgb = vec3(1.0, 0.93, 0.8);"); };
+    m.position.set(-8.4, 3.5, -11.1);
+    scene.add(m);
+  }
+
+  /* The cabinets' lights. */
+  const LEDS = CABINETS.length * CAB.rows * 4;
+  const leds = new InstancedMesh(new BoxGeometry(0.09, 0.09, 0.05), new MeshBasicMaterial({ color: "#ffffff" }), LEDS);
+  leds.frustumCulled = false;
+  const lamp = new Object3D();
+  CABINETS.forEach(([x, z], c) => { for (let r = 0; r < CAB.rows; r++) for (let i = 0; i < 4; i++) { lamp.position.set(x - 0.42 + i * 0.16, 0.43 + r * 0.36, z + CAB.d / 2 + 0.08); lamp.updateMatrix(); leds.setMatrixAt((c * CAB.rows + r) * 4 + i, lamp.matrix); } });
+  const LIT = ["#7dffb2", "#7dffb2", "#ffd45c", "#5a6fb5", "#ff6b52"].map((c) => new Color(c));
+  for (let i = 0; i < LEDS; i++) leds.setColorAt(i, LIT[(i * 7) % 4]);
+  scene.add(leds);
+  let ledDue = 0;
+  const blink = (dt: number) => {
+    ledDue -= dt;
+    if (ledDue > 0) return;
+    ledDue = 0.12;
+    for (let n = 0; n < 14; n++) leds.setColorAt(Math.floor(Math.random() * LEDS), LIT[Math.floor(Math.random() * 5)]);
+    leds.instanceColor!.needsUpdate = true;
+  };
+
   /* Machines, up to three at each station; the ones in use stand up from the floor. */
   const units = {} as Record<StationId, Unit[]>;
   for (const id of STATIONS) {
@@ -349,10 +400,11 @@ export function createMiniature(o: { canvas: HTMLCanvasElement; sim: Sim; paper:
 
   /* What travels: a sheet, a folder, a draft, a reviewed draft. */
   const shapes = [
-    new Kit().box(0.92, 0.08, 0.66, C.white, {}, 0.02).box(0.6, 0.02, 0.06, C.navy, { y: 0.08, z: -0.16 }, 0).box(0.6, 0.02, 0.06, C.steel, { y: 0.08 }, 0).box(0.4, 0.02, 0.06, C.steel, { x: -0.1, y: 0.08, z: 0.16 }, 0),
-    new Kit().box(0.92, 0.2, 0.7, C.yellow, {}, 0.04).box(0.3, 0.2, 0.12, C.yellow, { x: -0.25, z: -0.38 }, 0.02).box(0.5, 0.02, 0.3, C.white, { y: 0.2 }, 0),
-    new Kit().box(0.92, 0.36, 0.72, C.tomato, {}, 0.06).box(0.5, 0.02, 0.34, C.white, { y: 0.36 }, 0),
-    new Kit().box(0.92, 0.36, 0.72, C.navy, {}, 0.06).cyl(0.23, 0.03, C.white, { y: 0.36 }),
+    /* A bulletin with a bug on it, the bug in a case, a draft, a lock. */
+    (() => { const k = new Kit().box(0.96, 0.08, 0.72, C.white, {}, 0.02); bug(k, -0.04, 0.08, 0, 0.95); return k; })(),
+    (() => { const k = new Kit().box(0.96, 0.16, 0.76, C.yellow, {}, 0.04); bug(k, -0.04, 0.16, 0, 0.8); for (const x of [-0.42, 0.42]) for (const z of [-0.32, 0.32]) k.cyl(0.04, 0.5, C.navy, { x, y: 0.16, z }, 0.04, 8); return k.box(0.96, 0.06, 0.76, C.yellow, { y: 0.64 }, 0.02); })(),
+    (() => { const k = new Kit(); padlock(k, 0, 0, 0, 0.52, C.white, C.steel, C.tomato); return k.box(0.5, 0.08, 0.36, C.tomato, { y: 0.58 }, 0.01); })(),
+    (() => { const k = new Kit(); padlock(k, 0, 0, 0, 0.56, C.yellow, C.navy, C.navy); return k; })(),
   ].map((k) => k.geo());
   const MAX = 40;
   const pools = shapes.map((g) => {
@@ -433,7 +485,8 @@ export function createMiniature(o: { canvas: HTMLCanvasElement; sim: Sim; paper:
       if (st.id === "triage") u.live.rotation.z = MathUtils.damp(u.live.rotation.z, on ? 0 : 1.35, 9, dt);
       else if (st.id === "analysis") { if (on) u.live.rotation.z -= dt * 1.8; }
       else u.live.position.y = on ? 2.15 + Math.max(0, Math.sin(t * 1.5 + n)) * 0.5 - (sl!.left < 0.35 ? 0.35 : 0) : MathUtils.damp(u.live.position.y, 2.6, 6, dt);
-      if (u.glow) (u.glow.material as MeshBasicMaterial).color.set(on ? "#fff1ad" : "#7d8aa6");
+      if (u.glow) (u.glow.material as MeshBasicMaterial).color.set(st.id === "triage" ? "#ff5a3c" : on ? "#fff1ad" : "#7d8aa6");
+      if (st.id === "triage" && u.glow) u.glow.scale.y = on ? 1 : 0.06;
     }));
     ring.position.x = MathUtils.damp(ring.position.x, ringTo, 3.2, dt);
     ring.position.y = 0.01 + Math.abs(ring.position.x - ringTo) * 0.02;
@@ -492,6 +545,7 @@ export function createMiniature(o: { canvas: HTMLCanvasElement; sim: Sim; paper:
     step(sim, dt);
     items(dt);
     machines(t, dt);
+    blink(dt);
     view();
     renderer.setRenderTarget(rtA);
     renderer.render(scene, camera);
@@ -544,7 +598,7 @@ export function createMiniature(o: { canvas: HTMLCanvasElement; sim: Sim; paper:
           one.dispose();
         }
       });
-      pools.forEach((p) => p.dispose());
+      pools.forEach((p) => p.dispose()); leds.dispose();
       rtA.dispose(); rtB.dispose(); passH.dispose(); passV.dispose(); quad.geometry.dispose();
       sun.shadow.map?.dispose();
       renderer.dispose();

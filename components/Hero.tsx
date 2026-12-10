@@ -32,21 +32,12 @@ const Placeholder = () => (
 /* A Record, not a switch: a slug added to THEME_SLUGS without a component here
    is a compile error. */
 const HEROES: Record<ThemeSlug, ComponentType> = {
-  console: dynamic(() => import("./layouts/console/ConsoleHero"), { ssr: false, loading: Placeholder }),
-  ink: dynamic(() => import("./layouts/ink/InkHero"), { ssr: false, loading: Placeholder }),
-  darkroom: dynamic(() => import("./layouts/darkroom/DarkroomHero"), { ssr: false, loading: Placeholder }),
-  brutal: dynamic(() => import("./layouts/brutal/BrutalHero"), { ssr: false, loading: Placeholder }),
-  blueprint: dynamic(() => import("./layouts/blueprint/BlueprintHero"), { ssr: false, loading: Placeholder }),
-  status: dynamic(() => import("./layouts/status/StatusHero"), { ssr: false, loading: Placeholder }),
-  depth: dynamic(() => import("./layouts/depth/DepthHero"), { ssr: false, loading: Placeholder }),
-  fold: dynamic(() => import("./layouts/fold/FoldHero"), { ssr: false, loading: Placeholder }),
-  helix: dynamic(() => import("./layouts/helix/HelixHero"), { ssr: false, loading: Placeholder }),
-  deck: dynamic(() => import("./layouts/deck/DeckHero"), { ssr: false, loading: Placeholder }),
-  badge: dynamic(() => import("./layouts/badge/BadgeHero"), { ssr: false, loading: Placeholder }),
-  rack: dynamic(() => import("./layouts/rack/RackHero"), { ssr: false, loading: Placeholder }),
-  wall: dynamic(() => import("./layouts/wall/WallHero"), { ssr: false, loading: Placeholder }),
-  follow: dynamic(() => import("./layouts/follow/FollowHero"), { ssr: false, loading: Placeholder }),
+  unmask: dynamic(() => import("./layouts/unmask/UnmaskHero"), { ssr: false, loading: Placeholder }),
   line: dynamic(() => import("./layouts/line/LineHero"), { ssr: false, loading: Placeholder }),
+  wall: dynamic(() => import("./layouts/wall/WallHero"), { ssr: false, loading: Placeholder }),
+  orb: dynamic(() => import("./layouts/orb/OrbHero"), { ssr: false, loading: Placeholder }),
+  rack: dynamic(() => import("./layouts/rack/RackHero"), { ssr: false, loading: Placeholder }),
+  flow: dynamic(() => import("./layouts/flow/FlowHero"), { ssr: false, loading: Placeholder }),
 };
 
 export default function Hero() {

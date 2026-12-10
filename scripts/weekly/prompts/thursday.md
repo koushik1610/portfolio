@@ -1,4 +1,4 @@
-# Thursday first window: research, triage, plan, then build
+# Thursday first window: watch the reels, update the plan page, then do the top ten
 
 You run unattended. Nobody answers questions. When a step needs a decision only the
 owner can make, write it under "Questions for the owner" in the plan and continue.
@@ -21,11 +21,10 @@ Before you stop, write the handoff and run `scripts/weekly/log-sprint.sh end "<s
 1. Run `scripts/weekly/log-sprint.sh start` and `scripts/weekly/usage.sh --human`.
 2. Read `~/.local/state/claude-cost/thursday-plan.json`: tonight's windows, the deadline,
    and the budget (`mode` is `build` or `research`).
-3. Read the newest `.hallmark/weekly/<date>/plan.md`. Work it planned for tonight (the
-   "Planned for next Thursday" section and the backlog) is a candidate in step 3. Its owner
-   questions may have answers in `CLAUDE.md` or the plan; check before asking again.
+3. Read `.hallmark/weekly/next-ten.md` (the ranked list, with the owner's choices) and the
+   newest `.hallmark/weekly/<date>/plan.md` (the last handoff).
 
-## 2. Research: the saved reels, then new reels (about 60 minutes in total)
+## 2. Watch the reels (about 45 minutes)
 
 Read `IG_SAVED_URL` from `~/.config/portfolio-weekly/config.env` and the shortcodes
 already analysed from `.hallmark/weekly/seen.json` (create it if missing).
@@ -37,8 +36,9 @@ change a setting. Only watch, read and take notes.
 - Budget mode `research`: use computer use with the iPhone Mirroring app. If computer use
   is unavailable here, use Chrome and say so in the plan.
 
-**a. Saved reels.** Open the Portfolio/UI collection and analyse every reel not in
-`seen.json`.
+**a. Saved reels.** Open the Portfolio/UI collection. Watch every reel that is not in
+`seen.json`: 12 or more frames spread across the video, and the caption. Refresh the like
+counts of the others.
 
 **b. New reels (the owner asked for this on 2026-12-06).** Scroll Instagram for reels the
 owner has not saved that are relevant to portfolio theme work: the hashtag pages
@@ -46,26 +46,29 @@ owner has not saved that are relevant to portfolio theme work: the hashtag pages
 `#webdesigninspiration`, `#uidesign`, `#threejs`, `#webgl`, `#gsap`), the Reels tab,
 Explore, and the related reels and accounts of strong finds. Prefer reels that show a real
 site in motion: a hero mechanic, an interaction, a layout. Skip tool promos, talking heads,
-AI-generated imagery and template sales. Stop at 25 relevant new reels or 40 minutes,
+AI-generated imagery and template sales. Stop at 10 relevant new reels or 15 minutes,
 whichever comes first.
 
-For each reel you keep: read the caption and any linked site or template list; look at
-three frames (about 20%, 50% and 85%); note the hero mechanic, the motion, the type, the
+For each reel you keep: read the caption and any linked site or template list; note the hero mechanic, the motion, the type, the
 colour, the layout below the hero and the link. If it links a live site, open it and look
 at the real thing. Add every reel you looked at to `seen.json` under today's date, with
 `"source": "saved"` or `"source": "explore"`.
 
-## 3. Triage: decide what is worth doing
+## 3. Update the plan page (about 30 minutes)
 
-List every option, then keep only what clears the bar. Options:
-- **A new theme** built from a reel, a site or a template.
-- **A redo of a live theme** (`lib/themes.ts`): rebuild its hero or layout from a better
-  idea, when that idea clears the bar and the theme scores below the others. Helix is the
-  weakest live theme (86.2 on 2026-12-03).
-- **An upgrade to a live theme**: a smaller fix, or the open defects in
-  `.hallmark/COUNCIL-GATE-*.md` and earlier plans.
-- **Retiring a weak theme** (owner's call: write it as a question, do not delete).
-- **Nothing**: only when no option clears the bar.
+The owner's private "Portfolio plan" page shows the ranked top ten. Its source is
+`.hallmark/weekly/plan-page/`. Read `.hallmark/weekly/plan-page/README.md` for its address and steps.
+
+1. Rank the next ten again: the items still open in `next-ten.md`, plus ideas from tonight's
+   reels that clear the bar below. Keep the owner's Do, Later and Skip choices. Remove what
+   is live. Rank by how much the item helps a hiring manager remember the owner, then by cost.
+2. Make a quick sketch for each new theme idea, with the owner's real photo.
+3. Update the data in `build.py`, run it, look at 1280 and 390 wide, then publish to the same
+   page. Keep the wording plain and short.
+4. Write the same list to `.hallmark/weekly/next-ten.md` and add the reels to `seen.json`.
+
+This step always finishes before any building. If publishing fails, write the reason in the
+plan and continue.
 
 The bar. An option goes ahead only if it clears every line:
 1. **It stands out.** A hiring manager would remember it after closing the tab. It is not
@@ -83,33 +86,22 @@ The bar. An option goes ahead only if it clears every line:
    tonight, it may still start: build to a clean checkpoint and leave it on the branch with
    a handoff, so next Thursday finishes it.
 
-Run the `portfolio-design-council` skill as a plan review over the options that clear the
-bar, with the owner's taste from memory (person-led, animated, interactive heroes; each a
-different idea). Pass each option to the council in full; if the engine says the topic was
-cut, split the options into separate council calls. Rank the options that clear the bar.
-Write the rejected options and the reason for each.
+## 4. Write tonight's plan
 
-## 4. Write the plan
+Write `.hallmark/weekly/<YYYY-MM-DD>/plan.md`: the budget and windows, what the new reels gave,
+which of the ten fit tonight, the work split across the windows, a build spec for each new
+theme (format: `.hallmark/BUILD-SPEC-2026-11-20.md`), questions for the owner, and a Status
+line per item. In budget mode `research`, stop here.
 
-Write `.hallmark/weekly/<YYYY-MM-DD>/plan.md`:
-- The budget and tonight's windows.
-- The reels analysed, saved and explore, with what each shows and its use here.
-- The triage table: every option, the bar line it failed or "goes ahead", the council view.
-- A **ranked queue** of the options that cleared the bar. For each: slug, source, hero
-  mechanic, Hallmark material, open-licence fonts, and a build spec in the format of
-  `.hallmark/BUILD-SPEC-2026-11-20.md`.
-- The work split across the two windows, with the done check for each.
-- Questions for the owner.
-- A Status line per item that the runs update.
+## 5. Do the top ten, in order, while tokens last
 
-In budget mode `research`, stop after the plan: it is built next Thursday.
+Start at the highest open item marked Do in `next-ten.md`. Skip Later and Skip items, and
+items that need something from the owner. An item marked "owner approves" stops at a draft on
+the branch. Follow `scripts/weekly/prompts/sprint.md` from its step 3 on branch
+`weekly/<plan date>`. Finish one item before the next, and mark it done in `next-ten.md`.
 
-## 5. Build until the window ends
-
-Follow `scripts/weekly/prompts/sprint.md` from its step 3, working down the ranked queue
-on branch `weekly/<plan date>`. When an item ships or reaches its checkpoint, start the
-next one. Do not stop early while the queue has items and the guard allows work. Before the
-window ends (the guard allows only git and the handoff from 93% or when the window is
-over), write the handoff in the plan: what is done, what is next, the file or command to
-start from. Then run `scripts/weekly/log-sprint.sh end "<one-line summary>"` and stop. The
-second window continues from the handoff.
+The guard decides when tokens are spent. Do not stop early while the list has items and the
+guard allows work. Before the window ends (the guard allows only git and the handoff from 93%
+or when the window is over), write the handoff in the plan: what is done, what is next, the
+file or command to start from. Then run `scripts/weekly/log-sprint.sh end "<one-line summary>"`
+and stop. The second window continues from the handoff.

@@ -19,20 +19,11 @@ import localFont from "next/font/local";
 /* next/font requires literal options at every call, so display and preload
    are repeated rather than spread from a shared object. */
 
-const hostGrotesk = localFont({ display: "swap", preload: false, src: "../public/fonts/HostGrotesk-var.woff2", weight: "300 800", variable: "--nf-host-grotesk" });
-const atkinsonMono = localFont({ display: "swap", preload: false, src: "../public/fonts/AtkinsonHyperlegibleMono-var.woff2", weight: "200 800", variable: "--nf-atkinson-mono" });
-const sofiaCondensed = localFont({ display: "swap", preload: false, src: "../public/fonts/SofiaSansExtraCondensed-var.woff2", weight: "100 900", variable: "--nf-sofia-condensed" });
-const barlow = localFont({
-  display: "swap",
-  preload: false,
-  src: [
-    { path: "../public/fonts/Barlow-300.woff2", weight: "300" },
-    { path: "../public/fonts/Barlow-400.woff2", weight: "400" },
-    { path: "../public/fonts/Barlow-500.woff2", weight: "500" },
-  ],
-  variable: "--nf-barlow",
-});
-const chakraPetch = localFont({ display: "swap", preload: false, src: "../public/fonts/ChakraPetch-600.woff2", weight: "600", variable: "--nf-chakra-petch" });
+/* line, rack, wall, and the résumé. */
+const bevan = localFont({ display: "swap", preload: false, src: "../public/fonts/Bevan-400.woff2", weight: "400", variable: "--nf-bevan" });
+const radioCanada = localFont({ display: "swap", preload: false, src: "../public/fonts/RadioCanada-var.woff2", weight: "300 700", variable: "--nf-radio-canada" });
+const monaSans = localFont({ display: "swap", preload: false, src: "../public/fonts/MonaSans-var.woff2", weight: "200 900", declarations: [{ prop: "font-stretch", value: "75% 125%" }], variable: "--nf-mona-sans" });
+const epilogue = localFont({ display: "swap", preload: false, src: "../public/fonts/Epilogue-var.woff2", weight: "100 900", variable: "--nf-epilogue" });
 const plexSans = localFont({ display: "swap", preload: false, src: "../public/fonts/IBMPlexSans-var.woff2", weight: "100 700", variable: "--nf-plex-sans" });
 const plexMono = localFont({
   display: "swap",
@@ -43,36 +34,22 @@ const plexMono = localFont({
   ],
   variable: "--nf-plex-mono",
 });
-const epilogue = localFont({ display: "swap", preload: false, src: "../public/fonts/Epilogue-var.woff2", weight: "100 900", variable: "--nf-epilogue" });
-const libreFranklin = localFont({ display: "swap", preload: false, src: "../public/fonts/LibreFranklin-var.woff2", weight: "100 900", variable: "--nf-libre-franklin" });
-
-const chivoMono = localFont({ display: "swap", preload: false, src: "../public/fonts/ChivoMono-var.woff2", weight: "100 900", variable: "--nf-chivo-mono" });
-
-/* 2026-11-20 themes (depth, fold, helix, deck, badge). All SIL OFL 1.1, from
-   Fontsource. */
-const sixCaps = localFont({ display: "swap", preload: false, src: "../public/fonts/SixCaps-400.woff2", weight: "400", variable: "--nf-six-caps" });
-const bevan = localFont({ display: "swap", preload: false, src: "../public/fonts/Bevan-400.woff2", weight: "400", variable: "--nf-bevan" });
-const archivoNarrow = localFont({ display: "swap", preload: false, src: "../public/fonts/ArchivoNarrow-var.woff2", weight: "400 700", variable: "--nf-archivo-narrow" });
+/* unmask, flow. */
 const archivo = localFont({ display: "swap", preload: false, src: "../public/fonts/Archivo-var.woff2", weight: "100 900", variable: "--nf-archivo" });
-const oswald = localFont({ display: "swap", preload: false, src: "../public/fonts/Oswald-var.woff2", weight: "200 700", variable: "--nf-oswald" });
-const barlowCondensed = localFont({
+const familjen = localFont({ display: "swap", preload: false, src: "../public/fonts/FamiljenGrotesk-var.woff2", weight: "400 700", variable: "--nf-familjen" });
+/* orb, in the faces it always had. */
+const instrumentSerif = localFont({
   display: "swap",
   preload: false,
   src: [
-    { path: "../public/fonts/BarlowCondensed-500.woff2", weight: "500" },
-    { path: "../public/fonts/BarlowCondensed-800.woff2", weight: "800" },
+    { path: "../public/fonts/InstrumentSerif-400.woff2", weight: "400", style: "normal" },
+    { path: "../public/fonts/InstrumentSerif-400i.woff2", weight: "400", style: "italic" },
   ],
-  variable: "--nf-barlow-condensed",
+  variable: "--nf-instrument-serif",
 });
-const radioCanadaBig = localFont({ display: "swap", preload: false, src: "../public/fonts/RadioCanadaBig-var.woff2", weight: "400 700", variable: "--nf-radio-canada-big" });
-const radioCanada = localFont({ display: "swap", preload: false, src: "../public/fonts/RadioCanada-var.woff2", weight: "300 700", variable: "--nf-radio-canada" });
-const monaSans = localFont({ display: "swap", preload: false, src: "../public/fonts/MonaSans-var.woff2", weight: "200 900", declarations: [{ prop: "font-stretch", value: "75% 125%" }], variable: "--nf-mona-sans" });
-
-/* 2026-12-09, follow. */
-const familjen = localFont({ display: "swap", preload: false, src: "../public/fonts/FamiljenGrotesk-var.woff2", weight: "400 700", variable: "--nf-familjen" });
+const geist = localFont({ display: "swap", preload: false, src: "../public/fonts/Geist-var.woff2", weight: "100 900", variable: "--nf-geist" });
 
 /** All font variable classes, for <html className>. */
 export const fontVariables = [
-  hostGrotesk, atkinsonMono, sofiaCondensed, barlow, chakraPetch, plexSans, plexMono, epilogue, libreFranklin, chivoMono,
-  sixCaps, bevan, archivoNarrow, archivo, oswald, barlowCondensed, radioCanadaBig, radioCanada, monaSans, familjen,
+  bevan, radioCanada, monaSans, epilogue, plexSans, plexMono, archivo, familjen, instrumentSerif, geist,
 ].map((f) => f.variable).join(" ");

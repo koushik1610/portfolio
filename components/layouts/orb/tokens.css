@@ -1,0 +1,17 @@
+/* orb tokens: the theme as it was before 2026-10-31. A grey film of drifting light behind translucent white sheets, Instrument Serif over Geist, black and no accent. */
+:root[data-theme="orb"] {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.875rem; --text-3xl: 2.25rem;
+  --text-display: clamp(3rem, 8vw, 6.5rem); --text-section: clamp(2rem, 4vw, 3.25rem); --text-title: 1.375rem; --text-lead: 1.125rem;
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(45% 0.1 160);
+  --container: 1200px; --gutter: 48px; --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: #ffffff; --color-paper-2: #f8f8f6; --color-ink: #000000; --color-ink-2: #2a2a2a; --color-ink-hover: #2e2e2e; --color-link: #2f2f2f; --color-muted: #505050;
+  --color-rule: rgb(0 0 0 / 0.16); --color-veil: rgb(255 255 255 / 0.56); --color-sheet: rgb(255 255 255 / 0.66); --color-sheet-2: rgb(248 248 246 / 0.62); --color-sheet-3: rgb(255 255 255 / 0.6); --color-bar: rgb(255 255 255 / 0.96);
+  --color-accent: #000000; --color-accent-ink: #ffffff; --color-focus: #000000;
+  --font-display: var(--nf-instrument-serif), "Instrument Serif", Georgia, serif; --font-body: var(--nf-geist), "Geist", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --radius-card: 0px; --radius-pill: 0px; --rule-hair: 1px; --tracking-display: -0.025em; --display-weight: 400;
+}

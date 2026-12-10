@@ -1,5 +1,5 @@
-/* Hallmark · shape: Flight (a sticky tunnel of screens, one project off the wall per stop, then a short page) · genre: atmospheric · theme: custom (by the owner's brief, 2026-12-09, from a saved reel) · redesign: full · job: hire · idea: "fly down a wall of everything he has built and meet him at the end" · vibe: "a dark gallery where the work is the light"
- * paper: #08080f hall · accent: #3a4dff electric blue, Email, the disc behind him and the way out · display: Epilogue 800 · body: Epilogue · hero: Ledge, the owner on a lit disc inside the tunnel, his name in front of the wall · nav: edge-aligned, overlaid · footer: a colophon line under his name, stretched · imagery: one photograph and seven drawn posters in a real-time tunnel · signature: scrolling takes one screen at a time off the wall
+/* Hallmark · shape: Vault (a sticky round tunnel of screens and gates, one project and one gate per stop, then a short page) · genre: atmospheric · theme: custom (by the owner's brief, 2026-12-09, from a saved reel) · redesign: full · job: hire · idea: "fly down a wall of everything he has built and meet him at the end", reworked 2026-12-10 as a security vault · vibe: "a cloud vault where the work is the light"
+ * paper: #08080f hall · accent: #3a4dff electric blue, Email, the disc behind him and the way out · display: Epilogue 800 · body: Epilogue · hero: the owner on a lit disc, exactly centred in a round vault, his name across the bottom · nav: edge-aligned, overlaid · footer: a colophon line under his name, stretched · imagery: one photograph, seven drawn posters and seven drawn security tiles in a real-time tunnel · signature: scrolling takes one screen off the wall and opens one gate
  * axes: dark/grotesque/cool · posture: committed · contrast: pass · fold: pass · v2.0.0
  * motion: three.js, by the owner's request, loaded after first paint on this theme only; native scroll; the last name stretches with a CSS scroll timeline; reduced motion, no WebGL and no script get the still and the posters in the page
  * keyboard: skip link, KK, Work, Decision, Career, Contact, Ask an AI, Next theme, Email me, Résumé, Get in touch, the decision's disclosure, Email me, Résumé, three contact links, Copy email, four Ask links */
@@ -36,21 +36,21 @@
 /* The flight */
 [data-theme="wall"] .wl-flight { --wl-h: max(100svh, 620px); position: relative; isolation: isolate; }
 [data-theme="wall"] .wl-stage { position: sticky; top: 0; z-index: 0; height: var(--wl-h); overflow: hidden; pointer-events: none; }
-[data-theme="wall"] .wl-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--color-scrim) 0%, var(--color-scrim) 32%, var(--color-clear) 54%); }
 [data-theme="wall"] .wl-still, [data-theme="wall"] .wl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-[data-theme="wall"] .wl-still { object-fit: cover; object-position: 70% 50%; }
+[data-theme="wall"] .wl-still { object-fit: cover; object-position: 50% 50%; }
 [data-theme="wall"] .wl-canvas { opacity: 0; }
 [data-theme="wall"] .wl-flight[data-mode="live"] .wl-canvas { opacity: 1; }
 [data-theme="wall"] .wl-flight[data-mode="live"] .wl-still { opacity: 0; }
 [data-theme="wall"] .wl-stops { position: relative; z-index: 1; margin-top: calc(-1 * var(--wl-h)); }
-[data-theme="wall"] .wl-hero { display: flex; align-items: flex-end; height: var(--wl-h); padding-bottom: var(--space-2xl); }
-[data-theme="wall"] .wl-hero__in { display: grid; gap: var(--space-lg); }
-[data-theme="wall"] .wl-name { max-width: 9ch; font-size: var(--text-display); font-weight: 800; line-height: 0.94; letter-spacing: -0.045em; }
-[data-theme="wall"] .wl-hero .lead { max-width: 30ch; font-weight: 600; }
-[data-theme="wall"] .wl-stop { display: flex; align-items: center; min-height: 92svh; padding-block: var(--space-xl); }
+[data-theme="wall"] .wl-hero { display: flex; align-items: flex-end; height: var(--wl-h); padding-bottom: var(--space-xl); background: linear-gradient(0deg, var(--color-scrim) 0%, var(--color-veil) 24%, var(--color-clear) 46%); }
+[data-theme="wall"] .wl-hero__in { display: grid; justify-items: center; gap: var(--space-md); text-align: center; }
+[data-theme="wall"] .wl-hero__say { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md) var(--space-xl); width: min(100%, 64rem); text-align: left; }
+[data-theme="wall"] .wl-name { max-width: none; font-size: var(--text-display); font-weight: 800; line-height: 0.94; letter-spacing: -0.045em; }
+[data-theme="wall"] .wl-hero .lead { max-width: 36ch; font-weight: 600; }
+[data-theme="wall"] .wl-stop { display: flex; align-items: center; min-height: 92svh; padding-block: var(--space-xl); background: linear-gradient(90deg, var(--color-scrim) 0%, var(--color-veil) 30%, var(--color-clear) 44%); }
 [data-theme="wall"] .wl-stop > .container { width: 100%; }
-[data-theme="wall"] .wl-note { display: grid; gap: var(--space-md); width: min(100%, 27rem); }
-[data-theme="wall"] .wl-note h2 { font-size: clamp(2.25rem, 2.6vw + 1rem, 3.5rem); overflow-wrap: anywhere; }
+[data-theme="wall"] .wl-note { display: grid; gap: var(--space-md); width: min(100%, 25rem); }
+[data-theme="wall"] .wl-note h2 { font-size: clamp(2rem, 2vw + 1rem, 2.9rem); overflow-wrap: anywhere; }
 [data-theme="wall"] .wl-note p { max-width: 40ch; font-size: var(--text-lg); line-height: 1.45; }
 [data-theme="wall"] .wl-note .wl-status { font-size: var(--text-md); font-weight: 600; }
 [data-theme="wall"] .wl-status span { display: block; margin-top: var(--space-2xs); color: var(--color-muted); font-weight: 400; }
@@ -118,15 +118,17 @@
 }
 @media (max-width: 40rem) {
   [data-theme="wall"] .wl-nav__in { gap: var(--space-sm); min-height: 64px; }
-  [data-theme="wall"] .wl-name { font-size: 15.6vw; }
+  [data-theme="wall"] .wl-name { max-width: 9ch; font-size: 15vw; }
   [data-theme="wall"] .wl-hero__in { gap: var(--space-md); }
   [data-theme="wall"] .wl-hero .th-btn { min-height: 48px; padding: 0 20px; }
   [data-theme="wall"] .wl-links li { grid-template-columns: minmax(0, 1fr); }
 }
 /* Portrait screens: the wall above, the words below. */
 @media (max-aspect-ratio: 9/10) {
-  [data-theme="wall"] .wl-stage::after { background: linear-gradient(0deg, var(--color-scrim) 0%, var(--color-scrim) 34%, var(--color-clear) 62%); }
-  [data-theme="wall"] .wl-hero { padding-bottom: 5svh; }
+    [data-theme="wall"] .wl-hero { padding-bottom: 5svh; background: linear-gradient(0deg, var(--color-scrim) 0%, var(--color-scrim) 30%, var(--color-clear) 56%); }
+  [data-theme="wall"] .wl-hero__say { justify-content: center; text-align: center; }
+  [data-theme="wall"] .wl-hero__say .th-cta-row { justify-content: center; }
+  [data-theme="wall"] .wl-stop { background: linear-gradient(0deg, var(--color-scrim) 0%, var(--color-scrim) 40%, var(--color-clear) 64%); }
   [data-theme="wall"] .wl-flight[data-mode="live"] .wl-stop { align-items: flex-end; min-height: 100svh; padding-block: 52svh 7svh; }
   [data-theme="wall"] .wl-flight[data-mode="live"] .wl-note { width: 100%; gap: var(--space-sm); }
   [data-theme="wall"] .wl-note h2 { font-size: clamp(1.9rem, 5vw, 2.75rem); }

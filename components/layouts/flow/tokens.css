@@ -1,0 +1,18 @@
+/* flow tokens: Hallmark custom scaffold. Violet ink on a drenched lilac sheet: one page of big type, and a hot pink for the problems. */
+:root[data-theme="flow"] {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display: clamp(2.75rem, 8vw, 9rem); --text-section: clamp(2.25rem, 4.2vw + 0.5rem, 4.75rem); --text-title: clamp(1.375rem, 1vw + 0.9rem, 1.875rem); --text-lead: clamp(1.125rem, 0.45vw + 1rem, 1.4375rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(45% 0.1 160);
+  --container: 1600px; --gutter: 40px; --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: #cdbcff; --color-paper-2: #bfaaff; --color-paper-3: #e6dcff;
+  --color-ink: #23104f; --color-ink-2: #341a70; --color-muted: #432a80; --color-rule: rgb(35 16 79 / 0.3);
+  --color-accent: #23104f; --color-accent-deep: #3a1f7d; --color-accent-ink: #f6f2ff; --color-focus: #23104f;
+  --color-hot: #a3004f; --color-pink: #ff9ccb; --color-dark: #23104f; --color-inv: #f1ebff; --color-inv-muted: #c5b4f2;
+  --font-display: var(--nf-familjen), "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
+  --radius-card: 18px; --radius-pill: 27px; --rule-hair: 1px; --tracking-display: -0.04em; --display-weight: 700;
+}

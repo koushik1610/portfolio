@@ -14,7 +14,7 @@
 <h3 align="center">koushik.io</h3>
 
   <p align="center">
-    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Fifteen themes, each one a different design built from a Hallmark theme material, all reading from one content layer.
+    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Six themes, each one a different design built from a Hallmark theme material, all reading from one content layer.
     <br />
     <br />
     <a href="https://koushik.io"><strong>View the live site</strong></a>
@@ -50,9 +50,9 @@
 <!-- ABOUT THE PROJECT -->
 ## About the project
 
-A personal site that shows one of fifteen themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who he is and at what level, the AWS baseline he owns, the work with its honest build status, at least one decision record with the option he rejected, his career, and a way to reach him.
+A personal site that shows one of six themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who he is and at what level, the AWS baseline he owns, the work with its honest build status, at least one decision record with the option he rejected, his career, and a way to reach him.
 
-The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). A review council picked the five materials from the themes Hallmark dealt for this brief. Every page passes `sloplint --render` with zero FAIL, and every waiver is written into the page's own stylesheet with its reason.
+The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). In December 2026 the owner kept three of the fifteen, reworked them around cloud security, brought back an older one (orb) and added two more. Four of the six pass `sloplint --render` with zero FAIL, and every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived, and unmask has one FAIL, for a name that runs to the screen edges on purpose.
 
 ### Design rules
 
@@ -69,7 +69,7 @@ The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlo
 * [![Next][Next.js]][Next-url]
 * [![TypeScript][TypeScript]][TypeScript-url]
 
-Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. There is no animation library. The line and rack themes draw their scenes with three.js, which loads only on those two. Other motion is CSS where it can be; the depth tilt, the helix drag, the deck lean and the badge pendulum are small hand-written scripts that stop when idle and honour reduced motion.
+Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. There is no animation library. The line, rack and wall themes draw their scenes with three.js, which loads only on those three. Unmask's lens is a little raw WebGL and flow sets its own type; both stop off-screen and honour reduced motion.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -79,21 +79,12 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 
 | Theme | Hallmark material | What carries it | Ground |
 |---|---|---|---|
-| `console` | Console | A decision as a versioned reading: the rejected option struck above the one chosen | Dark |
-| `ink` | Ink | The project register with honest state pills and a status filter | Light |
-| `darkroom` | Darkroom | His photograph printed as Plate 01, the figures set as an edition | Dark |
-| `brutal` | Brutal | A boxed fact sheet, and the miss he has not yet closed, stated in full | Light |
-| `blueprint` | Blueprint | A toxic-combination escalation path drawn as an elevation, his photo as a cyanotype in the title block | Mid |
-| `status` | Wayfind | The career as a status page: real build states, one open known gap, decisions as changes, no invented uptime | Light |
-| `depth` | Broadside (red-bill) | His cut-out portrait stands in front of his name and turns toward the cursor, on a drenched red bill | Red |
-| `fold` | Piste | A closed foldable phone with his lock screen; scrolling unfolds it into the page | Light |
-| `helix` | Formwork | A turning 3D ribbon of tiles (his photo and his projects) over a full-width name | Mid |
-| `deck` | Grid | Swiss and calm: a tilted 3D deck of real cards (projects, a figure, a decision) beside the name | Light |
-| `badge` | Midnight | An access badge on a lanyard: drag it to swing it, turn it over for contact details | Dark |
-| `line` | Custom | His attack-research pipeline as a tilt-shift miniature factory; scrolling rides down the line to him at the review desk, and a simulation finds the bottleneck | Yellow |
-| `rack` | Custom | An AI server that comes apart as you scroll, each layer a real project; the last part is a gate that opens for a written rule and never for the model | Celadon |
-| `wall` | Custom | Scroll flies down a tunnel of project screens, one coming off the wall at a time, with the owner on a lit disc at the end | Electric blue |
-| `follow` | Custom | The owner, printed in dots, turns to look at the pointer, which is a lens on the real photograph | Crimson |
+| `unmask` | Custom | A red poster of him; a liquid lens wipes it open to the security view underneath, and scrolling floods the page with it | Vermilion |
+| `line` | Custom | His attack-research pipeline as a tilt-shift miniature plant: bugs go in, locks come out, and every one stops at his desk | Yellow |
+| `wall` | Custom | A round vault of screens with him dead centre at the end; each scroll takes one project off the wall and opens one gate | Near black, electric blue |
+| `orb` | Own, from before Hallmark | A film of drifting light behind translucent sheets, serif type, no accent | Grey |
+| `rack` | Custom | A security appliance under a dome that attacks break on; it comes apart as you scroll, and its gate opens for a written rule and never for the model | Celadon |
+| `flow` | Custom | A page of type that re-sets itself round him as he moves; drag him and the words make room | Lilac |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -141,7 +132,7 @@ To lint a theme with Hallmark, build, serve `out/`, and point sloplint at the th
 
 ```sh
 npx serve out -l 4173
-node ~/.claude/skills/hallmark/scripts/sloplint.mjs components/layouts/ink --genre editorial --render --url http://localhost:4173/theme/ink/
+node ~/.claude/skills/hallmark/scripts/sloplint.mjs components/layouts/rack --genre editorial --render --url http://localhost:4173/theme/rack/
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

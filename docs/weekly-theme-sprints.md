@@ -1,7 +1,9 @@
 # Thursday-night portfolio run
 
-Once a week, new theme ideas come from Instagram (the owner's saved reels, then new reels
-found by scrolling) and the last of the week's Claude usage is spent on the portfolio. Everything happens on Thursday night, so the
+Every Thursday night starts by watching the owner's saved Instagram reels and updating the
+private "Portfolio plan" page: the suggested next themes and a ranked top ten. Then, for as
+long as the week's Claude tokens allow, the run does the top ten in order (owner, 2026-12-09).
+Everything happens on Thursday night, so the
 rest of the week's usage stays free for other work. This file is the process;
 `scripts/weekly/` is the machinery. Set up 2026-11-22.
 
@@ -15,8 +17,8 @@ weekly reset:
 | Time | What happens |
 |---|---|
 | Thursday 12:00 | **Check** (no Claude session). Reads usage, works out tonight's windows and how many the week can afford, schedules them, and sends a macOS notification with the times |
-| Thursday 18:30 | **First window** (5 hours): research saved and new reels, triage, plan, then build |
-| Thursday 23:30 | **Second window** (5 hours): continue the build from the handoff, gate, ship what passes |
+| Thursday 18:30 | **First window** (5 hours): watch the reels, update the plan page, then start the top ten |
+| Thursday 23:30 | **Second window** (5 hours): continue down the top ten from the handoff, gate, ship what passes |
 | Friday 04:30 | Deadline, 30 minutes before the reset. Every tool is blocked from here |
 
 The times above are for a 05:00 reset. They move with the reset time the status line reports.
@@ -51,11 +53,10 @@ if it clears all of these:
    cannot reach the gate tonight, it is built to a clean checkpoint on the branch and next
    Thursday finishes it.
 
-The options that clear the bar form a ranked queue. The runs work down it, and when it is
-empty the second window takes the next planned item, then a passed but unqueued option, then
-the weakest theme's open defects. The council (`portfolio-design-council`)
-reviews the options that clear the bar, weighting the owner's taste: person-led, animated,
-interactive heroes, each a different idea. Retiring a theme is always the owner's call.
+The options that clear the bar become the ranked top ten in `.hallmark/weekly/next-ten.md`,
+which the plan page shows. The owner can mark an item Do, Later or Skip. The runs work down
+the Do items. The owner's taste is person-led, animated, interactive heroes, each a different
+idea. Retiring a theme is always the owner's call.
 
 ## Research
 
@@ -64,7 +65,7 @@ interactive heroes, each a different idea. Retiring a theme is always the owner'
    `#portfoliodesign`, `#webdesign`, `#creativewebsite`, `#awwwards`, `#threejs`, `#gsap` and
    similar), the Reels tab, Explore, and related reels of strong finds. Keep reels that show a
    real site in motion; skip tool promos, talking heads, AI imagery and template sales. Stop at
-   25 relevant reels or 40 minutes.
+   10 relevant reels or 15 minutes.
 3. **Read-only.** The run never likes, saves, follows, comments, shares or messages.
 
 ## Owner brief
@@ -115,12 +116,14 @@ AppleScript and timed out on that permission prompt.) To test the launch without
 | `scripts/weekly/guard.sh` | PreToolUse hook for these runs only (`THEME_SPRINT=1`): enforces the budget rules |
 | `scripts/weekly/schedule.sh` | Installs the Thursday 12:00 job and the one-off window runs |
 | `scripts/weekly/log-sprint.sh` | Records usage at the start and end of a run, so the cost per window is learned |
-| `scripts/weekly/prompts/thursday.md` | First window: saved and new reels, triage against the bar, ranked queue, build |
-| `scripts/weekly/prompts/sprint.md` | Second window: continue down the queue, verify, gate, ship, take the next item |
+| `scripts/weekly/prompts/thursday.md` | First window: reels, plan page, then the top ten |
+| `scripts/weekly/prompts/sprint.md` | Second window: continue down the top ten: verify, gate, ship, next item |
 
 Local, never committed:
 - `~/.config/portfolio-weekly/config.env`: `IG_SAVED_URL`, the saved collection's URL.
 - `.hallmark/weekly/<date>/plan.md`: the week's triage, plan and handoffs.
+- `.hallmark/weekly/next-ten.md`: the ranked top ten and the owner's choices.
+- `.hallmark/weekly/plan-page/`: the source of the plan page.
 - `.hallmark/weekly/seen.json`: reels already analysed.
 - `~/.local/state/claude-cost/`: usage snapshot, `thursday-plan.json`, run log, launch log.
 

@@ -139,7 +139,6 @@ export const AVAILABILITY = "Open to Principal and Staff security roles, and sec
    alt text is written once. */
 export const PORTRAITS = {
   photo: { src: "/profile.jpeg", alt: "Koushik Kotamraju", width: 724, height: 1086 },
-  avatar: { src: "/my-3d-avatar.png", alt: "A 3D-rendered portrait of Koushik Kotamraju" },
   /* The same photograph with the background removed (macOS Vision person mask,
      made locally, 2026-11-20), cropped to the figure. Transparent WebP. */
   cutout: { src: "/profile-cutout.webp", alt: "Koushik Kotamraju", width: 658, height: 754 },
@@ -179,7 +178,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
       medium:
         "Owned since month three in 2022. 200+ Python signatures across 1,400+ AWS accounts turn each failed control into a per-resource finding with the fix attached.",
       full:
-        "I decide which controls ship for every engineering team on AWS, when each becomes enforced, and which are merged or retired. 200+ Python signatures check it across 1,400+ accounts. I designed the enforcement program behind it: a three-tier severity model set by what an attacker gains, and declining a fix means a written exception with an expiry. Metrics follow detection state, not ticket state, so suppressing a finding cannot improve the chart.",
+        "I decide which controls ship for every engineering team on AWS, when each is enforced, and which retire. 200+ Python signatures check them across 1,400+ accounts. In 2026 I released 57 new detections, AI agent controls included, with no errors: I tested each on the whole fleet first and forecast its alerts. Severity follows what an attacker gains. Metrics follow detection, not tickets, so hiding a finding cannot improve the chart.",
     }),
     stat: STATS.signatures,
     stack: ["AWS", "Python", "IAM", "CSPM"],
@@ -199,8 +198,8 @@ export const PROJECTS: ReadonlyArray<Project> = [
     stat: STATS.awsToxicCombinations,
     statLabel: "AWS combinations",
     stack: ["AWS", "IAM", "Correlation"],
-    status: "shipped",
-    caveat: "The escalation paths are DataDog's public catalog. The combinations drawn from it are mine.",
+    status: "partial",
+    caveat: "Measured and validated, rollout pending. The escalation paths are DataDog's public catalog.",
   },
   {
     id: "security-mcp", // PR8, PR8p
@@ -209,9 +208,9 @@ export const PROJECTS: ReadonlyArray<Project> = [
     prose: assertProse("PROJECTS.security-mcp", {
       short: "Security controls in context for AI coding tools.",
       medium:
-        "Embedded security controls in a security MCP server, in context for Claude and other AI engines, so developers shift left and build more secure by default.",
+        "600+ security controls that AI coding agents look up before they write. At first they were ignored, in 0 of 24 test builds. After 19 rounds of evals, 32 of 33 used them.",
       full:
-        "I embedded security controls into the security team's MCP server, bringing AWS, GCP, Kubernetes, and Docker baselines into the context of Claude and other AI engines. Developers shift security left, and the code and infrastructure they build is more secure by default. In evals that mimicked feature work across repositories, Terraform included, Claude identified and fetched the applicable baseline in every trial.",
+        "I proposed and built MCP tools that put 600+ AWS, GCP, Kubernetes, and Docker controls in front of Claude and other coding agents before they write. In the first production test, agents used them in 0 of 24 builds: the tools were right, and nothing told an agent when to call them. After 19 rounds of evals, over 1,000 agent sessions, it was 32 of 33.",
     }),
     stat: STATS.mcpBaselines,
     stack: ["MCP", "Claude", "Evals", "Terraform"],
@@ -282,7 +281,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
 export const PROJECT_WHY: Readonly<Record<string, { wrong: string; mattered: string }>> = {
   baseline: { wrong: "A failed check that only gets closed or hidden is still there.", mattered: "So the numbers follow what is detected, never what is closed." },
   "toxic-combinations": { wrong: "Two findings can each look harmless.", mattered: "Together they can be a way in, and read one by one nobody sees it." },
-  "security-mcp": { wrong: "AI coding tools do not come knowing a company's security rules.", mattered: "With the rule in front of them, what they build is safer from the first line." },
+  "security-mcp": { wrong: "AI coding tools do not know a company's security rules, and ignored mine at first.", mattered: "A rule nobody reads protects nothing, so I tested until they used it." },
   "iam-review": { wrong: "When a scanner finds nothing, is it clean or broken?", mattered: "You cannot trust it until you know, so I wrote the answer key first." },
   "attack-research-pipeline": { wrong: "New attacks are published across many bulletins and blogs.", mattered: "Reading about one protects nothing until it becomes a control." },
   "attack-path-analysis": { wrong: "Google's simulation only looks at so many resources at a time.", mattered: "The rest are never tested, so mine takes turns through all of them." },
@@ -350,7 +349,7 @@ export const CAPABILITIES: ReadonlyArray<Capability> = [
       medium:
         "200+ Python signatures across 1,400+ AWS accounts, owned as production software: correctness, false positives, and findings that never reached an owner.",
       full:
-        "Deploys and maintains 200+ Python signatures across 1,400+ AWS accounts, covering AWS service controls and IAM. Owns their correctness: fixed two controls whose findings never reached the ticketing system for months, and a shared policy-evaluation helper that hid real access, then audited the fleet for the same pattern. Posture detection, not detection and response.",
+        "Deploys and maintains 200+ Python signatures across 1,400+ AWS accounts, covering AWS service controls and IAM. Owns their correctness: tests each change on the whole fleet before release, cut the noisiest false alarms by over 90% before enforcement, and fixed a shared policy helper that hid real access. Posture detection, not detection and response.",
     }),
     stat: STATS.signatures,
   },

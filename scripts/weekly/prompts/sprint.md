@@ -21,16 +21,14 @@ handoff. Where the two disagree, the brief wins. Finish with steps 7 and 8.
 ## Steps
 
 1. Run `scripts/weekly/log-sprint.sh start`.
-2. Read the plan's handoff and its ranked queue. If every queued item is done, pick the
-   next work in this order, and record the choice in the plan:
-   1. an item in the plan's "Planned for next Thursday" section;
-   2. a redo or upgrade that the plan's triage passed but did not queue;
-   3. the lowest-scoring live theme's open defects in `.hallmark/COUNCIL-GATE-*.md` and the
-      plans' gate notes.
-   Stop early only when none of these exists.
+2. Read the plan's handoff, then `.hallmark/weekly/next-ten.md`. Finish the item in progress,
+   then take the highest open item marked Do. Skip Later and Skip items, and items that need
+   something from the owner. An item marked "owner approves" stops at a draft on the branch.
+   If the first window did not update the plan page, do steps 2 and 3 of `thursday.md` first.
+   Stop early only when no open Do item is left.
 3. Work on branch `weekly/<plan date>` (create it from `main` if missing; pull it if it
    exists on origin).
-4. Build, redo or upgrade exactly as the plan's spec says, following
+4. Do the item as the plan's spec says, following
    `.hallmark/BUILD-SPEC.md` and `docs/ui-guidelines.md`. One builder subagent per theme is
    fine.
 5. Verify, in order: `npm run check`, `npx tsc --noEmit`, `npm run build`, serve `out/` on
@@ -44,7 +42,7 @@ handoff. Where the two disagree, the brief wins. Finish with steps 7 and 8.
      returns 200 after the deploy. Then go back to step 2 for the next item.
    - Not passed after five rounds, or out of time: commit to the branch, push the branch,
      and list the fixes in the plan.
-7. Update each item's Status line and write the handoff: what is done, what is next, the file
+7. Mark finished items done in `next-ten.md`, update each Status line and write the handoff: what is done, what is next, the file
    or command to start from. The plan stays local (`.hallmark/` is gitignored).
 8. Run `scripts/weekly/log-sprint.sh end "<one-line summary>"`. Send a push notification if
    the tool is available: what shipped, what is on the branch, the scores. Then stop.

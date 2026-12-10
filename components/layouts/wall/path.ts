@@ -25,3 +25,9 @@ export function personAhead(stop: number): number {
   const back = smooth((stop - SHOWS - 0.15) / 0.8);
   return 12 + (out - back) * 34;
 }
+
+/* The gates: one after each stop, all on the tunnel's axis. */
+export const GATES = END;
+export const gateZ = (i: number) => camZ(i) - 9;
+/** How far gate i is open: shut until the visitor has read stop i, open before they reach it. */
+export const gateOpen = (i: number, stop: number) => smooth((stop - i + 0.45) / 0.7);

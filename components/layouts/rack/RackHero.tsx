@@ -7,14 +7,14 @@ import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_s
 import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* Rack: an AI server that comes apart as you scroll. Four of its layers are four
-   real pieces of work; the fifth part is the gate. Teardown.tsx is the client
+/* Rack: a security appliance that comes apart as you scroll. Four of its layers
+   are four real pieces of work; the fifth part is the gate in front of the cloud. Teardown.tsx is the client
    boundary, machine.ts is the maths, scene.ts is the 3D, this file is the page. */
 
 const BASELINE = projectById("baseline");
 const STOPS = [
   { id: "chassis", project: BASELINE, title: "The chassis is the AWS baseline", extra: "Everything else bolts to it." },
-  { id: "memory", project: projectById("security-mcp"), title: "The memory is the security MCP", extra: null },
+  { id: "memory", project: projectById("security-mcp"), title: "The vault is the security MCP", extra: null },
   { id: "accelerators", project: projectById("attack-research-pipeline"), title: "The accelerators research attacks", extra: null },
   { id: "controller", project: projectById("iam-review"), title: "The controller reviews IAM policies", extra: null },
 ] as const;

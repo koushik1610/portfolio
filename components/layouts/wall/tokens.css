@@ -13,7 +13,7 @@
   --color-ink: #f4f4fb; --color-ink-2: #dcdcee; --color-muted: #a9a9c0;
   --color-rule: rgb(244 244 251 / 0.24);
   --color-accent: #3a4dff; --color-accent-deep: #2536e6; --color-accent-ink: #fbfbff; --color-focus: #f4f4fb;
-  --color-blue: #1f2fe0; --color-scrim: rgb(8 8 15 / 0.9); --color-clear: rgb(8 8 15 / 0);
+  --color-blue: #1f2fe0; --color-scrim: rgb(8 8 15 / 0.9); --color-veil: rgb(8 8 15 / 0.72); --color-clear: rgb(8 8 15 / 0);
   --font-display: var(--nf-epilogue), "Epilogue", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
   --radius-card: 4px; --radius-pill: 6px; --rule-hair: 1px; --tracking-display: -0.03em; --display-weight: 800;
 }
