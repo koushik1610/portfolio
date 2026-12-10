@@ -212,3 +212,26 @@ A Notion list the owner saved from a reel, opened 2026-11-20. Studied for compos
 | [motionsites: Prompt](https://motionsites.ai/?prompt=prompt-hero), [Shadow 3D](https://motionsites.ai/?prompt=shadow-3d) | A cut-out figure over a distorted wordmark; a split screen with a large figure standing across both halves | the figure-over-name move in `depth` |
 
 The five themes built from sections 10 to 12: `depth` (the owner's reel), `fold`, `helix`, `deck`, and `badge` (chanjun.kwon, from `#portfoliowebsite`).
+
+## Page habits and the nine checks (2026-12-09)
+
+Chosen by the owner from saved reels. Every new theme follows them.
+
+Page habits:
+
+- **A picture for every project.** The shared set is `public/work/<project id>.webp` (960 by 600).
+- **The name as the footer.** Set the first name at full width. Its letters stretch as it scrolls in, with CSS only (`_shared/BigName.tsx`).
+- **"Why" asked twice.** State what was wrong, then why it mattered (`PROJECT_WHY` in `lib/profile.ts`).
+- **Fewer words.** Aim for under 450 visible words.
+
+Check each theme before it ships:
+
+1. No cream paper with an orange accent.
+2. No serif and grotesque pair by default.
+3. No fake dashboard.
+4. Every object stands on something.
+5. Far, middle and close depth.
+6. One light source.
+7. A huge, clear header.
+8. One real detail from the owner's work.
+9. Something moves.

@@ -277,6 +277,18 @@ export const PROJECTS: ReadonlyArray<Project> = [
   },
 ] as const;
 
+/* "Why" asked twice of each project: what was wrong, then why that mattered.
+   Every line restates something PROJECTS or DECISIONS above already says. */
+export const PROJECT_WHY: Readonly<Record<string, { wrong: string; mattered: string }>> = {
+  baseline: { wrong: "A failed check that only gets closed or hidden is still there.", mattered: "So the numbers follow what is detected, never what is closed." },
+  "toxic-combinations": { wrong: "Two findings can each look harmless.", mattered: "Together they can be a way in, and read one by one nobody sees it." },
+  "security-mcp": { wrong: "AI coding tools do not come knowing a company's security rules.", mattered: "With the rule in front of them, what they build is safer from the first line." },
+  "iam-review": { wrong: "When a scanner finds nothing, is it clean or broken?", mattered: "You cannot trust it until you know, so I wrote the answer key first." },
+  "attack-research-pipeline": { wrong: "New attacks are published across many bulletins and blogs.", mattered: "Reading about one protects nothing until it becomes a control." },
+  "attack-path-analysis": { wrong: "Google's simulation only looks at so many resources at a time.", mattered: "The rest are never tested, so mine takes turns through all of them." },
+  "incident-context": { wrong: "An incident does not arrive with the history behind it.", mattered: "That history shows where to break the attacker's chain." },
+};
+
 /* The correlation engine's worked example, from master bullet PR7 ("a missing IMDSv2 requirement
    and an over-privileged IAM role on the same instance"). Themes that draw it
    read it from here so the example exists once. */

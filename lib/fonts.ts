@@ -68,8 +68,11 @@ const radioCanadaBig = localFont({ display: "swap", preload: false, src: "../pub
 const radioCanada = localFont({ display: "swap", preload: false, src: "../public/fonts/RadioCanada-var.woff2", weight: "300 700", variable: "--nf-radio-canada" });
 const monaSans = localFont({ display: "swap", preload: false, src: "../public/fonts/MonaSans-var.woff2", weight: "200 900", declarations: [{ prop: "font-stretch", value: "75% 125%" }], variable: "--nf-mona-sans" });
 
+/* 2026-12-09, follow. */
+const familjen = localFont({ display: "swap", preload: false, src: "../public/fonts/FamiljenGrotesk-var.woff2", weight: "400 700", variable: "--nf-familjen" });
+
 /** All font variable classes, for <html className>. */
 export const fontVariables = [
   hostGrotesk, atkinsonMono, sofiaCondensed, barlow, chakraPetch, plexSans, plexMono, epilogue, libreFranklin, chivoMono,
-  sixCaps, bevan, archivoNarrow, archivo, oswald, barlowCondensed, radioCanadaBig, radioCanada, monaSans,
+  sixCaps, bevan, archivoNarrow, archivo, oswald, barlowCondensed, radioCanadaBig, radioCanada, monaSans, familjen,
 ].map((f) => f.variable).join(" ");

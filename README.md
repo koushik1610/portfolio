@@ -14,7 +14,7 @@
 <h3 align="center">koushik.io</h3>
 
   <p align="center">
-    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Thirteen themes, each one a different design built from a Hallmark theme material, all reading from one content layer.
+    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Fifteen themes, each one a different design built from a Hallmark theme material, all reading from one content layer.
     <br />
     <br />
     <a href="https://koushik.io"><strong>View the live site</strong></a>
@@ -50,7 +50,7 @@
 <!-- ABOUT THE PROJECT -->
 ## About the project
 
-A personal site that shows one of thirteen themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who he is and at what level, the AWS baseline he owns, the work with its honest build status, at least one decision record with the option he rejected, his career, and a way to reach him.
+A personal site that shows one of fifteen themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who he is and at what level, the AWS baseline he owns, the work with its honest build status, at least one decision record with the option he rejected, his career, and a way to reach him.
 
 The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). A review council picked the five materials from the themes Hallmark dealt for this brief. Every page passes `sloplint --render` with zero FAIL, and every waiver is written into the page's own stylesheet with its reason.
 
@@ -92,6 +92,8 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 | `badge` | Midnight | An access badge on a lanyard: drag it to swing it, turn it over for contact details | Dark |
 | `line` | Custom | His attack-research pipeline as a tilt-shift miniature factory; scrolling rides down the line to him at the review desk, and a simulation finds the bottleneck | Yellow |
 | `rack` | Custom | An AI server that comes apart as you scroll, each layer a real project; the last part is a gate that opens for a written rule and never for the model | Celadon |
+| `wall` | Custom | Scroll flies down a tunnel of project screens, one coming off the wall at a time, with the owner on a lit disc at the end | Electric blue |
+| `follow` | Custom | The owner, printed in dots, turns to look at the pointer, which is a lens on the real photograph | Crimson |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -185,7 +187,7 @@ node ~/.claude/skills/hallmark/scripts/sloplint.mjs components/layouts/ink --gen
 
 * [nutlope/hallmark](https://github.com/nutlope/hallmark), the theme materials and the linter
 * [itshover](https://github.com/itshover/itshover), icon paths (Apache-2.0)
-* [three.js](https://threejs.org) (MIT), the line and rack themes' scenes, and [airsupHQ/factory-skill](https://github.com/airsupHQ/factory-skill) (MIT) and [elvarofficial/teardown](https://github.com/elvarofficial/teardown) (MIT), the ideas for them
+* [three.js](https://threejs.org) (MIT), the line, rack and wall themes' scenes, and [airsupHQ/factory-skill](https://github.com/airsupHQ/factory-skill) (MIT) and [elvarofficial/teardown](https://github.com/elvarofficial/teardown) (MIT), the ideas for them
 * [Fontsource](https://fontsource.org) for the open-licensed font files
 * [othneildrew/Best-README-Template](https://github.com/othneildrew/Best-README-Template)
 * [shields.io](https://shields.io)
