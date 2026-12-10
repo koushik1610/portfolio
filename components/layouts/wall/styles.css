@@ -43,7 +43,7 @@
 [data-theme="wall"] .wl-ride[data-mode="live"] .wl-still { opacity: 0; }
 [data-theme="wall"] .wl-stops { position: relative; z-index: 1; margin-top: calc(-1 * var(--wl-h)); }
 [data-theme="wall"] .wl-hero { display: flex; align-items: flex-end; height: var(--wl-h); padding-bottom: clamp(20px, 4svh, 44px); }
-[data-theme="wall"] .wl-hero__in { display: grid; gap: clamp(12px, 2svh, 22px); }
+[data-theme="wall"] .wl-hero__in { display: grid; gap: var(--space-md); }
 [data-theme="wall"] .wl-name { max-width: none; font-size: min(9.9vw, 19svh, 12rem); line-height: 0.86; letter-spacing: -0.055em; white-space: nowrap; text-align: center; }
 [data-theme="wall"] .wl-hero__say { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md) var(--space-xl); }
 [data-theme="wall"] .wl-hero .lead { max-width: 36ch; font-weight: 600; }

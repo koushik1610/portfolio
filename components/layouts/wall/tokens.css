@@ -10,9 +10,9 @@
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
   --color-paper: #1b2bd8; --color-paper-2: #eef1ff; --color-paper-3: #1624b8;
-  --color-ink: #ffffff; --color-ink-2: #e3e8ff; --color-muted: #cdd5ff;
+  --color-ink: #fbfcff; --color-ink-2: #e3e8ff; --color-muted: #cdd5ff;
   --color-rule: rgb(255 255 255 / 0.3);
-  --color-accent: #ffffff; --color-accent-deep: #dfe5ff; --color-accent-ink: #1624b8; --color-focus: #ffffff;
+  --color-accent: #fbfcff; --color-accent-deep: #dfe5ff; --color-accent-ink: #1624b8; --color-focus: #fbfcff;
   --color-cobalt: #1b2bd8; --color-navy: #0d1466; --color-navy-2: #39419a; --color-red: #ff3b22; --color-panel: rgb(13 20 102 / 0.9); --color-clear: rgb(27 43 216 / 0);
   --font-display: var(--nf-epilogue), "Epilogue", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
   --radius-card: 4px; --radius-pill: 6px; --rule-hair: 1px; --tracking-display: -0.03em; --display-weight: 800;
