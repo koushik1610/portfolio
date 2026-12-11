@@ -15,7 +15,7 @@ function Row({ row, round }: { row: Bot["row"]; round: number }) {
     <div className={`ng-row ${ROW_CLASS[row]}`} style={{ "--size": ROWS[row].size, "--lift": ROWS[row].lift } as CSSProperties}>
       {CROWD.filter((b) => b.row === row).map((b) => (
         <div key={b.id} className="ng-bot" data-here={here(b, round)} data-turned={turned(b, round)} style={{ left: `${b.x}%`, "--wait": b.wait } as CSSProperties}>
-          <Robot shape={b.shape} look={b.x < 50 ? 1 : -1} />
+          <Robot shape={b.shape} look={b.x < 50 ? 1 : -1} deaf={b.turnsIn === 3} />
         </div>
       ))}
     </div>

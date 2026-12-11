@@ -121,7 +121,7 @@ export default function NudgeHero() {
             </div>
           </div>
           <div className="ng-line" aria-hidden="true">
-            {LINE.map((shape, i) => <div key={i} className="ng-bot" data-here="true" data-turned={i !== LINE.length - 1}><Robot shape={shape} look={1} /></div>)}
+            {LINE.map((shape, i) => <div key={i} className="ng-bot" data-here="true" data-turned={i !== LINE.length - 1}><Robot shape={shape} look={1} deaf={i === LINE.length - 1} /></div>)}
           </div>
         </section>
         <SrSummary />

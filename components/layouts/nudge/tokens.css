@@ -11,7 +11,7 @@
   --color-paper: #2c1027; --color-paper-2: #401a39; --color-paper-3: #f2dfee;
   --color-ink: #fff3ea; --color-ink-2: #f0dbe6; --color-muted: #d0b1c6; --color-rule: rgb(44 16 39 / 0.25);
   --color-accent: #ffbe4d; --color-accent-deep: #ffd07c; --color-accent-ink: #2c1027; --color-focus: #ffd07c;
-  --color-lit: #7c2c5e; --color-shell-back: #7d5076; --color-shell: #9d6c95; --color-shell-2: #be8db5; --color-poster: #e3a9d3; --color-dark: #2c1027; --color-inv: #fff3ea; --color-inv-muted: #d0b1c6;
+  --color-lit: #7c2c5e; --color-shell-back: #7d5076; --color-shell: #9d6c95; --color-shell-2: #be8db5; --color-poster: #e3a9d3; --color-dark: #2c1027;
   --font-display: var(--nf-radio-canada), "Radio Canada", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
   --radius-card: 14px; --radius-pill: 999px; --rule-hair: 1px; --tracking-display: -0.035em; --display-weight: 700;
 }

@@ -42,12 +42,12 @@
 [data-theme="nudge"] .ng-count { min-height: 5.6em; font-size: var(--text-md); line-height: 1.3; align-content: end; }
 [data-theme="nudge"] .ng-count b { display: block; font-variant-numeric: tabular-nums; margin-bottom: var(--space-2xs); color: var(--color-accent); font-size: var(--text-section); font-weight: 700; line-height: 1; letter-spacing: var(--tracking-display); white-space: nowrap; }
 [data-theme="nudge"] .ng-hint { background: var(--color-ink); color: var(--color-dark); font-size: var(--text-md); font-family: inherit; cursor: pointer; }
-[data-theme="nudge"] .ng-hint:hover { border-color: var(--color-ink-2); background: var(--color-ink-2); }
+@media (hover: hover) { [data-theme="nudge"] .ng-hint:hover { border-color: var(--color-ink-2); background: var(--color-ink-2); } }
 [data-theme="nudge"] .ng-crowd { --u: min(1.06vw, 1.75svh); position: relative; min-height: 0; }
 [data-theme="nudge"] .ng-me { position: absolute; left: 50%; bottom: 0; width: auto; height: min(100%, 40vw); translate: -50% 0; }
 
 /* A robot */
-[data-theme="nudge"] .ng-row { position: absolute; inset: auto 0 calc(var(--u) * var(--lift)); height: 0; --w: calc(var(--u) * var(--size)); }
+[data-theme="nudge"] .ng-row { isolation: isolate; position: absolute; inset: auto 0 calc(var(--u) * var(--lift)); height: 0; --w: calc(var(--u) * var(--size)); }
 [data-theme="nudge"] .ng-row--back { --shell: var(--color-shell-back); }
 [data-theme="nudge"] .ng-row--mid { --shell: var(--color-shell); }
 [data-theme="nudge"] .ng-row--front { --shell: var(--color-shell-2); }
@@ -58,7 +58,9 @@
 [data-theme="nudge"] .ng-shell { fill: var(--shell); stroke: var(--color-paper); stroke-width: 3; }
 [data-theme="nudge"] .ng-neck { fill: var(--shell); }
 [data-theme="nudge"] .ng-wire, [data-theme="nudge"] .ng-vent { fill: none; stroke: var(--color-dark); stroke-width: 4; stroke-linecap: round; }
+[data-theme="nudge"] .ng-vent { stroke-width: 7; stroke-linejoin: round; }
 [data-theme="nudge"] .ng-wire { stroke: var(--shell); }
+[data-theme="nudge"] .ng-phones { fill: none; stroke: var(--color-ink); stroke-width: 8; stroke-linejoin: round; }
 [data-theme="nudge"] .ng-bulb { fill: var(--shell); }
 [data-theme="nudge"] .ng-bulb--on { fill: var(--color-accent); }
 [data-theme="nudge"] .ng-lit { fill: var(--color-accent); }
@@ -82,7 +84,7 @@
 [data-theme="nudge"] .ng-shot { isolation: isolate; overflow: hidden; border-radius: var(--radius-card); background: var(--color-poster); }
 [data-theme="nudge"] .ng-shot img { width: 100%; height: auto; filter: grayscale(1) contrast(1.2) brightness(1.12); mix-blend-mode: multiply; }
 [data-theme="nudge"] .ng-shot { position: relative; }
-[data-theme="nudge"] .ng-shot::after { content: ""; position: absolute; inset: 0; background: var(--color-lit); mix-blend-mode: lighten; }
+[data-theme="nudge"] .ng-shot::after { content: ""; position: absolute; inset: 0; background: var(--color-paper-2); mix-blend-mode: lighten; }
 [data-theme="nudge"] .ng-card h3 { margin-top: var(--space-lg); font-size: var(--text-title); }
 [data-theme="nudge"] .ng-card p { margin-top: var(--space-sm); line-height: 1.5; }
 [data-theme="nudge"] .ng-card strong { font-weight: 600; color: var(--color-accent); }
@@ -119,7 +121,7 @@
 [data-theme="nudge"] .sc-ask-note { color: var(--color-ink); }
 [data-theme="nudge"] .ng-line { --w: 9.4vw; --shell: var(--color-shell-2); display: flex; justify-content: space-between; margin: var(--space-2xl) 2vw -4vw; }
 [data-theme="nudge"] .ng-line .ng-bot { position: static; translate: none; }
-[data-theme="nudge"] .ng-footer { position: relative; padding-block: var(--space-lg); background: var(--color-dark); color: var(--color-inv); font-size: var(--text-sm); }
+[data-theme="nudge"] .ng-footer { position: relative; padding-block: var(--space-lg); background: var(--color-dark); color: var(--color-ink); font-size: var(--text-sm); }
 [data-theme="nudge"] .ng-footer .container { display: flex; justify-content: space-between; gap: var(--space-md); }
 
 @media (max-width: 60rem) {
@@ -135,8 +137,10 @@
   [data-theme="nudge"] .ng-score { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: stretch; }
   [data-theme="nudge"] .ng-count { min-height: 6.2em; font-size: var(--text-sm); align-content: center; }
   [data-theme="nudge"] .ng-stage { height: auto; }
-  [data-theme="nudge"] .ng-crowd { --u: 1.95vw; height: 78vw; margin-top: var(--space-sm); }
-  [data-theme="nudge"] .ng-crowd .ng-row:not(.ng-row--front) .ng-bot:nth-child(even) { bottom: calc(var(--u) * 2.4); }
+  [data-theme="nudge"] .ng-crowd { --u: 1.95vw; height: 80vw; margin-top: var(--space-sm); }
+  [data-theme="nudge"] .ng-row--back { bottom: calc(var(--u) * 19.5); }
+  [data-theme="nudge"] .ng-crowd .ng-row:not(.ng-row--front) .ng-bot:nth-child(even) { bottom: calc(var(--u) * 4.6); }
+  [data-theme="nudge"] .ng-crowd .ng-bot:nth-child(odd) { z-index: 1; }
   [data-theme="nudge"] .ng-crowd .ng-row--front { --w: calc(var(--u) * 7); }
   [data-theme="nudge"] .ng-me { height: 70vw; }
   [data-theme="nudge"] .ng-roles li { grid-template-columns: minmax(0, 1fr); }
