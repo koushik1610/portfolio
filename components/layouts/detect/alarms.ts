@@ -27,7 +27,7 @@ export const TRUE_ALARMS: ReadonlyArray<TrueAlarm> = [
 
 export const FALSE_ON_HIM: ReadonlyArray<FigureAlarm> = [
   { at: 0.56, spot: [63, 25, 8, 13], side: "right", text: "Ear, listening" },
-  { at: 0.67, spot: [35, 31, 23, 10], side: "left", text: "Unexpected smile" },
+  { at: 0.67, spot: [35, 31, 23, 10], side: "left", text: "Unexpected smile", wide: true },
   { at: 0.72, spot: [0, 74, 18, 25], side: "left", text: "Possible cloud", wide: true },
   { at: 0.79, spot: [87, 70, 13, 29], side: "right", text: "Another cloud", wide: true },
 ];

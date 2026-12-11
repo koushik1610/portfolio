@@ -1,0 +1,17 @@
+/* The lost page. It looks the same under every theme, so it keeps its own colours. */
+.lost { --dark: #101311; --light: #f3efe4; --lamp: #ffd98a; position: relative; display: grid; align-content: space-between; min-height: 100svh; padding: clamp(24px, 4vw, 56px); overflow: hidden; background: var(--dark); color: var(--light); font-family: var(--nf-plex-sans), ui-sans-serif, system-ui, sans-serif; touch-action: pan-y; }
+.lost__room { position: absolute; inset: 0; background: var(--lamp); -webkit-mask-image: radial-gradient(circle clamp(150px, 19vw, 300px) at var(--x, 72%) var(--y, 60%), black 60%, transparent 100%); mask-image: radial-gradient(circle clamp(150px, 19vw, 300px) at var(--x, 72%) var(--y, 60%), black 60%, transparent 100%); pointer-events: none; }
+.lost__room span { position: absolute; left: 4vw; bottom: -0.18em; font-size: min(46vw, 92svh); font-weight: 700; line-height: 1; letter-spacing: -0.06em; color: var(--dark); }
+.lost__room img { position: absolute; left: 72%; bottom: 0; width: auto; height: min(64svh, 80vw); translate: -50% 0; }
+.lost__say { position: relative; max-width: 30rem; }
+.lost h1 { font-size: clamp(2.5rem, 6vw, 5rem); line-height: 0.98; letter-spacing: -0.04em; }
+.lost__say p { max-width: 24rem; margin-top: 16px; font-size: 1.25rem; line-height: 1.4; }
+.lost nav { position: relative; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 1.125rem; font-weight: 600; }
+.lost h1, .lost p, .lost nav a { text-shadow: 0 0 2px var(--dark), 0 0 10px var(--dark), 0 0 18px var(--dark); }
+.lost nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+.lost nav a:hover { text-decoration-thickness: 3px; }
+.lost nav a:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+@media (max-width: 48rem) {
+  .lost__room { --x: 55%; --y: 62%; }
+  .lost__room img { left: 55%; height: 52svh; }
+}

@@ -55,7 +55,7 @@ export default function NudgeHero() {
             {REST.map((p) => (
               <article key={p.id} className="ng-card">
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
-                <img src={`/work/${p.id}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" />
+                <div className="ng-shot"><img src={`/work/${p.id}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" /></div>
                 <h3>{p.name}</h3>
                 <p><strong>{PROJECT_WHY[p.id].wrong}</strong> {PROJECT_WHY[p.id].mattered}</p>
                 <p className="ng-status">{STATUS_LABEL[p.status]}{p.caveat ? `. ${p.caveat}` : ""}</p>

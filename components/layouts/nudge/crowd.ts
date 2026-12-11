@@ -5,7 +5,7 @@
 export interface Round { total: number; turned: number; says: string; next: string }
 
 export const ROUNDS: readonly [Round, Round, Round] = [
-  { total: 24, turned: 0, says: "builds by AI coding agents used my security rules.", next: "Give them a hint" },
+  { total: 24, turned: 0, says: "AI builds used my security rules.", next: "Give them a hint" },
   { total: 24, turned: 22, says: "used them, after a one-line hint.", next: "Keep testing" },
   { total: 33, turned: 32, says: "used them, with the team’s final design after 19 rounds.", next: "Start again" },
 ];
@@ -24,14 +24,15 @@ export interface Bot {
   wait: number;
 }
 
-/* Back, middle, front. The back two rows leave a gap in the middle, where he stands. */
-const ROWS = [
-  { n: 13, late: [2, 6, 10], gap: 13 },
-  { n: 11, late: [1, 5, 9], gap: 14 },
-  { n: 9, late: [1, 4, 7], gap: 0 },
+/** Back, middle, front. The back two rows leave a gap in the middle, where he
+ *  stands. `size` and `lift` are in the stage's own unit, --u in styles.css. */
+export const ROWS = [
+  { n: 13, late: [2, 6, 10], gap: 13, size: 5.4, lift: 18 },
+  { n: 11, late: [1, 5, 9], gap: 14, size: 6.8, lift: 9 },
+  { n: 9, late: [1, 4, 7], gap: 0, size: 9.4, lift: -1.5 },
 ] as const;
-/* Who never listens, and who takes 19 rounds: both plainly in view, off to the sides. */
-const NEVER = { row: 2, i: 8 }, SLOW = { row: 1, i: 2 };
+/* Both plainly in view, off to the sides. */
+const NEVER_LISTENS = { row: 2, i: 8 }, TAKES_19_ROUNDS = { row: 1, i: 2 };
 
 const spread = (i: number, n: number, gap: number): number => {
   const x = ((i + 0.5) / n) * 100;
@@ -50,7 +51,7 @@ export const CROWD: ReadonlyArray<Bot> = ROWS.flatMap(({ n, late, gap }, row) =>
       x,
       shape: ((i * 2 + row) % 3) as Bot["shape"],
       late: (late as readonly number[]).includes(i),
-      turnsIn: is(NEVER) ? 3 : is(SLOW) ? 2 : 1,
+      turnsIn: is(NEVER_LISTENS) ? 3 : is(TAKES_19_ROUNDS) ? 2 : 1,
       wait: Math.min(1, Math.abs(x - 50) / 50),
     };
   }),

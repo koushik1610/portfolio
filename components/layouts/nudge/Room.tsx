@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { PORTRAITS } from "@/lib/profile";
-import { CROWD, ROUNDS, here, turned, type Bot } from "./crowd";
+import { CROWD, ROUNDS, ROWS, here, turned, type Bot } from "./crowd";
 import { Robot } from "./Robot";
 
 /* The hero: he stands in a crowd of robots that all have their backs to him. The
@@ -12,7 +12,7 @@ const ROW_CLASS = ["ng-row--back", "ng-row--mid", "ng-row--front"] as const;
 
 function Row({ row, round }: { row: Bot["row"]; round: number }) {
   return (
-    <div className={`ng-row ${ROW_CLASS[row]}`}>
+    <div className={`ng-row ${ROW_CLASS[row]}`} style={{ "--size": ROWS[row].size, "--lift": ROWS[row].lift } as CSSProperties}>
       {CROWD.filter((b) => b.row === row).map((b) => (
         <div key={b.id} className="ng-bot" data-here={here(b, round)} data-turned={turned(b, round)} style={{ left: `${b.x}%`, "--wait": b.wait } as CSSProperties}>
           <Robot shape={b.shape} look={b.x < 50 ? 1 : -1} />

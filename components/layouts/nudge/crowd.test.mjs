@@ -1,12 +1,13 @@
 /* npm test */
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
-import { CROWD, ROUNDS, here, turned } from "./crowd.ts";
+import { CROWD, ROUNDS, ROWS, here, turned } from "./crowd.ts";
 
 ROUNDS.forEach((r, i) => {
   assert.equal(CROWD.filter((b) => here(b, i)).length, r.total, `round ${i}: robots on stage`);
   assert.equal(CROWD.filter((b) => turned(b, i)).length, r.turned, `round ${i}: robots turned`);
 });
+assert(CROWD.every((b) => !ROWS[b.row].gap || Math.abs(b.x - 50) >= ROWS[b.row].gap), "nobody stands behind him");
 assert(CROWD.every((b) => b.x > 0 && b.x < 100), "everybody is on stage");
 
 /* The counts are the published ones. */
