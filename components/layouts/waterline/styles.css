@@ -105,8 +105,8 @@
   [data-theme="waterline"] .wt-stage { --line: 0.74; }
   [data-theme="waterline"] .wt-say { top: 80px; bottom: auto; gap: var(--space-sm); }
   [data-theme="waterline"] .wt-name { font-size: min(14.5vw, 8.4svh); }
-  [data-theme="waterline"] .wt-me { top: auto; bottom: 0; right: 50%; height: 55%; translate: 50% 0; }
-  [data-theme="waterline"] .wt-hint { top: calc(var(--line) * 100% - 72px); max-width: 8ch; line-height: 1.2; color: var(--color-ink); }
+  [data-theme="waterline"] .wt-me { top: auto; bottom: 0; right: 44%; height: 55%; translate: 50% 0; }
+  [data-theme="waterline"] .wt-hint { top: calc(var(--line) * 100% - 84px); font-size: var(--text-sm); color: var(--color-ink); }
   [data-theme="waterline"] .wt-down { bottom: var(--space-2xl); max-width: 18ch; font-size: var(--text-2xl); }
   [data-theme="waterline"] .wt-item, [data-theme="waterline"] .wt-item:nth-of-type(even), [data-theme="waterline"] .wt-roles li { grid-template-columns: minmax(0, 1fr); }
   [data-theme="waterline"] .wt-item:nth-of-type(even) .wt-shot { order: 0; }

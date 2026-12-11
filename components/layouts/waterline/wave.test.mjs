@@ -1,6 +1,6 @@
 /* npm test */
 import assert from "node:assert";
-import { surface, step, splash, still } from "./wave.ts";
+import { surface, step, splash, still, height, swell } from "./wave.ts";
 
 const s = surface(120);
 assert(still(s));
@@ -18,4 +18,8 @@ assert(still(s), "the water settles");
 splash(s, 0, 5); splash(s, 119, 5);
 for (let i = 0; i < 100; i++) step(s);
 assert(s.y.every(Number.isFinite), "the edges hold");
+s.y[3] = 2; s.y[4] = 6;
+assert.equal(height(s, 3.5), 4);
+assert(Number.isFinite(height(s, -9)) && Number.isFinite(height(s, 999)));
+assert(Math.abs(swell(500, 9)) <= 6);
 console.log("wave: ok");

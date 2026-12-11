@@ -39,7 +39,7 @@ export default function LockHero() {
           <p className="lk-lede">{IDENTITY.lede}</p>
           <CtaRow />
           </div>
-          <Door claim="I pick my own locks first" proof={STORY.prose.short} />
+          <Door claim="I pick my own locks first" proof={`${STORY.prose.short} ${STORY.stat?.value} ${STORY.statLabel}.`} />
         </div>
 
         <section className="lk-story" aria-labelledby="lk-story-h">

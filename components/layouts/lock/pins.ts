@@ -8,7 +8,10 @@ export const TRAVEL = 54;
 /** The lower part of each pin, in the same percent. Four pins, four cuts. */
 export const PINS = [32, 46, 22, 39] as const;
 /** How near the cut must be to the line, on the 0 to 100 scale of a push. */
-export const CATCH = 5;
+export const CATCH = 8;
+
+/** The upper part of every pin, in the same percent. */
+export const UPPER = 26;
 
 /** The push, 0 to 100, that brings a pin's cut to the line. */
 export const target = (lower: number): number => ((LINE - lower) / TRAVEL) * 100;

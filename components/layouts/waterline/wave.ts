@@ -17,6 +17,15 @@ export function step(s: Surface): void {
   for (let i = 0; i < n; i++) s.y[i] += s.v[i];
 }
 
+/** The height of the surface between two springs. */
+export function height(s: Surface, at: number): number {
+  const end = s.y.length - 1, i = Math.min(end, Math.max(0, at)), a = Math.floor(i), b = Math.min(end, a + 1);
+  return s.y[a] + (s.y[b] - s.y[a]) * (i - a);
+}
+
+/** The slow swell under the waves, `x` in pixels and `t` in seconds. */
+export const swell = (x: number, t: number): number => Math.sin(x * 0.011 + t * 1.1) * 4 + Math.sin(x * 0.027 - t * 1.7) * 2;
+
 /** Something hits the water at index `at`, with `force` downward. */
 export function splash(s: Surface, at: number, force: number, reach = 5): void {
   for (let i = -reach * 2; i <= reach * 2; i++) {
