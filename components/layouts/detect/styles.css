@@ -1,12 +1,12 @@
-/* Hallmark · shape: Dial (a poster hero the visitor tunes, then a short page of work) · genre: playful · theme: custom (by the owner's brief, 2026-12-10, from a saved reel) · redesign: full · job: hire · idea: "too quiet finds nothing, too loud finds everything, and he finds the mark between" · vibe: "a bright green poster with an alarm you can set off"
+/* Hallmark · shape: Dial (a poster hero the visitor tunes, then a short page of work) · genre: playful · theme: custom (from the owner's ranked list, 2026-12-10, and a saved reel) · redesign: full · job: hire · idea: "too quiet finds nothing, too loud finds everything, and he finds the mark between" · vibe: "a bright green poster with an alarm you can set off"
  * paper: #3fcb8b green · accent: #06241a ink, on Email; coral only ever means a false alarm · display: IBM Plex Sans 700 · body: IBM Plex Sans · hero: his name against a tall cutout of him, over a full-width dial · nav: edge-aligned, overlaid · footer: his first name, stretched, then a colophon line · imagery: one photograph and six drawn posters · signature: the dial, which boxes true things at the mark and everything on the page at full
  * axes: green/grotesque/cool · posture: drenched · contrast: pass · fold: pass · v2.0.0
  * motion: the dial sweeps once on load and stops at the first touch; he leans toward the pointer with the boxes a beat behind; the last name stretches with a CSS scroll timeline; reduced motion: no sweep, no lean, the dial still works
  * keyboard: skip link, KK, Work, Decision, Career, Contact, Ask an AI, Next theme, Email me, Résumé, the dial (arrow keys), the decision's disclosure, Email me, Résumé, three contact links, Copy email, four Ask links */
-/* Hallmark · waive 44c · the dial below the hero fills the rest of the first screen */
-/* Hallmark · waive 23 · the accent is the ink; the green ground is the drenched posture */
-/* Hallmark · waive 59 · sections meet edge to edge and each carries its own 128px padding */
-/* Hallmark · waive 26b · nothing here is ever disabled */
+/* Hallmark · waive 44c · the dial is the first screen's lower band · the dial below the hero fills the rest of the first screen */
+/* Hallmark · waive 23 · a drenched posture is declared · the accent is the ink; the green ground is the drenched posture */
+/* Hallmark · waive 59 · every section has a ground of its own · sections meet edge to edge and each carries its own 128px padding */
+/* Hallmark · waive 26b · no control here has a disabled state · they all always work */
 
 [data-theme="detect"] { caret-color: var(--color-accent); scrollbar-color: var(--color-ink) var(--color-paper); }
 [data-theme="detect"] main:focus-visible { outline: none; }
@@ -32,7 +32,7 @@
 [data-theme="detect"] .sc-next:hover { color: var(--color-ink); text-decoration-thickness: 2px; }
 
 /* The poster */
-[data-theme="detect"] .dt-stage { --dt-dial: 152px; position: relative; display: grid; grid-template-rows: minmax(0, 1fr) var(--dt-dial); height: max(100svh, 640px); overflow: hidden; isolation: isolate; }
+[data-theme="detect"] .dt-stage { --dt-dial: 164px; position: relative; display: grid; grid-template-rows: minmax(0, 1fr) var(--dt-dial); height: max(100svh, 640px); overflow: hidden; isolation: isolate; }
 [data-theme="detect"] .dt-wash { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 [data-theme="detect"] .dt-wash--loud { background: var(--color-hot); opacity: var(--loud); }
 [data-theme="detect"] .dt-wash--quiet { background: var(--color-quiet); opacity: var(--quiet); }
@@ -41,7 +41,7 @@
 [data-theme="detect"] .dt-name { max-width: none; font-size: min(9.6vw, 19svh, 9.5rem); line-height: 0.88; }
 [data-theme="detect"] .dt-name span { display: block; width: max-content; }
 [data-theme="detect"] .dt-lede { max-width: 28ch; font-size: var(--text-xl); font-weight: 600; line-height: 1.3; }
-[data-theme="detect"] .dt-fig { position: relative; height: calc(max(100svh, 640px) - var(--dt-dial) - 96px); aspect-ratio: 658 / 754; margin-right: min(5vw, var(--space-3xl)); }
+[data-theme="detect"] .dt-fig { position: relative; height: calc(max(100svh, 640px) - var(--dt-dial) - 96px); aspect-ratio: 658 / 754; margin-right: min(8vw, var(--space-4xl)); }
 [data-theme="detect"] .dt-fig { container-type: size; }
 [data-theme="detect"] .dt-man, [data-theme="detect"] .dt-boxes { position: absolute; inset: 0; }
 [data-theme="detect"] .dt-man img { width: 100%; height: 100%; }
@@ -52,27 +52,28 @@
 [data-theme="detect"] .dt-boxes { pointer-events: none; }
 [data-theme="detect"] .dt-box { position: absolute; border: 3px solid var(--color-ink); animation: dt-lock var(--dur-short) var(--ease-out); }
 @keyframes dt-lock { from { opacity: 0; transform: scale(1.22); } }
-[data-theme="detect"] .dt-box b { position: absolute; left: -3px; bottom: 100%; padding: var(--space-2xs) var(--space-xs); background: var(--color-ink); color: var(--color-inv); font-size: var(--text-sm); font-weight: 600; line-height: 1.15; white-space: nowrap; }
-[data-theme="detect"] .dt-box[data-side="in"] b { bottom: auto; top: 0; }
+[data-theme="detect"] .dt-box b { position: absolute; left: -3px; bottom: 100%; padding: var(--space-2xs) var(--space-xs); background: var(--color-ink); color: var(--color-inv); font-size: var(--text-md); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+[data-theme="detect"] .dt-box i { font-style: normal; }
+[data-theme="detect"] .dt-box[data-side="left"] i, [data-theme="detect"] .dt-box[data-side="right"] i { display: block; font-size: var(--text-xl); line-height: 1; letter-spacing: -0.03em; }
 [data-theme="detect"] .dt-box[data-side="left"] b { left: auto; right: 100%; bottom: auto; top: -3px; }
-[data-theme="detect"] .dt-box[data-side="right"] b { left: 100%; bottom: auto; top: -3px; }
-[data-theme="detect"] .dt-box:not(.dt-box--false)[data-side="in"] b { inset: 0; display: grid; place-content: center; background: none; color: var(--color-ink); font-size: max(0.8125rem, 3.6cqw); text-align: center; }
-[data-theme="detect"] .dt-box[data-side="in"] i { display: block; font-size: 19cqw; font-style: normal; font-weight: 700; line-height: 0.95; letter-spacing: -0.05em; }
+[data-theme="detect"] .dt-box[data-side="right"] b, [data-theme="detect"] .dt-box[data-side="head"] b { left: 100%; bottom: auto; top: -3px; }
+[data-theme="detect"] .dt-box[data-side="fill"] b { inset: 0; display: grid; place-content: center; background: none; color: var(--color-ink); font-size: max(0.8125rem, 3.8cqw); text-align: center; }
+[data-theme="detect"] .dt-box[data-side="fill"] i { display: block; font-size: 17cqw; font-weight: 700; line-height: 0.95; letter-spacing: -0.05em; }
 [data-theme="detect"] .dt-box--false { border: 2px dashed var(--color-sheet); }
-[data-theme="detect"] .dt-box--false b { left: -2px; background: var(--color-sheet); color: var(--color-ink); font-size: var(--text-xs); }
-[data-theme="detect"] .dt-page .dt-box { outline: 0 solid transparent; }
-[data-theme="detect"] .dt-page .dt-box b { top: 100%; bottom: auto; }
+[data-theme="detect"] .dt-box--false b { background: var(--color-sheet); color: var(--color-ink); font-size: var(--text-xs); }
+[data-theme="detect"] .dt-page .dt-box b { left: -2px; top: 100%; bottom: auto; }
+[data-theme="detect"] .dt-page .dt-box[data-end="true"] b { left: auto; right: -2px; }
 
 /* The dial */
 [data-theme="detect"] .dt-dial { position: relative; background: var(--color-dark); color: var(--color-inv); }
 [data-theme="detect"] .dt-dial__in { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: var(--space-3xs) var(--space-lg); height: 100%; }
 [data-theme="detect"] .dt-dial label { align-self: baseline; font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.02em; }
 [data-theme="detect"] .dt-says { text-align: right; font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--color-paper); }
-[data-theme="detect"] .dt-dial input { grid-column: 1 / -1; width: 100%; height: 48px; margin: 0; appearance: none; background: linear-gradient(var(--color-inv), var(--color-inv)) 50% 50% / 4px 34px no-repeat, linear-gradient(var(--color-inv-muted), var(--color-inv-muted)) 0 50% / 100% 4px no-repeat; cursor: grab; touch-action: pan-y; }
+[data-theme="detect"] .dt-dial input { grid-column: 1 / -1; width: 100%; height: 60px; margin: 0; appearance: none; background: linear-gradient(var(--color-paper), var(--color-paper)) 50% 50% / 4px 100% no-repeat, repeating-linear-gradient(90deg, var(--color-inv-muted) 0 2px, transparent 2px calc(5% - 0.1px)) 1px 50% / 100% 14px no-repeat, linear-gradient(var(--color-inv-muted), var(--color-inv-muted)) 0 50% / 100% 2px no-repeat; cursor: grab; touch-action: pan-y; }
 [data-theme="detect"] .dt-dial input:active { cursor: grabbing; }
-[data-theme="detect"] .dt-dial input::-webkit-slider-thumb { appearance: none; width: 64px; height: 44px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); transition: transform 150ms var(--ease-out); }
-[data-theme="detect"] .dt-dial input::-moz-range-thumb { width: 64px; height: 44px; border: 0; border-radius: var(--radius-pill); background: var(--color-paper); }
-[data-theme="detect"] .dt-dial input:hover::-webkit-slider-thumb { background: var(--color-paper-2); }
+[data-theme="detect"] .dt-dial input::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; border: 0; border-radius: var(--radius-pill); background: var(--color-inv); transition: transform 150ms var(--ease-out); }
+[data-theme="detect"] .dt-dial input::-moz-range-thumb { width: 44px; height: 44px; border: 0; border-radius: var(--radius-pill); background: var(--color-inv); }
+[data-theme="detect"] .dt-dial input:hover::-webkit-slider-thumb { background: var(--color-sheet); }
 [data-theme="detect"] .dt-dial input:active::-webkit-slider-thumb { transform: scaleY(0.94); }
 [data-theme="detect"] .dt-dial input:focus-visible { outline: 3px solid var(--color-inv); outline-offset: 2px; }
 [data-theme="detect"] .dt-ends { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); font-size: var(--text-sm); color: var(--color-inv-muted); }
@@ -82,7 +83,8 @@
 /* The story */
 [data-theme="detect"] .dt-story { padding-block: var(--section-gap); background: var(--color-paper-3); }
 [data-theme="detect"] .dt-story__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-3xl); align-items: center; }
-[data-theme="detect"] .dt-big { font-size: min(34vw, 30rem); font-weight: 700; line-height: 0.75; letter-spacing: -0.07em; }
+[data-theme="detect"] .dt-big { position: relative; width: max-content; padding: 0.14em 0.1em 0.13em 0.05em; border: 4px solid var(--color-ink); font-size: min(30vw, 26rem); font-weight: 700; line-height: 0.75; letter-spacing: -0.07em; }
+[data-theme="detect"] .dt-big b { position: absolute; left: -4px; bottom: 100%; padding: var(--space-xs) var(--space-sm); background: var(--color-ink); color: var(--color-inv); font-size: var(--text-lg); font-weight: 600; line-height: 1.2; letter-spacing: 0; }
 [data-theme="detect"] .dt-story h2 { font-size: var(--text-section); }
 [data-theme="detect"] .dt-story .lead { margin-top: var(--space-lg); }
 
@@ -93,8 +95,9 @@
 [data-theme="detect"] .dt-item:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; column-gap: var(--space-3xl); }
 [data-theme="detect"] .dt-item:last-child .dt-shot { grid-row: 1 / span 2; margin: 0; }
 [data-theme="detect"] .dt-item:last-child h3 { align-self: end; margin-top: 0; }
-[data-theme="detect"] .dt-shot { position: relative; border: 3px solid var(--color-paper); margin-bottom: var(--space-lg); }
-[data-theme="detect"] .dt-shot img { width: 100%; }
+[data-theme="detect"] .dt-shot { position: relative; isolation: isolate; border: 3px solid var(--color-paper); background: var(--color-paper); margin-bottom: var(--space-lg); }
+[data-theme="detect"] .dt-shot img { width: 100%; filter: grayscale(1) contrast(1.25) brightness(1.15); mix-blend-mode: multiply; }
+[data-theme="detect"] .dt-shot[data-status="partial"] { border-style: dashed; }
 [data-theme="detect"] .dt-tag { position: absolute; left: -3px; top: -3px; padding: var(--space-xs) var(--space-sm); background: var(--color-paper); color: var(--color-ink); font-size: var(--text-sm); line-height: 1.2; }
 [data-theme="detect"] .dt-tag b { font-weight: 600; }
 [data-theme="detect"] .dt-item h3 { font-size: clamp(1.75rem, 2.2vw + 0.75rem, 2.75rem); }
@@ -138,7 +141,7 @@
 [data-theme="detect"] .sc-copy { white-space: nowrap; }
 [data-theme="detect"] .sc-ask-head { font-size: var(--text-title); }
 [data-theme="detect"] .sc-ask-note { color: var(--color-ink); }
-[data-theme="detect"] .dt-bigname { display: flex; justify-content: space-between; margin-top: var(--space-2xl); padding-inline: 2vw; font-size: 24vw; font-weight: 700; line-height: 0.74; letter-spacing: -0.05em; view-timeline: --dt-big block; }
+[data-theme="detect"] .dt-bigname { display: flex; justify-content: space-between; margin-top: var(--space-lg); padding-inline: 2vw; font-size: 24vw; font-weight: 700; line-height: 0.74; letter-spacing: -0.05em; view-timeline: --dt-big block; }
 [data-theme="detect"] .dt-bigname span { transform-origin: 50% 100%; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -157,7 +160,7 @@
   [data-theme="detect"] .dt-work__in { gap: var(--space-2xl); }
 }
 @media (max-width: 48rem), (max-aspect-ratio: 9/10) {
-  [data-theme="detect"] .dt-stage { --dt-dial: 168px; }
+  [data-theme="detect"] .dt-stage { --dt-dial: 176px; }
   [data-theme="detect"] .dt-hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 0; }
   [data-theme="detect"] .dt-say { padding-top: 76px; gap: var(--space-sm); }
   [data-theme="detect"] .dt-name { font-size: min(15.5vw, 9svh); }
@@ -173,6 +176,8 @@
   [data-theme="detect"] .dt-dial label { font-size: var(--text-sm); color: var(--color-inv-muted); }
   [data-theme="detect"] .dt-says { text-align: left; font-size: var(--text-lg); line-height: 1.2; min-height: 2.4em; }
   [data-theme="detect"] .dt-box b { font-size: var(--text-xs); padding: var(--space-2xs); letter-spacing: -0.01em; }
+  [data-theme="detect"] .dt-box[data-side="left"] i, [data-theme="detect"] .dt-box[data-side="right"] i { font-size: var(--text-lg); }
+  [data-theme="detect"] .dt-box[data-side="head"] b { left: -3px; top: auto; bottom: 100%; }
 }
 @media (max-width: 40rem) {
   [data-theme="detect"] .dt-nav__in { gap: var(--space-sm); min-height: 64px; }

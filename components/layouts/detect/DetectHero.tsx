@@ -1,5 +1,5 @@
 import "./styles.css";
-import { Dial } from "./Dial";
+import { Dial, type Facts } from "./Dial";
 import { IDENTITY, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
@@ -15,13 +15,12 @@ const DECISION = decisionById("d-11");
 const BASELINE = projectById("baseline");
 const REST = PROJECTS.filter((p) => p.id !== BASELINE.id);
 const [FIRST, LAST] = IDENTITY.name.split(" ");
-/* The four true alarms, in the order alarms.ts places them. */
-const FACTS = [
-  IDENTITY.shortTitle,
-  `${STATS.signatures.value} ${STATS.signatures.label}`,
-  `${STATS.awsDetectionScope.value} ${STATS.awsDetectionScope.label}`,
-  `${STATS.cloudYears.value} ${STATS.cloudYears.label}`,
-];
+const FACTS: Facts = {
+  title: ["", IDENTITY.shortTitle],
+  detections: [STATS.signatures.value, STATS.signatures.label],
+  accounts: [STATS.awsDetectionScope.value, STATS.awsDetectionScope.label],
+  years: [STATS.cloudYears.value, STATS.cloudYears.label],
+};
 
 export default function DetectHero() {
   return (
@@ -50,7 +49,7 @@ export default function DetectHero() {
 
         <section className="dt-story" aria-labelledby="dt-story-h">
           <div className="container dt-story__in">
-            <p className="dt-big num" aria-hidden="true">{STATS.newDetections.value}</p>
+            <p className="dt-big num" aria-hidden="true"><b>{STATS.newDetections.label}</b>{STATS.newDetections.value}</p>
             <div>
               <h2 id="dt-story-h">Finding that mark is my job</h2>
               <p className="lead">{BASELINE.prose.medium}</p>
@@ -63,7 +62,7 @@ export default function DetectHero() {
             <h2 id="dt-work-h">Other things I caught</h2>
             {REST.map((p) => (
               <article key={p.id} className="dt-item">
-                <div className="dt-shot">
+                <div className="dt-shot" data-status={p.status}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
                   <img src={`/work/${p.id}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" />
                   <p className="dt-tag"><b>{STATUS_LABEL[p.status]}</b></p>

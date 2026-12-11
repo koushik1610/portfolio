@@ -9,6 +9,7 @@
     "lint": "next lint",
     "check": "node scripts/check-themes.mjs && bash scripts/tell-scan.sh && next lint",
     "sync-resume": "python3 scripts/sync-resume.py",
+    "test": "for f in components/layouts/*/*.test.mjs; do node --experimental-strip-types --no-warnings $f || exit 1; done",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
