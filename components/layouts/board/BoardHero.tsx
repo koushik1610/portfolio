@@ -50,10 +50,10 @@ export default function BoardHero() {
         <section id="bd-work" className="bd-work" aria-labelledby="bd-work-h">
           <div className="container">
             <h2 id="bd-work-h">Everything else I have connected</h2>
-            <Thread className="bd-wall">
+            <div className="bd-wall">
               {REST.map((p) => (
                 <article key={p.id} className="bd-item">
-                  <div className="bd-photo">
+                  <div className="bd-paper bd-photo">
                     <i className="bd-pin" />
                     {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
                     <img src={`/work/${p.id}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" />
@@ -63,7 +63,7 @@ export default function BoardHero() {
                   <p className="bd-status">{STATUS_LABEL[p.status]}{p.caveat ? `. ${p.caveat}` : ""}</p>
                 </article>
               ))}
-            </Thread>
+            </div>
           </div>
         </section>
 
@@ -72,8 +72,8 @@ export default function BoardHero() {
             <h2 id="bd-decision-h">{DECISION.title}</h2>
             <p className="bd-problem">{DECISION.problem}</p>
             <div className="bd-notes">
-              <div className="bd-note"><i className="bd-pin" /><h3>What I did</h3><p>{DECISION.decided}</p></div>
-              <div className="bd-note bd-note--no"><h3>What I turned down</h3><p>{DECISION.rejected}</p></div>
+              <div className="bd-paper bd-note"><i className="bd-pin" /><h3>What I did</h3><p>{DECISION.decided}</p></div>
+              <div className="bd-paper bd-note bd-note--no"><h3>What I turned down</h3><p>{DECISION.rejected}</p></div>
             </div>
             <details className="bd-more">
               <summary>Why that was tempting, and what mine cost</summary>
@@ -103,13 +103,13 @@ export default function BoardHero() {
 
         <section id="bd-contact" className="bd-contact" aria-labelledby="bd-contact-h">
           <Thread className="container bd-split">
-            <div className="bd-contact__lead">
+            <div className="bd-paper bd-contact__lead">
               <i className="bd-pin" />
               <h2 id="bd-contact-h">Now connect me to your team</h2>
               <p className="lead">{AVAILABILITY}.</p>
               <CtaRow />
             </div>
-            <div className="bd-contact__ways">
+            <div className="bd-paper bd-contact__ways">
               <i className="bd-pin" />
               <ul className="bd-links">
                 {CONTACT.map((c) => (

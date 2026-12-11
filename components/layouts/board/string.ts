@@ -8,7 +8,7 @@ export function hang(pins: readonly Pt[], slack = 1): string {
     if (i === 0) return `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
     const a = pins[i - 1];
     const far = Math.hypot(p.x - a.x, p.y - a.y);
-    const sag = Math.max(14, 110 - far * 0.16) * slack;
+    const sag = Math.min(far * 0.3, Math.max(14, 110 - far * 0.16)) * slack;
     return `Q${((a.x + p.x) / 2).toFixed(1)} ${((a.y + p.y) / 2 + sag).toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
   }).join("");
 }
