@@ -12,6 +12,7 @@ import "@/components/layouts/detect/tokens.css";
 import "@/components/layouts/nudge/tokens.css";
 import "@/components/layouts/board/tokens.css";
 import "@/components/layouts/waterline/tokens.css";
+import "@/components/layouts/lock/tokens.css";
 import "@/components/layouts/unmask/tokens.css";
 import "@/components/layouts/line/tokens.css";
 import "@/components/layouts/wall/tokens.css";

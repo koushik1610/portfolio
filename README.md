@@ -14,7 +14,7 @@
 <h3 align="center">koushik.io</h3>
 
   <p align="center">
-    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Ten themes, each one a different design built from a Hallmark theme material, all reading from one content layer.
+    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Eleven themes, each one a different design built from a Hallmark theme material, all reading from one content layer.
     <br />
     <br />
     <a href="https://koushik.io"><strong>View the live site</strong></a>
@@ -50,9 +50,9 @@
 <!-- ABOUT THE PROJECT -->
 ## About the project
 
-A personal site that shows one of ten themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who he is and at what level, the AWS baseline he owns, the work with its honest build status, at least one decision record with the option he rejected, his career, and a way to reach him.
+A personal site that shows one of eleven themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who he is and at what level, the AWS baseline he owns, the work with its honest build status, at least one decision record with the option he rejected, his career, and a way to reach him.
 
-The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). In December 2026 the owner kept three of the fifteen, reworked them around cloud security, brought back an older one (orb) and added six more. Eight of the ten pass `sloplint --render` with zero FAIL, and every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived, and unmask has one FAIL, for a name that runs to the screen edges on purpose.
+The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). In December 2026 the owner kept three of the fifteen, reworked them around cloud security, brought back an older one (orb) and added seven more. Nine of the eleven pass `sloplint --render` with zero FAIL, and every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived, and unmask has one FAIL, for a name that runs to the screen edges on purpose.
 
 ### Design rules
 
@@ -83,6 +83,7 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 | `nudge` | Custom | A crowd of robots with their backs to him. One press is the hint that made 22 of 24 look, the next is 32 of 33 | Plum |
 | `board` | Custom | A wall of evidence. Tie the string between two harmless findings, and the room goes dark round one attack | Grey-green |
 | `waterline` | Custom | He stands in water that answers the pointer, and the page goes down to the work | Peach and teal |
+| `lock` | Custom | A door with him behind the keyhole, and four pins the visitor picks to open it | Bone, black and brass |
 | `unmask` | Custom | A red poster of him; a liquid lens wipes it open to the security view underneath, and scrolling floods the page with it | Vermilion |
 | `line` | Custom | The Cloud Factory: cloud parts ride a night-shift belt past his inspection box, each project is a station, and visitors spot the broken part | Midnight and orange |
 | `wall` | Custom | 1,400 Accounts: 1,400 screens make his face, an attack breaks it, and each project pushes the attack back; clicking a screen starts another | Cobalt |

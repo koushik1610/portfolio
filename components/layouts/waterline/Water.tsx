@@ -7,7 +7,8 @@ import { splash, step, surface } from "./wave";
 /* The hero. He stands in the water, and the pointer makes the waves. The canvas
    draws everything below the surface: the water, and him seen through it. */
 
-const GRAIN = 7;
+/* Pixels between springs, and the height of one strip of him under the water. */
+const GRAIN = 7, STRIP = 4;
 
 export function Water({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -24,6 +25,23 @@ export function Water({ children }: { children: ReactNode }) {
     let w = 0, h = 0, line = 0, raf = 0, last = 0, clock = 0, seen = true;
     let s = surface(2);
     let box = { x: 0, y: 0, w: 0, h: 0 };
+    /* Made once per size: the colour of the water, and the part of him below it,
+       at screen size and already fading. `cut` is where that part starts. */
+    let dpr = 1, cut = 0;
+    let fill: CanvasGradient | string = top;
+    const him = document.createElement("canvas");
+    const sink = () => {
+      const c = him.getContext("2d");
+      cut = Math.max(0, Math.round(line - 120 - box.y));
+      him.width = Math.max(1, Math.round(box.w * dpr)); him.height = Math.max(1, Math.round((box.h - cut) * dpr));
+      if (!c || !img.complete || !img.naturalWidth) return;
+      const k = img.naturalHeight / box.h;
+      c.drawImage(img, 0, cut * k, img.naturalWidth, img.naturalHeight - cut * k, 0, 0, him.width, him.height);
+      const fade = c.createLinearGradient(0, 120 * dpr, 0, Math.min(him.height, (h - box.y - cut) * dpr));
+      fade.addColorStop(0, "transparent"); fade.addColorStop(0.75, "black");
+      c.globalCompositeOperation = "destination-out";
+      c.fillStyle = fade; c.fillRect(0, 0, him.width, him.height);
+    };
 
     const level = (x: number) => {
       const i = Math.min(s.y.length - 1, Math.max(0, x / GRAIN)), a = Math.floor(i), b = Math.min(s.y.length - 1, a + 1);
@@ -39,36 +57,34 @@ export function Water({ children }: { children: ReactNode }) {
       };
       g.save();
       under(); g.clip();
-      const fill = g.createLinearGradient(0, line, 0, h);
-      fill.addColorStop(0, top); fill.addColorStop(1, deep);
       g.fillStyle = fill; g.fillRect(0, line - 120, w, h - line + 120);
-      /* Him, bent by the water: the picture in thin strips, each a little aside. */
-      if (img.complete && img.naturalWidth) {
-        const k = img.naturalHeight / box.h;
-        g.globalAlpha = 0.5;
-        for (let y = Math.max(0, Math.round(line - 120 - box.y)); y < box.h; y += 3) {
-          const dip = Math.max(0, box.y + y - line);
-          const dx = Math.sin(y * 0.055 + clock * 2) * Math.min(9, 2 + dip * 0.05) + s.y[Math.min(s.y.length - 1, Math.floor((box.x + box.w / 2) / GRAIN))] * 0.4;
-          g.drawImage(img, 0, y * k, img.naturalWidth, 3 * k, box.x + dx - box.w * 0.02, box.y + y, box.w * 1.04, 3);
-        }
-        g.globalAlpha = 1;
-        const veil = g.createLinearGradient(0, line, 0, Math.min(h, box.y + box.h));
-        veil.addColorStop(0, `${deep}00`); veil.addColorStop(1, deep);
-        g.fillStyle = veil; g.fillRect(0, line, w, h - line);
+      g.globalAlpha = 0.5;
+      const push = s.y[Math.min(s.y.length - 1, Math.floor((box.x + box.w / 2) / GRAIN))] * 0.4;
+      for (let y = 0; y < box.h - cut; y += STRIP) {
+        const dip = Math.max(0, box.y + cut + y - line);
+        const dx = Math.sin(y * 0.055 + clock * 2) * Math.min(9, 2 + dip * 0.05) + push;
+        g.drawImage(him, 0, y * dpr, him.width, STRIP * dpr, box.x + dx, box.y + cut + y, box.w, STRIP);
       }
+      g.globalAlpha = 1;
       g.restore();
       g.beginPath();
       for (let x = 0; x <= w + GRAIN; x += GRAIN) g[x ? "lineTo" : "moveTo"](x, level(x));
       g.strokeStyle = foam; g.lineWidth = 3; g.stroke();
     };
     const size = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
       w = el.clientWidth; h = el.clientHeight; line = h * Number(token("--line"));
       cv.width = w * dpr; cv.height = h * dpr;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       const r = img.getBoundingClientRect(), o = el.getBoundingClientRect();
       box = { x: r.left - o.left, y: Math.round(r.top - o.top), w: r.width, h: r.height };
-      s = surface(Math.ceil(w / GRAIN) + 2);
+      const g2 = g.createLinearGradient(0, line, 0, h);
+      g2.addColorStop(0, top); g2.addColorStop(1, deep);
+      fill = g2;
+      sink();
+      /* A phone's address bar changes the height: keep the waves for that. */
+      const n = Math.ceil(w / GRAIN) + 2;
+      if (n !== s.y.length) s = surface(n);
       draw();
     };
     const tick = (now: number) => {
@@ -89,10 +105,12 @@ export function Water({ children }: { children: ReactNode }) {
       const p = at(e), was = py;
       py = p.y;
       if (was === null || Math.abs(p.y - line) > 130) return;
+      el.dataset.wet = "true";
       splash(s, p.x / GRAIN, Math.max(-9, Math.min(9, (p.y - was) * 0.3 + Math.abs(e.movementX) * 0.05)), 4);
     };
     const drop = (e: PointerEvent) => {
       if ((e.target as Element).closest("a, button")) return;
+      el.dataset.wet = "true";
       splash(s, at(e).x / GRAIN, 22, 6);
     };
     const leave = () => { py = null; };
@@ -126,6 +144,7 @@ export function Water({ children }: { children: ReactNode }) {
       {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
       <img ref={me} className="wt-me" src={PORTRAITS.cutout.src} alt={PORTRAITS.cutout.alt} width={PORTRAITS.cutout.width} height={PORTRAITS.cutout.height} fetchPriority="high" />
       <canvas ref={canvas} className="wt-canvas" aria-hidden="true" />
+      <p className="wt-hint" aria-hidden="true">Touch the water</p>
       {children}
     </div>
   );

@@ -43,6 +43,7 @@ const missing = (): Promise<{ default: ComponentType }> | { default: ComponentTy
 /* A Record, not a switch: a slug added to THEME_SLUGS without a component here
    is a compile error. */
 const HEROES: Record<ThemeSlug, ComponentType> = {
+  lock: dynamic(() => import("./layouts/lock/LockHero").catch(missing), { ssr: false, loading: Placeholder }),
   waterline: dynamic(() => import("./layouts/waterline/WaterlineHero").catch(missing), { ssr: false, loading: Placeholder }),
   board: dynamic(() => import("./layouts/board/BoardHero").catch(missing), { ssr: false, loading: Placeholder }),
   nudge: dynamic(() => import("./layouts/nudge/NudgeHero").catch(missing), { ssr: false, loading: Placeholder }),

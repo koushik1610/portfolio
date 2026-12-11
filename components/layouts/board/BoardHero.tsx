@@ -49,7 +49,7 @@ export default function BoardHero() {
 
         <section id="bd-work" className="bd-work" aria-labelledby="bd-work-h">
           <div className="container">
-            <h2 id="bd-work-h">Everything else I have connected</h2>
+            <h2 id="bd-work-h">The rest of the board</h2>
             <div className="bd-wall">
               {REST.map((p) => (
                 <article key={p.id} className="bd-item">

@@ -70,7 +70,7 @@
 [data-theme="board"] .bd-end:active { cursor: grabbing; }
 [data-theme="board"] .bd-end:active::before { transform: scale(0.95); }
 [data-theme="board"] .bd-end span { position: absolute; left: 50%; top: 42px; padding: var(--space-2xs) var(--space-xs); background: var(--color-accent); color: var(--color-accent-ink); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; translate: -50% 0; }
-[data-theme="board"] .bd-stage[data-tied="true"] .bd-end span { top: auto; bottom: 42px; }
+[data-theme="board"] .bd-stage[data-tied="true"] .bd-end span { left: 44px; top: -10px; translate: none; }
 
 /* The story */
 [data-theme="board"] .bd-story { padding-block: var(--section-gap); background: var(--color-paper-3); }

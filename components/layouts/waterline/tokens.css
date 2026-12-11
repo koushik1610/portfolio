@@ -11,8 +11,8 @@
   --color-paper: #ffd9b8; --color-paper-2: #ffc99c; --color-paper-3: #ffe6d1;
   --color-ink: #06303a; --color-ink-2: #0d424e; --color-muted: #23525c; --color-rule: rgb(6 48 58 / 0.3);
   --color-accent: #b5301a; --color-accent-deep: #932412; --color-accent-ink: #fff4ea; --color-focus: #06303a;
-  --color-shallow: #178a92; --color-water: #0b5f6b; --color-mid: #084653; --color-deep: #052f3b; --color-bed: #031f29;
-  --color-foam: #eafcf8; --color-inv: #eafcf8; --color-inv-muted: #a9d5d3; --color-lamp: #ffcf9e;
+  --color-shallow: #178a92; --color-water: #0b5f6b; --color-deep: #052f3b; --color-bed: #031f29;
+  --color-foam: #eafcf8; --color-inv: #eafcf8; --color-pale: #9fe0d6; --color-inv-muted: #c9ebe8; --color-lamp: #ffcf9e;
   --font-display: var(--nf-epilogue), "Epilogue", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
   --radius-card: 0px; --radius-pill: 999px; --rule-hair: 1px; --tracking-display: -0.035em; --display-weight: 800;
 }

@@ -106,11 +106,11 @@ export function Evidence({ children }: { children: ReactNode }) {
       </div>
       <i className="bd-rest" ref={rest} aria-hidden="true" />
       <svg className="bd-string" aria-hidden="true" focusable="false"><path ref={ghost} className="bd-ghost" /><path ref={path} /></svg>
-      <button ref={end} type="button" className="bd-end" aria-label={tied ? "Untie the two findings" : "Tie the two findings together"} aria-describedby="bd-one bd-two"
+      <button ref={end} type="button" className="bd-end" aria-label={tied ? "Untie the two findings" : "Drag me to the other pin, or press to tie the two findings together"} aria-describedby="bd-one bd-two"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { grab.current = null; tie(isTied.current); }} onClick={click}>
-        <span aria-hidden="true">{tied ? "Untie them" : "Drag me to the other pin"}</span>
+        <span aria-hidden="true">{tied ? "Untie" : "Drag me to the other pin"}</span>
       </button>
-      <div className="bd-verdict" role="status">{tied ? <><p>{CASE.path}</p><small>Put them on the same machine and they are a way in.</small></> : null}</div>
+      <div className="bd-verdict" role="status">{tied ? <><p>{CASE.path}</p><small>The first leaks a server’s keys. The second makes those keys worth stealing.</small></> : null}</div>
       <div className="bd-say">{children}</div>
     </div>
   );

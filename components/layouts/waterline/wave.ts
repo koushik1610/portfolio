@@ -25,5 +25,5 @@ export function splash(s: Surface, at: number, force: number, reach = 5): void {
   }
 }
 
-/** Whether it has settled enough to stop. */
+/** Whether it has settled. The test uses it: on the page a slow swell never stops. */
 export const still = (s: Surface): boolean => s.y.every((y, i) => Math.abs(y) < 0.05 && Math.abs(s.v[i]) < 0.05);
