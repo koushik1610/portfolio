@@ -1,0 +1,18 @@
+/* detect tokens: Hallmark custom scaffold. A bright green page with ink type and white labels. Coral means a false alarm, and only that. */
+:root[data-theme="detect"] {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display: clamp(3rem, 15.7vw, 16rem); --text-section: clamp(2.25rem, 4.6vw + 0.5rem, 5rem); --text-title: clamp(1.5rem, 1.6vw + 0.75rem, 2.25rem); --text-lead: clamp(1.125rem, 0.45vw + 1rem, 1.4375rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(45% 0.1 160);
+  --container: 1440px; --gutter: 48px; --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: #3fcb8b; --color-paper-2: #5fdaa3; --color-paper-3: #eef8f1;
+  --color-ink: #06241a; --color-ink-2: #0d3527; --color-muted: #34574a; --color-rule: rgb(6 36 26 / 0.25);
+  --color-accent: #06241a; --color-accent-deep: #124634; --color-accent-ink: #f2fff8; --color-focus: #06241a;
+  --color-hot: #ff7a5c; --color-quiet: #c5cfc9; --color-sheet: #fbfffc; --color-dark: #06241a; --color-inv: #f2fff8; --color-inv-muted: #a9cfbf;
+  --font-display: var(--nf-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
+  --radius-card: 2px; --radius-pill: 4px; --rule-hair: 1px; --tracking-display: -0.045em; --display-weight: 700;
+}
