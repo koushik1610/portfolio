@@ -156,6 +156,8 @@
   [data-theme="board"] .th-btn { min-height: 48px; padding: 0 20px; }
   [data-theme="board"] .bd-links li, [data-theme="board"] .bd-wall { grid-template-columns: minmax(0, 1fr); }
   [data-theme="board"] .bd-links .sc-copy { grid-column: 1; }
+  [data-theme="board"] .bd-contact__lead, [data-theme="board"] .bd-contact__ways { padding: var(--space-lg) var(--space-md); }
+  [data-theme="board"] .bd-links li > a { font-size: var(--text-md); letter-spacing: -0.02em; }
   [data-theme="board"] .bd-item:nth-child(n) { margin-top: 0; }
   [data-theme="board"] .bd-wall { gap: var(--space-2xl); }
 }
