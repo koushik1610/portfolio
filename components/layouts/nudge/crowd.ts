@@ -35,8 +35,8 @@ export const ROWS = [
 const NEVER_LISTENS = { row: 2, i: 8 }, TAKES_19_ROUNDS = { row: 1, i: 2 };
 
 const spread = (i: number, n: number, gap: number): number => {
-  const x = ((i + 0.5) / n) * 100;
-  if (!gap) return x;
+  /* The front row is the widest, so it starts further in, clear of the edges. */
+  if (!gap) return 8 + (i / (n - 1)) * 84;
   const left = Math.ceil(n / 2);
   return i < left ? ((i + 0.5) / left) * (50 - gap) : 50 + gap + ((i - left + 0.5) / (n - left)) * (50 - gap);
 };
