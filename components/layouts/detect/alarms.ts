@@ -4,12 +4,14 @@
 
 /** Percentages of the portrait's own box, so they hold at every size. */
 export type Spot = readonly [x: number, y: number, w: number, h: number];
-/** Where the label sits: `head` is right of the box, or above it on a phone. */
+/** Where the label sits. A true alarm at `left` or `right` is a line to his
+ *  shoulder, not a box. `head` is right of the box, or above it on a phone. */
 export type Side = "head" | "top" | "left" | "right" | "fill";
 export type Fact = "title" | "detections" | "accounts" | "years";
 
 export interface TrueAlarm { at: number; spot: Spot; side: Side; fact: Fact }
-export interface FigureAlarm { at: number; spot: Spot; side: Side; text: string }
+/** `wide` means the label only fits where there is room beside him. */
+export interface FigureAlarm { at: number; spot: Spot; side: Side; text: string; wide?: boolean }
 /** A false alarm on part of the page itself, found by selector. */
 export interface PageAlarm { at: number; find: string; text: string }
 
@@ -19,16 +21,15 @@ export const TUNED = 0.5;
 export const TRUE_ALARMS: ReadonlyArray<TrueAlarm> = [
   { at: 0.1, spot: [28, -1, 43, 52], side: "head", fact: "title" },
   { at: 0.21, spot: [24, 72, 60, 25], side: "fill", fact: "detections" },
-  { at: 0.32, spot: [13, 56, 18, 13], side: "left", fact: "accounts" },
-  { at: 0.43, spot: [71, 52, 16, 13], side: "right", fact: "years" },
+  { at: 0.32, spot: [15, 62, 13, 0], side: "left", fact: "accounts" },
+  { at: 0.43, spot: [74, 57, 10, 0], side: "right", fact: "years" },
 ];
 
 export const FALSE_ON_HIM: ReadonlyArray<FigureAlarm> = [
   { at: 0.56, spot: [63, 25, 8, 13], side: "right", text: "Ear, listening" },
-  { at: 0.62, spot: [53, 57, 14, 13], side: "left", text: "Open collar" },
   { at: 0.67, spot: [35, 31, 23, 10], side: "left", text: "Unexpected smile" },
-  { at: 0.72, spot: [0, 74, 18, 25], side: "left", text: "Possible cloud" },
-  { at: 0.79, spot: [87, 70, 13, 29], side: "right", text: "Another cloud" },
+  { at: 0.72, spot: [0, 74, 18, 25], side: "left", text: "Possible cloud", wide: true },
+  { at: 0.79, spot: [87, 70, 13, 29], side: "right", text: "Another cloud", wide: true },
 ];
 
 export const FALSE_ON_PAGE: ReadonlyArray<PageAlarm> = [

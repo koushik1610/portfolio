@@ -9,6 +9,7 @@ import ThemeApplier from "@/components/ThemeApplier";
    arrives. About 2 KB each. globals.css comes last: its responsive gutter rules
    share the token blocks' specificity and must follow them. */
 import "@/components/layouts/detect/tokens.css";
+import "@/components/layouts/nudge/tokens.css";
 import "@/components/layouts/unmask/tokens.css";
 import "@/components/layouts/line/tokens.css";
 import "@/components/layouts/wall/tokens.css";

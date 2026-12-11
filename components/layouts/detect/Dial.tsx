@@ -56,7 +56,7 @@ export function Dial({ facts, children }: { facts: Facts; children: ReactNode })
             <img src={PORTRAITS.cutout.src} alt={PORTRAITS.cutout.alt} width={PORTRAITS.cutout.width} height={PORTRAITS.cutout.height} fetchPriority="high" />
           </div>
           <div className="dt-boxes" ref={boxes} aria-hidden="true">
-            {FALSE_ON_HIM.filter((f) => on(f.at)).map((f) => <span key={f.text} className="dt-box dt-box--false" data-side={f.side} style={place(f.spot)}><b>{f.text}</b></span>)}
+            {FALSE_ON_HIM.filter((f) => on(f.at)).map((f) => <span key={f.text} className="dt-box dt-box--false" data-wide={f.wide} data-side={f.side} style={place(f.spot)}><b>{f.text}</b></span>)}
             {TRUE_ALARMS.filter((r) => on(r.at)).map((r) => <span key={r.fact} className="dt-box" data-side={r.side} style={place(r.spot)}><b><i>{facts[r.fact][0]}</i> {facts[r.fact][1]}</b></span>)}
           </div>
         </div>
