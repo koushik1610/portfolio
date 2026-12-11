@@ -46,7 +46,7 @@ export function Flow({ text, label }: { text: string; label: string }) {
     const draw = () => {
       me.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       const lh = Math.round(size * 1.14);
-      const runs = flow({ widths, space, width: w, lines: Math.floor(h / lh), lh, box: { x, y, w: pw, h: ph }, outline, pad: size * 0.5, min: size * 3.2 });
+      const runs = flow({ widths, space, width: w, lines: Math.floor(h / lh), lh, box: { x, y, w: pw, h: ph }, outline, pad: size * 0.5, min: size * 6 });
       runs.forEach((r, i) => {
         let line = lines[i];
         if (!line) { line = document.createElement("span"); line.className = "fl-line"; out.appendChild(line); lines.push(line); }
@@ -63,7 +63,7 @@ export function Flow({ text, label }: { text: string; label: string }) {
         }
         /* Justified, unless that would open rivers: then left ragged. */
         const fill = r.words.length > 1 ? (r.w - r.natural) / (r.words.length - 1) : 0;
-        const spare = fill < size * 0.42 ? fill : 0;
+        const spare = fill < size * 0.26 ? fill : 0;
         line.style.wordSpacing = `${spare}px`;
         line.style.transform = `translate(${r.x}px, ${r.y}px)`;
         line.hidden = false;

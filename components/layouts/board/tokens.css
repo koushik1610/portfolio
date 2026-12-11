@@ -1,0 +1,17 @@
+/* board tokens: Hallmark custom scaffold. A grey-green pinboard, white prints, and red for the string, the pins and the one button. */
+:root[data-theme="board"] {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display: clamp(3rem, 15.7vw, 16rem); --text-section: clamp(2.25rem, 4.6vw + 0.5rem, 5rem); --text-title: clamp(1.5rem, 1.6vw + 0.75rem, 2.25rem); --text-lead: clamp(1.125rem, 0.45vw + 1rem, 1.4375rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 48px; --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: #bfc5bb; --color-paper-2: #adb4a9; --color-paper-3: #fbfaf5;
+  --color-ink: #15201c; --color-ink-2: #2a3631; --color-muted: #35423c; --color-rule: rgb(21 32 28 / 0.3);
+  --color-accent: #bd0f2b; --color-live: #ff4058; --color-accent-deep: #98091f; --color-accent-ink: #fff8f4; --color-focus: #15201c;
+  --color-dark: #121a17; --color-inv: #f4f3ec; --color-mat: #7f988d; --color-shade: rgb(21 32 28 / 0.28);
+  --font-display: var(--nf-archivo), "Archivo", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
+  --radius-card: 2px; --radius-pill: 3px; --radius-round: 999px; --rule-hair: 1px; --tracking-display: -0.04em; --display-weight: 800;
+}
