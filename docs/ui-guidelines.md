@@ -9,6 +9,8 @@ Sources, read 2026-11-20:
 - [@louyi.ux](https://www.instagram.com/louyi.ux/) on portfolio heroes and the five layouts that got the most interview invites.
 - The owner's saved "Portfolio/UI" collection on Instagram (11 reels; templates and effects listed at the end).
 
+Free tools and asset sites, with their licences: `docs/asset-sources.md` (2026-12-12).
+
 Each rule is a paraphrase, with the CSS where there is a real one. "Here" notes say how it lands on this site.
 
 ## 1. Slop to avoid
@@ -85,7 +87,7 @@ Faces that do not look AI-made (Charles Liu's lists, grouped by feel):
 
 Skip: Inter, Roboto, Arial, Instrument Serif, Fraunces, Playfair Display, Geist, Space Grotesk, Bricolage Grotesque, Instrument Sans, JetBrains Mono, Space Mono.
 
-Here: most of the list is commercial. Only open-licence faces ship (SIL OFL, or Fontshare's ITF licence for Switzer), self-hosted through `lib/fonts.ts`. Open faces from the list: Switzer, Familjen Grotesk, IBM Plex Mono, Commit Mono, Departure Mono, EB Garamond.
+Here: most of the list is commercial. Only open-licence faces ship, self-hosted through `lib/fonts.ts`. Fontshare's closed-source faces (Switzer among them) are under the ITF Free Font License 2.0, which forbids repository distribution and format conversion: load them from Fontshare's CSS, never commit the files. Free sources and their licences: `docs/asset-sources.md`. Open faces from the list: Switzer, Familjen Grotesk, IBM Plex Mono, Commit Mono, Departure Mono, EB Garamond.
 
 ## 5. Layout and surfaces
 
