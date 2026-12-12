@@ -18,7 +18,7 @@ weekly reset:
 |---|---|
 | Thursday 12:00 | **Check** (no Claude session). Reads usage, works out tonight's windows and how many the week can afford, schedules them, and sends a macOS notification with the times |
 | Thursday 18:30 | **First window** (5 hours): watch the reels, update the plan page, then start the top ten |
-| Thursday 23:30 | **Second window** (5 hours): continue down the top ten from the handoff, gate, ship what passes |
+| Thursday 23:30 | **Second window** (5 hours): continue down the top ten from the handoff, check, and send what passes to the owner |
 | Friday 04:30 | Deadline, 30 minutes before the reset. Every tool is blocked from here |
 
 The times above are for a 05:00 reset. They move with the reset time the status line reports.
@@ -117,7 +117,7 @@ AppleScript and timed out on that permission prompt.) To test the launch without
 | `scripts/weekly/schedule.sh` | Installs the Thursday 12:00 job and the one-off window runs |
 | `scripts/weekly/log-sprint.sh` | Records usage at the start and end of a run, so the cost per window is learned |
 | `scripts/weekly/prompts/thursday.md` | First window: reels, plan page, then the top ten |
-| `scripts/weekly/prompts/sprint.md` | Second window: continue down the top ten: verify, gate, ship, next item |
+| `scripts/weekly/prompts/sprint.md` | Second window: continue down the top ten: verify, compare, send for the owner's yes, next item |
 
 Local, never committed:
 - `~/.config/portfolio-weekly/config.env`: `IG_SAVED_URL`, the saved collection's URL.
@@ -129,10 +129,60 @@ Local, never committed:
 
 ## Shipping
 
-Runs work on the branch `weekly/<plan date>`. Work goes to `main` (and so to koushik.io) when
-it passes the council gate: **composite 90 or more, no seat below 80** (the owner's bar from
-2026-12-06; it was 95 before). A run gets up to five fix rounds to reach it, and the scores of
-every round are recorded. Anything that does not pass stays on the branch with its fix list.
+Set by the owner on 2026-12-12, after all eleven live themes passed the council at about 90
+and the owner still found them unpolished. The council score no longer decides what ships.
+The owner does.
+
+Runs work on the branch `weekly/<plan date>`. A theme goes to `main` (and so to koushik.io)
+only when it clears all four parts below, in order. Anything that does not clear them stays on
+the branch with its fix list in the week's plan.
+
+### 1. The checks (every theme, every time)
+
+1. `npm run check` passes.
+2. `npm run build`, then `scripts/smoke.mjs` against the served `out/` passes for the theme
+   (`npm run smoke -- --url http://localhost:4311 <slug>`).
+3. `sloplint --render` on `components/layouts/<slug>` reports 0 FAIL.
+4. No horizontal overflow at 390 wide (and at 375, which the smoke test covers).
+5. No broken images: every `<img>` and CSS background loads.
+6. No console errors at 1280 or 390.
+7. A calm `prefers-reduced-motion` version: the page rests in its revealed state, with no
+   motion beyond opacity fades.
+
+### 2. The council is a floor
+
+`portfolio-design-council` still runs on every theme. A theme needs a composite of 90 or more
+with no seat below 80 (the owner's floor from 2026-12-06) before the owner sees it. A run gets
+up to five fix rounds to reach it, and the scores of every round are recorded. Passing the
+council does not ship a theme: it only lets the theme go to the owner.
+
+### 3. Side by side with the reference
+
+Every theme names one reference in its plan: a live site, a reel or a design, with its source
+and licence from `docs/asset-sources.md`. A theme with no named reference does not ship.
+
+1. Capture the reference and the theme the way the `reanimate` skill does: same viewport,
+   same trigger, same duration.
+2. Take screenshots of both at 1280 and 390 wide, and put them next to each other on one sheet
+   for each width. For a moving hero, use a filmstrip of the motion, not one frame.
+3. Judge the theme against the reference for layout, type scale, image quality and motion
+   timing. Fix what falls short and capture again.
+4. Keep the sheets in `.hallmark/weekly/<plan date>/<slug>/` (local, never committed).
+
+The reference shows the standard to reach. It is never copied: reference-only sources
+(MotionSites, Aceternity, Originkit, Shadertoy under its default licence) give no code and no
+prompt text to the repo.
+
+### 4. The owner's yes
+
+1. Push the branch and send the owner a preview link to the theme
+   (`/theme/<slug>/` on a preview build of the branch, never on koushik.io).
+2. Send the side-by-side sheets with the link.
+3. The theme goes to `main` only after the owner says yes. No answer means no.
+   A run never merges a theme on its own.
+
+No preview host exists yet: `.github/workflows/deploy.yml` builds only `main`, for GitHub
+Pages. Until the owner picks one, a theme cannot get a preview link, so it cannot ship.
 
 ## Operating it
 
