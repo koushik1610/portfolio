@@ -35,13 +35,17 @@ handoff. Where the two disagree, the brief wins. Finish with steps 7 and 8.
    port 4311, `npm run smoke -- --url http://localhost:4311`, and `sloplint --render` on the
    theme (0 FAIL). Look at the 1280x800, 1440 full-page and 375 screenshots yourself and
    judge them against the plan's bar, not just the linters.
-6. Gate: run `portfolio-design-council` on the built work. It ships when the composite is
-   **90 or more with no seat below 80** (the owner's bar from 2026-12-06). Run up to five
-   fix rounds to reach it, and record the scores of every round.
-   - Passed: merge into `main`, push, and check that `https://koushik.io/theme/<slug>/`
-     returns 200 after the deploy. Then go back to step 2 for the next item.
+6. Gate: follow "Shipping" in `docs/weekly-theme-sprints.md`.
+   - Run `portfolio-design-council` on the built work. It needs a composite of **90 or more
+     with no seat below 80** (the owner's floor from 2026-12-06). Run up to five fix rounds to
+     reach it, and record the scores of every round. Passing it does not ship the theme.
+   - Put the theme next to its named reference at 1280 and 390 wide, as the `reanimate` skill
+     does, and fix what falls short.
+   - Push the branch and send the owner the preview link and the side-by-side sheets.
+     Never merge into `main`: the theme ships only after the owner says yes.
    - Not passed after five rounds, or out of time: commit to the branch, push the branch,
      and list the fixes in the plan.
+   Then go back to step 2 for the next item.
 7. Mark finished items done in `next-ten.md`, update each Status line and write the handoff: what is done, what is next, the file
    or command to start from. The plan stays local (`.hallmark/` is gitignored).
 8. Run `scripts/weekly/log-sprint.sh end "<one-line summary>"`. Send a push notification if
