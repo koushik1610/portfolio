@@ -54,6 +54,7 @@ const HEROES: Record<ThemeSlug, ComponentType> = {
   orb: dynamic(() => import("./layouts/orb/OrbHero").catch(missing), { ssr: false, loading: Placeholder }),
   rack: dynamic(() => import("./layouts/rack/RackHero").catch(missing), { ssr: false, loading: Placeholder }),
   flow: dynamic(() => import("./layouts/flow/FlowHero").catch(missing), { ssr: false, loading: Placeholder }),
+  reveal: dynamic(() => import("./layouts/reveal/RevealHero").catch(missing), { ssr: false, loading: Placeholder }),
 };
 
 export default function Hero() {
