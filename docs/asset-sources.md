@@ -1,0 +1,129 @@
+# Asset sources
+
+Free tools and asset sites for koushik.io themes, with what each licence allows.
+Checked 2026-12-12. Terms change. Read a source's current terms before you copy from it.
+
+This file sits beside `docs/ui-guidelines.md` and `.hallmark/BUILD-SPEC.md`. Those files still bind.
+
+## Rules
+
+1. Use only real photos of the owner. Do not use stock photos, generated people, drawn avatars or toy props.
+2. Start each theme from a named reference. Compare the build with the reference side by side before review.
+3. This repo is public. Anything committed here is redistributed. Do not commit code, prompts, fonts or media
+   from a source that forbids redistribution.
+4. "Reference only" means: study the layout and the motion, then write our own code. Do not copy markup,
+   assets or text.
+5. When you copy code, keep its licence notice:
+   - Put a comment at the top of the file with the source, the licence and what changed.
+   - Put the licence text in `public/licenses/<name>.txt`. `components/icons/SiteIcon.tsx` shows the pattern.
+   - Add a row to [Adopted](#adopted).
+
+## 1. Reference galleries
+
+Use these for ideas only. Every entry is someone else's live site.
+
+| Source | What it is | Notes |
+|---|---|---|
+| [Supahero](https://supahero.io/) | About 200 hero sections from real sites | Free |
+| [Godly](https://godly.website/) | Experimental, motion-heavy sites | Free |
+| [Awwwards](https://www.awwwards.com/) | Site of the Day archive, with judges' scores | Free to browse |
+| [Minimal Gallery](https://minimal.gallery/) | Restrained, type-led sites | Free |
+| [SiteInspire](https://www.siteinspire.com/) | Curated sites, filterable by style | Free |
+| [Codrops](https://tympanus.net/codrops/) | WebGL, GSAP and CSS tutorials with demos | Demos are MIT. See section 2 |
+| [MotionSites](https://motionsites.ai/) | Prompts and code for about 100 animated heroes | A few designs are free (for example AXON). Paid from $49. The licence allows a published site, but forbids sharing the prompt or source code. Use as reference only. Never commit its prompt text or code |
+
+## 2. Code we may copy
+
+| Source | Licence | What we may do |
+|---|---|---|
+| [Codrops demos](https://tympanus.net/codrops/licensing/) | MIT, unless a demo says otherwise | Copy and change. Keep the MIT notice. Do not reuse the demo images: they belong to their makers |
+| [Magic UI](https://magicui.design/) | MIT | Copy and change. Keep the notice |
+| [Motion Primitives](https://motion-primitives.com/) | MIT | Copy and change. Keep the notice |
+| [Cult UI](https://www.cult-ui.com/) | MIT | Copy and change. Keep the notice |
+| [Animata](https://animata.design/) | MIT | Copy and change. Keep the notice |
+| [Uiverse](https://uiverse.io/) | MIT | Copy and change. Keep the notice |
+| [shadcn/ui](https://ui.shadcn.com/) | MIT | Copy and change. Keep the notice |
+| [React Bits](https://reactbits.dev/) | MIT with Commons Clause | Use in the site. Do not sell the component itself |
+| [21st.dev](https://21st.dev/) | Set per component | Read the licence on the component page. The site terms require a visible link back to that page when a component is copied. Do not reuse its preview media |
+| [Aceternity UI](https://ui.aceternity.com/) (free components) | Aceternity License | Allows use in a site, but forbids redistributing source files. Reference only |
+| [Originkit](https://originkit.dev/) | No licence found | Free plan: 3 copies a day. Reference only until a licence is published |
+
+## 3. Animation and rendering libraries
+
+| Library | Licence | Notes |
+|---|---|---|
+| [three.js](https://threejs.org/) | MIT | In use |
+| [postprocessing](https://github.com/pmndrs/postprocessing) | Zlib | Bloom, grain and depth of field for three.js |
+| [OGL](https://github.com/oframe/ogl) | Unlicense | Small WebGL library for image and shader effects |
+| [GSAP](https://gsap.com/) | Standard "No Charge" License | Free, including ScrollTrigger, SplitText and Flip. The only prohibited use is a no-code animation builder that competes with Webflow. BUILD-SPEC removed it: the owner must allow it again |
+| [Lenis](https://lenis.darkroom.engineering/) | MIT | Smooth scroll. Used by most of the reference sites |
+| [Motion](https://motion.dev/) | MIT | BUILD-SPEC removed it. Same owner decision as GSAP |
+| [Theatre.js](https://www.theatrejs.com/) | Apache-2.0 | Timeline editor for three.js scenes |
+| [curtains.js](https://www.curtainsjs.com/) | MIT | DOM images as WebGL planes |
+| [vfx-js](https://amagi.dev/vfx-js/) | MIT | Shader effects on DOM elements |
+| [Paper Shaders](https://shaders.paper.design/) | Apache-2.0 from version 0.0.77 | Older versions used PolyForm Shield. Pin the version |
+| [ShaderGradient](https://shadergradient.co/) | MIT | Animated gradient meshes |
+| [SplitType](https://github.com/lukePeavey/SplitType) | ISC | Splits text into lines, words and letters |
+| [Rive runtime](https://rive.app/) | MIT | The runtime is free. The free editor plan is limited. Check export terms before use |
+| [lottie-web](https://github.com/airbnb/lottie-web), [dotLottie](https://github.com/LottieFiles/dotlottie-web) | MIT | Players only. See section 6 for the animations |
+
+## 4. Fonts
+
+The rules in `docs/ui-guidelines.md` section 4 still apply.
+
+| Source | Licence | Notes |
+|---|---|---|
+| [Google Fonts](https://fonts.google.com/) | Mostly SIL OFL | Self-host is allowed. Check the skip list first |
+| [Fontshare](https://www.fontshare.com/), open-source faces | SIL OFL | Self-host is allowed |
+| [Fontshare](https://www.fontshare.com/), closed-source faces | ITF Free Font License 2.0 (2026-08-17) | Free for web use. Self-hosting is allowed, but the licence forbids distribution through a repository, subsetting and format conversion. Load these faces from Fontshare's CSS. Do not commit the files |
+| [Velvetyne](https://velvetyne.fr/) | Libre (mostly OFL) | Check the licence file in each download |
+| [Velvetyne Libre Friends](https://velvetyne.fr/velvetyne-libre-friends) | Varies | A list of other libre foundries |
+| [Use & Modify](https://usemodify.com/) | Varies (mostly OFL) | A directory. Check each face |
+| [The League of Moveable Type](https://www.theleagueofmoveabletype.com/) | SIL OFL | Self-host is allowed |
+
+## 5. Icons
+
+| Source | Licence | Notes |
+|---|---|---|
+| [itshover](https://itshover.com/) | Apache-2.0 | In use |
+| [Lucide](https://lucide.dev/) | ISC | |
+| [Phosphor](https://phosphoricons.com/) | MIT | |
+| [Tabler](https://tabler.io/icons) | MIT | |
+| [Iconoir](https://iconoir.com/) | MIT | |
+
+## 6. Textures, lighting and animations
+
+| Source | Licence | Notes |
+|---|---|---|
+| [Poly Haven](https://polyhaven.com/) | CC0 | HDRIs and materials for lighting three.js scenes. Credit is requested, not required |
+| [ambientCG](https://ambientcg.com/) | CC0 | Materials and textures |
+| [LottieFiles](https://lottiefiles.com/) public animations | Lottie Simple License, or the creator's own terms | Read each animation's page. Most are illustrations, which fail rule 1 |
+| [Shadertoy](https://www.shadertoy.com/) | CC BY-NC-SA 3.0 by default | Do not copy a shader unless its header gives a permissive licence |
+
+## 7. Tools for the owner's photos
+
+| Tool | Licence | Use |
+|---|---|---|
+| macOS Vision | System framework | Person cutouts. In use (`public/profile-cutout.webp`) |
+| [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2), Small model | Apache-2.0 | Depth maps from a photo, for parallax and particle portraits. The Base, Large and Giant models are CC BY-NC 4.0: do not use them |
+| [SAM 2](https://github.com/facebookresearch/sam2) | Apache-2.0 | Precise masks for hair and shoulders |
+| [rembg](https://github.com/danielgatis/rembg) | MIT | Background removal. Check the licence of the model you load |
+| [Blender](https://www.blender.org/) | GPL (the app) | Renders and baked lighting. The output is ours |
+| [ffmpeg](https://ffmpeg.org/) | LGPL or GPL (the app) | Video loops and frame sequences. The output is ours |
+
+## 8. Not used
+
+| Source | Why |
+|---|---|
+| MotionSites code or prompts in this repo | Its licence forbids redistribution |
+| Unicorn Studio, free plan | Personal and non-commercial use only, Unicorn branding, 8 publishes. The paid plan is $168 a year |
+| Spline, free plan | Web exports carry a watermark |
+| Kawaii Design text animations | No site or licence found |
+| Generated worlds and characters | Rule 1 |
+| ui.live | No licence terms. See `theme-plans/ASSET-CURATION-2026-11.md` (local) |
+
+## Adopted
+
+| Asset | Source | Licence | Where | Notice |
+|---|---|---|---|---|
+| Contact and refresh icons | itshover | Apache-2.0 | `components/icons/SiteIcon.tsx` | `public/licenses/itshover.txt` |
