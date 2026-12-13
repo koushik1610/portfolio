@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="A prototype of the Hours character: a hand-traced cartoon of the owner who sits, falls and lands from morning to night.">
+  <title>Hours character, prototype</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div class="sky__layer sky__morning"></div>
+    <div class="sky__layer sky__day"></div>
+    <div class="sky__layer sky__gold"></div>
+    <div class="sky__layer sky__night"><div class="sky__stars"></div></div>
+    <div class="sky__sun"></div>
+    <div class="sky__moon"></div>
+  </div>
+
+  <div class="set" aria-hidden="true">
+    <svg class="set__svg" viewBox="-300 -360 700 720" width="700" height="720">
+      <g class="set__chair"></g>
+      <g class="set__desk"></g>
+    </svg>
+  </div>
+
+  <div class="actor" aria-hidden="true">
+    <div class="actor__body">
+      <svg class="actor__svg" viewBox="-300 -360 600 720" width="600" height="720"></svg>
+    </div>
+  </div>
+
+  <main>
+    <section class="hour hour--morning">
+      <p class="hour__time">06:40</p>
+      <h1 class="hour__title">Hours, character prototype</h1>
+    </section>
+    <section class="hour hour--day">
+      <p class="hour__time">12:15</p>
+      <p class="hour__label">Day</p>
+    </section>
+    <section class="hour hour--gold">
+      <p class="hour__time">17:50</p>
+      <p class="hour__label">Golden hour</p>
+    </section>
+    <section class="hour hour--night">
+      <p class="hour__time">22:30</p>
+      <p class="hour__label">Night</p>
+      <div class="ground"></div>
+      <footer class="credit">
+        Rig forked from Character_Portfolio, MIT licence. <a href="/licenses/character-portfolio.txt">Licence text</a>.
+      </footer>
+    </section>
+  </main>
+
+
+  <script src="character.js"></script>
+</body>
+</html>
