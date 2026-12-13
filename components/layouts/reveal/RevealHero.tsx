@@ -9,20 +9,24 @@ import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 import { startReveal } from "./motion";
 
-/* Reveal: the name builds letter by letter on a black screen, then a small
-   frame opens into the graded photograph. References: Telha Clarke (the frame
-   and the quiet type) and CoMinVi (the box that grows); studied, not copied.
+/* Reveal: the name builds letter by letter on a black screen, then a slit
+   opens into the full-bleed photograph, with the name set between the
+   background and the person. On scroll the planes part at different speeds.
+   References: Telha Clarke (the frame that grows, quiet type) and CoMinVi
+   (the name built letter by letter); studied, not copied.
    This file is the page; motion.ts is the sequence. */
 
 const DECISION = decisionById("d-03");
 const BASELINE = projectById("baseline");
 const PROOF = STATS.awsDetectionScope;
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
-const [FIRST] = IDENTITY.name.split(" ");
-/* The graded copy of PORTRAITS.photo: same pixels and size, colour set once at
-   build time with ffmpeg (see docs/asset-sources.md section 7). The project
-   pictures under /reveal/work are the shared set in two tones, made the same way. */
-const PHOTO = { ...PORTRAITS.photo, src: "/reveal/portrait-graded.webp" };
+const [FIRST, LAST] = IDENTITY.name.split(" ");
+/* PORTRAITS.photo, graded once with ffmpeg and upscaled 2x with fine grain
+   (see docs/asset-sources.md section 7). The subject is the same graded
+   pixels under the profile-cutout mask, so the two planes register exactly.
+   The project pictures under /reveal/work are the shared set in two tones. */
+const PHOTO = { ...PORTRAITS.photo, src: "/reveal/hero-photo.webp", width: 1448, height: 2172 };
+const SUBJECT = { src: "/reveal/hero-subject.webp", width: 1448, height: 2172 };
 
 export default function RevealHero() {
   const root = useRef<HTMLDivElement>(null);
@@ -46,25 +50,46 @@ export default function RevealHero() {
       </header>
 
       <main {...skipTarget("reveal-main")}>
+        {/* The stage gives the hero one extra screen of scroll on wide screens
+            with a mouse, where the hero sticks while the planes part. Sticky,
+            not a GSAP pin: a pin moves the hero in the DOM, which drops the
+            focus that "Next theme" puts on the h1. */}
+        <div className="rv-stage" data-rv="stage">
         <section className="rv-hero" data-rv="hero">
-          <h1 className="rv-name" data-rv="name">{IDENTITY.name}</h1>
-          <div className="rv-frame" data-rv="lift">
-            <div className="rv-frame__clip" data-rv="frame">
-              <div className="rv-frame__in" data-rv="frame-in">
+          {/* Three planes, back to front: the photograph, the name, and the
+              person cut from the same photograph. Each plane moves at its own
+              speed, so the name sits inside the picture rather than on it. */}
+          <div className="rv-plane rv-plane--back" data-rv="frame">
+            <div className="rv-plane__in" data-rv="frame-in">
+              <div className="rv-plate" data-rv="plate">
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
                 <img src={PHOTO.src} alt={PHOTO.alt} width={PHOTO.width} height={PHOTO.height} fetchPriority="high" decoding="async" data-rv="photo" />
               </div>
             </div>
           </div>
-          <div className="rv-say" data-rv="say">
-            <p className="rv-lede">{IDENTITY.lede}</p>
-            <CtaRow />
+          <h1 className="rv-name" data-rv="name">
+            <span className="rv-line rv-line--first" data-rv="line">{FIRST}</span>{" "}
+            <span className="rv-line rv-line--last" data-rv="line">{LAST}</span>
+          </h1>
+          <div className="rv-plane rv-plane--front" data-rv="frame" aria-hidden="true">
+            <div className="rv-plane__in" data-rv="frame-in">
+              <div className="rv-plate" data-rv="subject">
+                {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
+                <img src={SUBJECT.src} alt="" width={SUBJECT.width} height={SUBJECT.height} fetchPriority="high" decoding="async" data-rv="photo" />
+              </div>
+              <div className="rv-veil" />
+            </div>
           </div>
-          <p className="rv-proof" data-rv="say">
-            <span className="rv-proof__fig">{PROOF.value} {PROOF.label}</span>
-            <span>{PROOF.context}</span>
-          </p>
+          <div className="rv-hud" data-rv="hud">
+            <p className="rv-lede" data-rv="say">{IDENTITY.lede}</p>
+            <p className="rv-cue" data-rv="say" aria-hidden="true">Scroll</p>
+            <p className="rv-proof" data-rv="say">
+              <span className="rv-proof__fig">{PROOF.value} {PROOF.label}</span>
+              <span>{PROOF.context}</span>
+            </p>
+          </div>
         </section>
+        </div>
 
         <div className="rv-sheet">
           <section className="rv-own" aria-labelledby="rv-own-h">
