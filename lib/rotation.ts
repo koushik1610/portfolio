@@ -107,6 +107,7 @@ export function nextTheme(): void {
   /* The theme's own transitions stay off while the pictures move
      (ui-guidelines section 6). */
   root.classList.add("theme-switching");
+  root.style.setProperty("--vt-old-y", `${window.scrollY}px`);
   root.style.setProperty("--vt-old-paper", getComputedStyle(document.body).backgroundColor);
   const transition = document.startViewTransition(async () => {
     const ready = waitForReady();
@@ -121,6 +122,7 @@ export function nextTheme(): void {
     if (active !== transition) return;
     active = null;
     root.classList.remove("theme-switching");
+    root.style.removeProperty("--vt-old-y");
     root.style.removeProperty("--vt-old-paper");
   };
   transition.finished.then(end, end);
