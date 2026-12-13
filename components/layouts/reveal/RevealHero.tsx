@@ -119,7 +119,7 @@ export default function RevealHero() {
                   </div>
                   <h3>{p.name}</h3>
                   <p className="rv-item__why"><strong>{PROJECT_WHY[p.id].wrong}</strong> {PROJECT_WHY[p.id].mattered}</p>
-                  <p className="rv-item__status">{STATUS_LABEL[p.status]}{p.caveat ? `. ${p.caveat}` : ""}</p>
+                  <p className="rv-item__status">{STATUS_LABEL[p.status]}{p.caveat ? `: ${p.caveat}` : ""}</p>
                 </li>
               ))}
             </ol>
