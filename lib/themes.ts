@@ -1,8 +1,8 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    THEME REGISTRY. Rebuilt 2026-10-31 under Hallmark (github.com/nutlope/hallmark).
 
-   Eleven themes. On 2026-12-10 the owner kept line, rack and wall, brought orb
-   back, and asked for two new ones (unmask, flow); detect, nudge, board, waterline and lock joined that night. The other twelve are in
+   Twelve themes. On 2026-12-10 the owner kept line, rack and wall, brought orb
+   back, and asked for two new ones (unmask, flow); detect, nudge, board, waterline and lock joined that night, and reveal on 2026-12-12. The other twelve are in
    git history. A theme's colours and faces live in its own
    `components/layouts/<slug>/tokens.css`, scoped to `:root[data-theme="<slug>"]`,
    so this file holds identity only. The old `vars` contract and the
@@ -13,7 +13,7 @@
    repeat a mode.
 ───────────────────────────────────────────────────────────────────────────── */
 
-export const THEME_SLUGS = ["detect", "nudge", "board", "waterline", "lock", "unmask", "line", "wall", "orb", "rack", "flow"] as const;
+export const THEME_SLUGS = ["detect", "nudge", "board", "waterline", "lock", "unmask", "line", "wall", "orb", "rack", "flow", "reveal"] as const;
 
 export type ThemeSlug = (typeof THEME_SLUGS)[number];
 
@@ -37,6 +37,7 @@ export const themes: ReadonlyArray<Theme> = [
   { slug: "orb", name: "Orb", genre: "editorial" },
   { slug: "rack", name: "Rack", genre: "playful" },
   { slug: "flow", name: "Flow", genre: "editorial" },
+  { slug: "reveal", name: "Reveal", genre: "editorial" },
 ];
 
 export const isThemeSlug = (s: string): s is ThemeSlug =>

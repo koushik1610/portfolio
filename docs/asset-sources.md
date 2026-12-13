@@ -55,9 +55,9 @@ Use these for ideas only. Every entry is someone else's live site.
 | [three.js](https://threejs.org/) | MIT | In use |
 | [postprocessing](https://github.com/pmndrs/postprocessing) | Zlib | Bloom, grain and depth of field for three.js |
 | [OGL](https://github.com/oframe/ogl) | Unlicense | Small WebGL library for image and shader effects |
-| [GSAP](https://gsap.com/) | Standard "No Charge" License | Free, including ScrollTrigger, SplitText and Flip. The only prohibited use is a no-code animation builder that competes with Webflow. BUILD-SPEC removed it: the owner must allow it again |
+| [GSAP](https://gsap.com/) | Standard "No Charge" License | Free, including ScrollTrigger, SplitText and Flip. The only prohibited use is a no-code animation builder that competes with Webflow. The owner allowed it again on 2026-12-12 |
 | [Lenis](https://lenis.darkroom.engineering/) | MIT | Smooth scroll. Used by most of the reference sites |
-| [Motion](https://motion.dev/) | MIT | BUILD-SPEC removed it. Same owner decision as GSAP |
+| [Motion](https://motion.dev/) | MIT | BUILD-SPEC removed it. Still removed: the 2026-12-12 allowance covers GSAP and Lenis only |
 | [Theatre.js](https://www.theatrejs.com/) | Apache-2.0 | Timeline editor for three.js scenes |
 | [curtains.js](https://www.curtainsjs.com/) | MIT | DOM images as WebGL planes |
 | [vfx-js](https://amagi.dev/vfx-js/) | MIT | Shader effects on DOM elements |
@@ -127,3 +127,5 @@ The rules in `docs/ui-guidelines.md` section 4 still apply.
 | Asset | Source | Licence | Where | Notice |
 |---|---|---|---|---|
 | Contact and refresh icons | itshover | Apache-2.0 | `components/icons/SiteIcon.tsx` | `public/licenses/itshover.txt` |
+| GSAP 3.15.1 (core, timeline, SplitText, ScrollTrigger), npm package, owner allowed it 2026-12-12 | [GSAP](https://gsap.com/) | Standard "No Charge" License | `components/layouts/reveal/motion.ts` | `public/licenses/gsap.txt` |
+| Lenis 1.3.28, npm package, owner allowed it 2026-12-12 | [Lenis](https://lenis.darkroom.engineering/) | MIT | `components/layouts/reveal/motion.ts` | `public/licenses/lenis.txt` |
