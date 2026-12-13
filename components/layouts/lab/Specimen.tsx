@@ -14,7 +14,7 @@ export function Specimen() {
     let live = true;
     let dispose: (() => void) | undefined;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const count = window.innerWidth < 640 ? 15000 : 60000;
+    const count = window.innerWidth < 640 ? 60000 : 150000;
     import("./sphere")
       .then(({ mountSphere }) => {
         if (!live) return;

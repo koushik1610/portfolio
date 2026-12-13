@@ -1,6 +1,6 @@
 import "./styles.css";
 import { useState, type CSSProperties } from "react";
-import { IDENTITY, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
+import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
@@ -18,7 +18,7 @@ import { Specimen } from "./Specimen";
 const DECISION = decisionById("d-01");
 const BASELINE = projectById("baseline");
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
-const [FIRST, LAST] = IDENTITY.name.split(" ");
+const [FIRST] = IDENTITY.name.split(" ");
 
 /* The areas a study is filed under. This is the theme's index, not a claim:
    each tag restates what the project's own entry in lib/profile.ts says it
@@ -59,6 +59,8 @@ export default function LabHero() {
           <a href="#lb-contact">Contact</a>
         </nav>
         <div className="lb-bar__end">
+          <a className="lb-contact-link" href={EMAIL_HREF}>Email me</a>
+          <a className="lb-contact-link lb-contact-link--resume" href="/resume/">Résumé</a>
           <a className="sc-askjump" href="#lb-ask">Ask an AI</a>
           <NextThemeButton />
         </div>
@@ -68,12 +70,10 @@ export default function LabHero() {
         <section className="lb-hero" aria-labelledby="lb-name">
           <Specimen />
           <div className="lb-hero__copy">
-            <h1 id="lb-name" className="lb-name">
-              <span className="lb-in" style={at(0)}>{FIRST}</span>{" "}
-              <span className="lb-in" style={at(1)}>{LAST}</span>
-            </h1>
-            <p className="lb-lede lb-in" style={at(2)}>{IDENTITY.lede}</p>
-            <div className="lb-in" style={at(3)}><CtaRow /></div>
+            <h1 id="lb-name" className="lb-name lb-in" style={at(0)}>{IDENTITY.name}</h1>
+            <dl className="lb-notes lb-notes--lede">
+              <div className="lb-in" style={at(1)}><dt>now</dt><dd>{IDENTITY.lede}</dd></div>
+            </dl>
           </div>
           <dl className="lb-notes lb-notes--hero">
             <div className="lb-in" style={at(4)}><dt>scope</dt><dd>{FIGURES[0].value} {FIGURES[0].label}, {FIGURES[1].value} {FIGURES[1].label}</dd></div>

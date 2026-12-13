@@ -61,21 +61,27 @@ function buildCloud(count: number) {
     seed[i * 3 + 1] = rand(); // phase and tint
     seed[i * 3 + 2] = bright;
   };
-  /* The skin is an even lattice (a golden-angle spiral), so the points sit
-     in ordered rows like a grown specimen, not a spray. An opening on one
-     side, with a ragged lip, lets the turning shell show its inside. */
-  const lattice = Math.round(count * 1.25);
+  /* The skin is a thick, clumped cloud: directions are sampled where a
+     second noise field is dense, so points gather into bright folds and
+     strands with thin dark gaps between them. An opening on one side, with
+     a ragged lip, lets the turning shell show its inside. */
   let i = 0;
-  for (let j = 0; j < lattice && i < count; j++) {
-    const y = 1 - ((j + 0.5) / lattice) * 2;
+  const skin = Math.round(count * 0.93);
+  while (i < skin) {
+    const y = rand() * 2 - 1;
     const ring = Math.sqrt(1 - y * y);
-    const a = j * 2.399963229728653;
+    const a = rand() * Math.PI * 2;
     const dx = Math.cos(a) * ring, dy = y, dz = Math.sin(a) * ring;
     const lump = fbm(dx * 1.1 + 3.1, dy * 1.1, dz * 1.1 - 1.7);
     if (dx * -0.35 + dy * 0.5 + dz * 0.79 > 0.5 + lump * 0.3) continue;
-    if (rand() < 0.04) continue; // room for the dust below
-    const r = 1 + lump * 0.42 + (rand() - 0.5) * 0.012;
-    put(i++, dx * r, dy * r, dz * r, 0.7 + rand() * 0.7, 0.4 + rand() * 0.6);
+    const fold = 1 - Math.abs(fbm(dx * 2.6 - 4.2, dy * 2.6 + 1.3, dz * 2.6 + 0.4));
+    const keep = 0.18 + 0.82 * Math.pow(fold, 4);
+    if (rand() > keep) continue;
+    const depth = (rand() + rand() + rand() - 1.5) * 0.05;
+    const r = 1 + lump * 0.42 + depth;
+    /* A few points carry most of the light, as in a real exposure. */
+    const spark = rand();
+    put(i++, dx * r, dy * r, dz * r, 0.5 + rand() * 0.6 + (spark > 0.97 ? 0.9 : 0), 0.3 + 0.7 * Math.pow(rand(), 0.6) * (0.6 + 0.4 * fold) + (spark > 0.97 ? 0.6 : 0));
   }
   /* The rest is dust, inside and around the shell. */
   for (; i < count; i++) {
@@ -83,7 +89,7 @@ function buildCloud(count: number) {
     const ring = Math.sqrt(1 - y * y);
     const a = rand() * Math.PI * 2;
     const r = 0.45 + rand() * 1.15;
-    put(i, Math.cos(a) * ring * r, y * r, Math.sin(a) * ring * r, 0.45 + rand() * 0.4, 0.12 + rand() * 0.28);
+    put(i, Math.cos(a) * ring * r, y * r, Math.sin(a) * ring * r, 0.4 + rand() * 0.4, 0.12 + rand() * 0.3);
   }
   const g = new BufferGeometry();
   g.setAttribute("position", new Float32BufferAttribute(pos, 3));
@@ -98,6 +104,7 @@ const VERT = /* glsl */ `
   uniform float uAspect;
   uniform vec2 uPointer;
   uniform float uPush;
+  uniform float uDist;
   attribute vec3 aSeed;
   varying float vBright;
   varying float vTint;
@@ -113,12 +120,15 @@ const VERT = /* glsl */ `
     vec2 stir = normalize(d + 1e-5) * 0.55 + vec2(cos(swirl), sin(swirl)) * 0.65;
     mv.xy += stir * f * (0.35 + aSeed.y) * 0.045 * -mv.z;
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * aSeed.x / -mv.z;
+    /* Depth: points on the near side of the shell are larger and brighter,
+       points behind it smaller and dimmer, so the cloud has volume. */
+    float near = clamp((uDist + 1.3 + mv.z) / 2.6, 0.0, 1.0);
+    gl_PointSize = uSize * aSeed.x * mix(0.55, 1.45, near) / -mv.z;
     /* Rim light: the skin glows where it turns away from the eye, so the
        shell reads as a hollow form rather than a cloud. */
     vec3 n = normalize(normalMatrix * normalize(position));
     float rim = pow(1.0 - abs(dot(n, normalize(-mv.xyz))), 2.2);
-    vBright = aSeed.z * uIntro * (0.32 + 2.0 * rim) * (1.0 + f * 1.2);
+    vBright = aSeed.z * uIntro * (0.65 + 1.8 * rim) * mix(0.35, 1.35, near) * (1.0 + f * 1.2);
     vTint = aSeed.y;
   }
 `;
@@ -153,6 +163,7 @@ export function mountSphere(canvas: HTMLCanvasElement, opts: Options): Sphere {
     uAspect: { value: 1 },
     uPointer: { value: new Vector2(9, 9) },
     uPush: { value: 0 },
+    uDist: { value: 3 },
     uInk: { value: token(canvas, "--color-particle") },
     uAccent: { value: token(canvas, "--color-particle-accent") },
   };
@@ -171,13 +182,14 @@ export function mountSphere(canvas: HTMLCanvasElement, opts: Options): Sphere {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const wide = w / h > 1.1;
-    const dist = wide ? 3.05 : Math.min(6, 2.45 / Math.max(0.42, w / h));
+    const dist = wide ? 3.65 : Math.min(7, 3 / Math.max(0.42, w / h));
     camera.position.set(0, 0, dist);
+    uniforms.uDist.value = dist;
     camera.updateProjectionMatrix();
-    points.position.set(wide ? 0.36 : 0.08, wide ? -0.02 : 0.2, 0);
+    points.position.set(wide ? -0.04 : 0.04, wide ? -0.02 : -0.5, 0);
     uniforms.uAspect.value = w / h;
     /* Point size grows with the camera's distance, so the specimen keeps the same grain on a phone. */
-    uniforms.uSize.value = (wide ? 3.2 : 2.4) * dist * dpr * Math.min(1.25, Math.max(0.8, h / 800));
+    uniforms.uSize.value = (wide ? 2.5 : 2.0) * dist * dpr * Math.min(1.25, Math.max(0.8, h / 800));
   };
 
   const pointer = { x: 9, y: 9, on: 0 };

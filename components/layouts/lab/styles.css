@@ -1,8 +1,8 @@
 /* Hallmark · shape: Lab (a specimen of particles turns slowly behind the name on a dark ground; short notes in mono sit at the right; below, the projects are filed as studies with area filters, then the method, one decision record, the career log and contact) · genre: atmospheric · theme: custom (owner approved 2026-12-13) · redesign: full · job: hire · idea: "a security researcher's notebook, open at the index" · vibe: "a dark lab index lit by its own specimen"
- * paper: #050507 near-black with a cold cast · accent: #b9aaff violet on the notes' labels, the Email control and the filter focus; the specimen carries the rest · display: IBM Plex Sans 300 for the name and heads · body: IBM Plex Sans · mono: IBM Plex Mono for notes, labels and dates only · hero: his name bottom left over the specimen, the sentence and the buttons under it, three short notes at the right · nav: edge-aligned, overlaid, quiet · footer: his first name, stretched as it scrolls in, then a colophon line · imagery: the specimen (three.js points) and seven study plates made once from the shared project pictures as dot fields · signature: the specimen, and the studies index filtered by area
+ * paper: #050507 near-black with a cold cast · accent: #b9aaff violet on the notes' labels, the Email control and the filter focus; the specimen carries the rest · display: IBM Plex Sans 300 for the name and heads · body: IBM Plex Sans · mono: IBM Plex Mono for notes, labels and dates only · hero: the specimen fills the screen; his name top left with the sentence as a mono note under it, three short notes at the right; contact is plain links in the bar, no buttons · nav: edge-aligned, overlaid, quiet · footer: his first name, stretched as it scrolls in, then a colophon line · imagery: the specimen (three.js points) and seven study plates made once from the shared project pictures as dot fields · signature: the specimen, and the studies index filtered by area
  * axes: dark/grotesque plus mono/cool · posture: open · contrast: pass (ink 17.2, muted 7.0, accent 9.9, accent-ink on accent 9.7) · fold: pass · v2.0.0
- * motion: three.js, one Points draw call: the specimen grows in over 2.2s, turns at 0.06 rad/s, breathes, and parts around a mouse pointer; it stops when off screen or when the tab is hidden; the hero words rise once in order; the footer name stretches on scroll; reduced motion: one still frame of the specimen, words in place
- * keyboard: skip link, KK, Studies, Decision, Career, Contact, Ask an AI, Next theme, Email me, Résumé, four area filters, the decision's disclosure, Email me, Résumé, three contact links, Copy email, four Ask links
+ * motion: three.js, one Points draw call: the specimen grows in over 2.2s, turns at 0.06 rad/s, breathes, and parts around a mouse pointer; it stops when off screen or when the tab is hidden; the hero name and notes rise once in order; the footer name stretches on scroll; reduced motion: one still frame of the specimen, words in place
+ * keyboard: skip link, KK, Studies, Decision, Career, Contact, Email me, Résumé, Ask an AI, Next theme, four area filters, the decision's disclosure, Email me, Résumé, three contact links, Copy email, four Ask links
  * references: MotionSites AXON (free design), studied from its public preview video; no code, prompt text or assets taken */
 /* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
 
@@ -30,23 +30,27 @@
 [data-theme="lab"] .sc-next:hover, [data-theme="lab"] .sc-askjump:hover { color: var(--color-ink); text-decoration-thickness: 2px; }
 
 /* The bar: corners, as on a lab index card. */
-[data-theme="lab"] .lb-bar { position: absolute; inset: 0 0 auto; z-index: var(--z-raised); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-md); padding: var(--space-sm) max(var(--gutter), calc((100% - var(--container)) / 2)); font-family: var(--font-mono); font-size: var(--text-sm); }
+[data-theme="lab"] .lb-bar { position: absolute; inset: 0 0 auto; z-index: var(--z-raised); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-md); padding: var(--space-sm) max(var(--gutter), calc((100% - var(--container)) / 2)); font-family: var(--font-mono); font-size: var(--text-sm); }
 [data-theme="lab"] .lb-mark { justify-self: start; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-rule-strong); border-radius: 50%; font-weight: 500; text-decoration: none; }
-[data-theme="lab"] .lb-links { display: flex; gap: var(--space-lg); }
+[data-theme="lab"] .lb-links { display: flex; gap: var(--space-lg); margin-left: var(--space-lg); }
 [data-theme="lab"] .lb-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-muted); text-decoration: none; transition: opacity var(--dur-short) var(--ease-out); }
 [data-theme="lab"] .lb-links a:hover { color: var(--color-ink); }
-[data-theme="lab"] .lb-bar__end { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-lg); }
+[data-theme="lab"] .lb-bar__end { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-md); }
+/* Contact as plain links in the bar: Email in the accent, the one thing on sale. */
+[data-theme="lab"] .lb-contact-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink); white-space: nowrap; }
+[data-theme="lab"] .lb-root a.lb-contact-link:first-child { color: var(--color-accent); }
+[data-theme="lab"] .lb-contact-link:hover { text-decoration-thickness: 2px; }
 
-/* The hero: the specimen fills the frame; the name sits low left, the notes high right. */
+/* The hero: the specimen fills the frame; the name and a note sit top left, the notes top right. */
 [data-theme="lab"] .lb-hero { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto; gap: var(--space-xl) var(--gap-columns); height: 100svh; min-height: 620px; padding: 112px max(var(--gutter), calc((100% - var(--container)) / 2)) var(--space-2xl); box-sizing: border-box; overflow: clip; isolation: isolate; }
 [data-theme="lab"] .lb-specimen { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 [data-theme="lab"] .lb-specimen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--color-scrim) 0%, transparent 38%), linear-gradient(to right, var(--color-scrim-soft) 0%, transparent 45%), linear-gradient(to left, var(--color-scrim) 0%, var(--color-scrim-soft) 22%, transparent 34%), linear-gradient(to bottom, var(--color-scrim) 0%, transparent 14%); }
 [data-theme="lab"] .lb-specimen canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 900ms var(--ease-out); }
 [data-theme="lab"] .lb-specimen canvas.is-ready { opacity: 1; }
-[data-theme="lab"] .lb-hero__copy { grid-column: 1 / span 7; grid-row: 2; align-self: end; display: grid; gap: var(--space-lg); }
-[data-theme="lab"] .lb-name { margin: 0; font-size: var(--text-display); font-weight: 300; line-height: 0.92; letter-spacing: var(--tracking-display); }
-[data-theme="lab"] .lb-name > span { display: block; }
-[data-theme="lab"] .lb-lede { margin: 0; max-width: 34ch; font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); }
+[data-theme="lab"] .lb-hero__copy { grid-column: 1 / span 5; grid-row: 1; align-self: start; display: grid; gap: var(--space-lg); }
+[data-theme="lab"] .lb-name { margin: 0; max-width: 9ch; font-size: clamp(2.5rem, 4.2vw, 4.25rem); font-weight: 300; line-height: 0.98; letter-spacing: var(--tracking-display); }
+[data-theme="lab"] .lb-notes--lede { max-width: 34ch; }
+[data-theme="lab"] .lb-notes--lede dd { color: var(--color-ink); }
 
 /* Notes: a label in violet brackets, then a short line. The page's one mono voice. */
 [data-theme="lab"] .lb-notes { display: grid; gap: var(--space-md); margin: 0; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.55; }
@@ -158,9 +162,9 @@
   [data-theme="lab"] .lb-links { display: none; }
   [data-theme="lab"] .lb-bar { grid-template-columns: auto 1fr; }
   [data-theme="lab"] .lb-hero { grid-template-rows: auto 1fr auto; padding-top: 88px; }
-  [data-theme="lab"] .lb-hero__copy { grid-column: 1 / -1; grid-row: 3; }
+  [data-theme="lab"] .lb-hero__copy { grid-column: 1 / -1; grid-row: 1; }
   [data-theme="lab"] .lb-specimen::after { background: linear-gradient(to bottom, var(--color-scrim) 0%, transparent 26%), linear-gradient(to top, var(--color-scrim) 0%, transparent 42%); }
-  [data-theme="lab"] .lb-notes--hero { grid-column: 1 / -1; grid-row: 1; justify-self: start; max-width: 40ch; gap: var(--space-sm); }
+  [data-theme="lab"] .lb-notes--hero { grid-column: 1 / -1; grid-row: 3; align-self: end; justify-self: start; max-width: 40ch; gap: var(--space-sm); }
   [data-theme="lab"] .lb-statement, [data-theme="lab"] .lb-own__base { grid-column: 1 / -1; }
   [data-theme="lab"] .lb-rail { grid-column: 1 / -1; position: static; }
   [data-theme="lab"] .lb-index { grid-column: 1 / -1; }
@@ -169,10 +173,10 @@
 @media (max-width: 639px) {
   [data-theme="lab"] { --gutter: 16px; }
   [data-theme="lab"] .lb-bar__end { gap: var(--space-md); }
-  [data-theme="lab"] .lb-bar__end .sc-askjump { display: none; }
+  [data-theme="lab"] .lb-bar__end .sc-askjump, [data-theme="lab"] .lb-contact-link--resume { display: none; }
   [data-theme="lab"] .lb-hero { min-height: 600px; padding-bottom: var(--space-xl); }
   [data-theme="lab"] .lb-notes--hero > div:nth-child(n + 2) { display: none; }
-  [data-theme="lab"] .lb-name { font-size: clamp(2.75rem, 15vw, 4.5rem); }
+  [data-theme="lab"] .lb-name { font-size: clamp(2.25rem, 11vw, 3.25rem); }
   [data-theme="lab"] .lb-figures, [data-theme="lab"] .lb-index, [data-theme="lab"] .lb-contact { grid-template-columns: minmax(0, 1fr); }
   [data-theme="lab"] .lb-index { gap: var(--space-2xl); }
   [data-theme="lab"] .lb-index[data-all] > .lb-study:first-child { grid-template-columns: minmax(0, 1fr); }
