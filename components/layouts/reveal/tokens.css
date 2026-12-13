@@ -1,4 +1,4 @@
-/* reveal tokens: a black screen where the name builds, then a pale sheet. Black and bone only; the graded photograph carries the colour. */
+/* reveal tokens: a black screen where the name builds, a full-bleed photograph, then a pale sheet. Black and bone only; the graded photograph carries the colour. */
 :root[data-theme="reveal"] {
   color-scheme: dark;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
@@ -11,6 +11,7 @@
   --color-paper: #0b0b0a; --color-paper-2: #1a1a18; --color-ink: #edebe6; --color-muted: #a19f98; --color-rule: rgb(237 235 230 / 0.22);
   --color-sheet: #ebe9e4; --color-sheet-2: #dfddd7; --color-sheet-ink: #121211; --color-sheet-ink-2: #2b2b28; --color-sheet-muted: #57564f; --color-sheet-rule: rgb(18 18 17 / 0.18);
   --color-accent: #f8f7f3; --color-accent-ink: #0b0b0a; --color-focus: #edebe6; --color-focus-sheet: #121211;
+  --color-veil: rgb(11 11 10 / 0.86); --color-veil-mid: rgb(11 11 10 / 0.5); --color-veil-top: rgb(11 11 10 / 0.55);
   --font-display: var(--nf-familjen), "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
   --radius-card: 0px; --radius-pill: 0px; --rule-hair: 1px; --tracking-display: -0.02em; --display-weight: 700;
 }
