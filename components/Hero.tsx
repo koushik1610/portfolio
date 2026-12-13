@@ -84,6 +84,8 @@ export default function Hero() {
       if (h1 || ++tries > 40) {
         window.clearInterval(id);
         if (h1) {
+          /* The clip reveal in lib/rotation.ts waits for this before it moves. */
+          window.dispatchEvent(new Event("themeready"));
           if (!h1.hasAttribute("tabindex")) h1.setAttribute("tabindex", "-1");
           h1.focus({ preventScroll: true });
           window.scrollTo({ top: 0, behavior: "auto" });

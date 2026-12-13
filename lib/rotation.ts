@@ -59,8 +59,34 @@ export function resolveTheme(): ThemeSlug {
   return week;
 }
 
+/* How long the swap waits for the next theme's <h1> (Hero.tsx fires
+   "themeready" when it finds one). Matches the two seconds Hero.tsx looks
+   for the heading. A late chunk ends in the instant swap. */
+const READY_MS = 2000;
+
+/* A second click during a swap starts a new transition, and the browser skips
+   the first. Only the newest one may clear the class below. */
+let active: ViewTransition | null = null;
+
+function waitForReady(): Promise<boolean> {
+  return new Promise((resolve) => {
+    const done = (ok: boolean) => {
+      window.clearTimeout(timer);
+      window.removeEventListener("themeready", onReady);
+      resolve(ok);
+    };
+    const onReady = () => done(true);
+    const timer = window.setTimeout(() => done(false), READY_MS);
+    window.addEventListener("themeready", onReady);
+  });
+}
+
 /** Advance to the next theme and tell the page. On a /theme/<slug>/ route the
- *  URL would keep forcing the old theme, so that case navigates home instead. */
+ *  URL would keep forcing the old theme, so that case navigates home instead.
+ *
+ *  Where the browser has View Transitions, the swap runs inside one: the old
+ *  page moves up and the new page opens out of a small box (the clip reveal,
+ *  app/globals.css). Without them, the page swaps at once. */
 export function nextTheme(): void {
   const current = resolveTheme();
   const next = THEME_SLUGS[(THEME_SLUGS.indexOf(current) + 1) % THEME_SLUGS.length];
@@ -69,8 +95,35 @@ export function nextTheme(): void {
     window.location.assign("/");
     return;
   }
-  document.documentElement.dataset.theme = next;
-  window.dispatchEvent(new Event("themechange"));
+  const root = document.documentElement;
+  const swap = () => {
+    root.dataset.theme = next;
+    window.dispatchEvent(new Event("themechange"));
+  };
+  if (typeof document.startViewTransition !== "function") {
+    swap();
+    return;
+  }
+  /* The theme's own transitions stay off while the pictures move
+     (ui-guidelines section 6). */
+  root.classList.add("theme-switching");
+  root.style.setProperty("--vt-old-paper", getComputedStyle(document.body).backgroundColor);
+  const transition = document.startViewTransition(async () => {
+    const ready = waitForReady();
+    swap();
+    /* A late chunk would animate the empty placeholder: swap at once instead. */
+    if (!(await ready)) transition.skipTransition();
+  });
+  active = transition;
+  /* A skipped transition rejects `ready`. That is an expected end, not an error. */
+  transition.ready.catch(() => {});
+  const end = () => {
+    if (active !== transition) return;
+    active = null;
+    root.classList.remove("theme-switching");
+    root.style.removeProperty("--vt-old-paper");
+  };
+  transition.finished.then(end, end);
 }
 
 export function rotationScript(): string {

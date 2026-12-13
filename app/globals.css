@@ -87,3 +87,39 @@ button, input, select, textarea { font: inherit; }
 .sc-askjump:hover { text-decoration-thickness: 2px; }
 .sc-askjump:active { opacity: 0.8; }
 .sc-askjump:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* ── Clip reveal between themes (lib/rotation.ts, nextTheme) ──────────────────
+   "Next theme" runs inside a View Transition. The old page moves up, and the new
+   page opens out of a thin box low on the screen until it fills it.
+   Reference only: Kopp reel "7 page transitions", number 3. Measured from the
+   reel at 30 fps: both pages rise 28% of the screen over 700ms on one curve; the
+   box starts as a slit 44% wide, centred, 85% of the way down.
+   The old picture only covers the screen, so the old page's ground fills what
+   it uncovers at the bottom.
+   clip-path waiver: the owner allowed it for this one shared transition
+   (2026-12-12). It is not a theme's reveal. */
+
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* --vt-old-paper is set by nextTheme. */
+  ::view-transition { background: var(--vt-old-paper, transparent); }
+  ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; animation-duration: 700ms; animation-timing-function: cubic-bezier(0.58, 0.3, 0, 0.97); animation-fill-mode: both; }
+  ::view-transition-old(root) { animation-name: vt-page-up; }
+  ::view-transition-new(root) { animation-name: vt-clip-open; }
+  ::view-transition-group(root) { animation-duration: 700ms; }
+}
+
+/* Inset is in the new picture's own frame, which also rises 28%. The top and
+   bottom insets overlap by 5% at the start, so the box opens about 35ms after
+   the old page starts to move, 85% of the way down, as in the reel. */
+@keyframes vt-page-up { from { transform: none; } to { transform: translateY(-28%); } }
+@keyframes vt-clip-open {
+  from { transform: translateY(28%); clip-path: inset(62% 28% 43% 28%); }
+  to { transform: none; clip-path: inset(0); }
+}
+
+/* Reduced motion: the browser's own crossfade, kept short. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
+}
