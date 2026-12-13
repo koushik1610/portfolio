@@ -10,6 +10,7 @@ import ThemeApplier from "@/components/ThemeApplier";
    share the token blocks' specificity and must follow them. */
 import "@/components/layouts/orb/tokens.css";
 import "@/components/layouts/reveal/tokens.css";
+import "@/components/layouts/lab/tokens.css";
 import "./resume/tokens.css";
 import "./globals.css";
 

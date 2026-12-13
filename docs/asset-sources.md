@@ -52,7 +52,7 @@ Use these for ideas only. Every entry is someone else's live site.
 
 | Library | Licence | Notes |
 |---|---|---|
-| [three.js](https://threejs.org/) | MIT | Not in use since 2026-12-13, when the themes that drew with it retired |
+| [three.js](https://threejs.org/) | MIT | In use: 0.187.0, for the Lab specimen (`components/layouts/lab/sphere.ts`) |
 | [postprocessing](https://github.com/pmndrs/postprocessing) | Zlib | Bloom, grain and depth of field for three.js |
 | [OGL](https://github.com/oframe/ogl) | Unlicense | Small WebGL library for image and shader effects |
 | [GSAP](https://gsap.com/) | Standard "No Charge" License | Free, including ScrollTrigger, SplitText and Flip. The only prohibited use is a no-code animation builder that competes with Webflow. The owner allowed it again on 2026-12-12 |

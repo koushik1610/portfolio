@@ -45,6 +45,7 @@ const missing = (): Promise<{ default: ComponentType }> | { default: ComponentTy
 const HEROES: Record<ThemeSlug, ComponentType> = {
   orb: dynamic(() => import("./layouts/orb/OrbHero").catch(missing), { ssr: false, loading: Placeholder }),
   reveal: dynamic(() => import("./layouts/reveal/RevealHero").catch(missing), { ssr: false, loading: Placeholder }),
+  lab: dynamic(() => import("./layouts/lab/LabHero").catch(missing), { ssr: false, loading: Placeholder }),
 };
 
 export default function Hero() {
