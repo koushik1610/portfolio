@@ -8,17 +8,7 @@ import ThemeApplier from "@/components/ThemeApplier";
    colours resolve the instant the attribute is set, before any theme chunk
    arrives. About 2 KB each. globals.css comes last: its responsive gutter rules
    share the token blocks' specificity and must follow them. */
-import "@/components/layouts/detect/tokens.css";
-import "@/components/layouts/nudge/tokens.css";
-import "@/components/layouts/board/tokens.css";
-import "@/components/layouts/waterline/tokens.css";
-import "@/components/layouts/lock/tokens.css";
-import "@/components/layouts/unmask/tokens.css";
-import "@/components/layouts/line/tokens.css";
-import "@/components/layouts/wall/tokens.css";
 import "@/components/layouts/orb/tokens.css";
-import "@/components/layouts/rack/tokens.css";
-import "@/components/layouts/flow/tokens.css";
 import "@/components/layouts/reveal/tokens.css";
 import "./resume/tokens.css";
 import "./globals.css";

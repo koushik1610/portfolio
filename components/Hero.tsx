@@ -43,17 +43,7 @@ const missing = (): Promise<{ default: ComponentType }> | { default: ComponentTy
 /* A Record, not a switch: a slug added to THEME_SLUGS without a component here
    is a compile error. */
 const HEROES: Record<ThemeSlug, ComponentType> = {
-  lock: dynamic(() => import("./layouts/lock/LockHero").catch(missing), { ssr: false, loading: Placeholder }),
-  waterline: dynamic(() => import("./layouts/waterline/WaterlineHero").catch(missing), { ssr: false, loading: Placeholder }),
-  board: dynamic(() => import("./layouts/board/BoardHero").catch(missing), { ssr: false, loading: Placeholder }),
-  nudge: dynamic(() => import("./layouts/nudge/NudgeHero").catch(missing), { ssr: false, loading: Placeholder }),
-  detect: dynamic(() => import("./layouts/detect/DetectHero").catch(missing), { ssr: false, loading: Placeholder }),
-  unmask: dynamic(() => import("./layouts/unmask/UnmaskHero").catch(missing), { ssr: false, loading: Placeholder }),
-  line: dynamic(() => import("./layouts/line/LineHero").catch(missing), { ssr: false, loading: Placeholder }),
-  wall: dynamic(() => import("./layouts/wall/WallHero").catch(missing), { ssr: false, loading: Placeholder }),
   orb: dynamic(() => import("./layouts/orb/OrbHero").catch(missing), { ssr: false, loading: Placeholder }),
-  rack: dynamic(() => import("./layouts/rack/RackHero").catch(missing), { ssr: false, loading: Placeholder }),
-  flow: dynamic(() => import("./layouts/flow/FlowHero").catch(missing), { ssr: false, loading: Placeholder }),
   reveal: dynamic(() => import("./layouts/reveal/RevealHero").catch(missing), { ssr: false, loading: Placeholder }),
 };
 

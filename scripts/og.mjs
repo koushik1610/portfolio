@@ -3,7 +3,7 @@
    show for a koushik.io link. Run it again when the name, the title or the
    portrait changes:
      HALLMARK_PUPPETEER=$HOME/Code/vendor/hallmark-tools node scripts/og.mjs
-   The words come from lib/profile.ts, and the colours from the detect theme. */
+   The words come from lib/profile.ts, and the colours from the detect theme (retired 2026-12-13). */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
