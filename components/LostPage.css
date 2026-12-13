@@ -1,5 +1,7 @@
-/* The lost page. It looks the same under every theme, so it keeps its own colours. */
-.lost { --dark: #101311; --light: #f3efe4; --lamp: #ffd98a; position: relative; display: grid; align-content: space-between; min-height: 100svh; padding: clamp(24px, 4vw, 56px); overflow: hidden; background: var(--dark); color: var(--light); font-family: var(--nf-plex-sans), ui-sans-serif, system-ui, sans-serif; touch-action: pan-y; }
+/* Hallmark · shape: the lost page (a dark room and a lamp on the pointer, the same under every theme) · job: hire · 2026-12-13 details pass: press feedback on the ways out, hover only with a real pointer, the text held to a 1440px measure */
+/* The lost page keeps its own colours, so they live in this token block and not in any theme. */
+:root { --lost-dark: #101311; --lost-light: #f3efe4; --lost-lamp: #ffd98a; }
+.lost { --dark: var(--lost-dark); --light: var(--lost-light); --lamp: var(--lost-lamp); position: relative; display: grid; align-content: space-between; min-height: 100svh; padding: clamp(24px, 4vw, 56px) max(clamp(24px, 4vw, 56px), calc((100% - 1440px) / 2)); overflow: hidden; background: var(--dark); color: var(--light); font-family: var(--nf-plex-sans), ui-sans-serif, system-ui, sans-serif; touch-action: pan-y; }
 .lost__room { position: absolute; inset: 0; background: var(--lamp); -webkit-mask-image: radial-gradient(circle clamp(150px, 19vw, 300px) at var(--x, 72%) var(--y, 60%), black 60%, transparent 100%); mask-image: radial-gradient(circle clamp(150px, 19vw, 300px) at var(--x, 72%) var(--y, 60%), black 60%, transparent 100%); pointer-events: none; }
 .lost__room span { position: absolute; left: 4vw; bottom: -0.18em; font-size: min(46vw, 92svh); font-weight: 700; line-height: 1; letter-spacing: -0.06em; color: var(--dark); }
 .lost__room img { position: absolute; left: 72%; bottom: 0; width: auto; height: min(64svh, 80vw); translate: -50% 0; }
@@ -8,10 +10,16 @@
 .lost__say p { max-width: 24rem; margin-top: 16px; font-size: 1.25rem; line-height: 1.4; }
 .lost nav { position: relative; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 1.125rem; font-weight: 600; }
 .lost h1, .lost p, .lost nav a { text-shadow: 0 0 2px var(--dark), 0 0 10px var(--dark), 0 0 18px var(--dark); }
-.lost nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
-.lost nav a:hover { text-decoration-thickness: 3px; }
+.lost nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.lost nav a:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .lost nav a:hover { text-decoration-thickness: 3px; }
+}
 .lost nav a:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
 @media (max-width: 48rem) {
   .lost__room { --x: 55%; --y: 62%; }
   .lost__room img { left: 55%; height: 52svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lost nav a { transition: none; }
 }

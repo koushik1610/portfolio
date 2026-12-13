@@ -68,8 +68,13 @@ export function CopyEmail({ className }: { className?: string }) {
 
   return (
     <>
-      <button type="button" className={className ? `sc-copy ${className}` : "sc-copy"} onClick={copy}>
-        <SiteIcon name={state === "done" ? "check" : "copy"} className={state === "done" ? "ic--draw" : undefined} />
+      <button type="button" className={className ? `sc-copy ${className}` : "sc-copy"} onClick={copy} data-state={state} data-beat={attempt % 2}>
+        {/* One mark at a time; each enters with a blur (app/globals.css). */}
+        <span className="sc-copy__marks" aria-hidden="true">
+          {state === "done"
+            ? <SiteIcon key="check" name="check" className="sc-copy__mark--check ic--draw" />
+            : <SiteIcon key="copy" name="copy" className="sc-copy__mark--copy" />}
+        </span>
         {message || "Copy email"}
       </button>
       {/* Outside the button: a button's children are presentational in ARIA. */}
