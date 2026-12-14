@@ -17,10 +17,13 @@ const AREAS = [
   { name: "Secure by default", id: "security-mcp" },
   { name: "Identity and access", id: "iam-review" },
   { name: "Security reviews", id: "review-assistant" },
-].map((a) => ({ name: a.name, text: projectById(a.id).prose.medium }));
+].map((a) => ({ name: a.name, text: projectById(a.id).prose.short }));
+/* The first two sentences of the bio: who and what I own. The AI-agent half is
+   already in the hero sentence and in What I Build, and the screen stays near
+   80 words. */
+const BIO = IDENTITY.bio.full.split(/(?<=\.)\s+/).slice(0, 2).join(" ");
 const FIGURES = [STATS.signatures, STATS.awsDetectionScope, STATS.newDetections, STATS.cloudYears];
 const SECTIONS = [["Home", "#orb-main"], ["Work", "#work"], ["About", "#about-bio"], ["Contact", "#contact"]] as const;
-const nth = (i: number) => String(i + 1).padStart(2, "0");
 
 export default function OrbHero() {
   return (
@@ -29,7 +32,8 @@ export default function OrbHero() {
       <header className="ath-nav">
         <a href="#orb-main" className="ath-logo">Koushik<span className="ath-reg" aria-hidden="true">®</span></a>
         <nav className="ath-nav-links" aria-label="Sections">
-          {SECTIONS.map(([t, href]) => <a key={t} href={href} className="ath-nav-link">{t}</a>)}
+          {/* Home is left out up here: the wordmark beside it already goes there. */}
+          {SECTIONS.slice(1).map(([t, href]) => <a key={t} href={href} className="ath-nav-link">{t}</a>)}
         </nav>
         <div className="ath-nav-end">
           <a className="sc-askjump" href="#orb-ask">Ask an AI</a>
@@ -42,13 +46,11 @@ export default function OrbHero() {
         <section className="ath-hero">
           <Film />
           <div className="ath-hero-content">
-            <p className="ath-eyebrow">Security Engineering · AI Systems · Cloud Architecture</p>
             <h1 className="ath-headline">
               {IDENTITY.name.split(" ").map((w, i) => (
                 <span key={w}>{i ? " " : ""}<span className="ath-w"><span style={{ "--i": i } as CSSProperties}>{w}</span></span></span>
               ))}
             </h1>
-            <p className="ath-tagline">Beyond noise, <em>I build</em> what holds.</p>
             <p className="ath-hero-desc">{IDENTITY.lede} {IDENTITY.method}</p>
             <CtaRow />
           </div>
@@ -57,11 +59,10 @@ export default function OrbHero() {
         <div className="ath-bio-sheet">
           <section id="about-bio" className="ath-bio-section" aria-labelledby="orb-about-h">
             <div>
-              <p className="ath-bio-label">About</p>
-              <h2 id="orb-about-h" className="ath-bio-quote">Cloud defenses built to hold, and <em>tested until they do</em>.</h2>
+              <h2 id="orb-about-h" className="ath-bio-quote">Cloud defenses built to hold, and tested until they do</h2>
             </div>
             <div>
-              <p className="ath-bio-text">{IDENTITY.bio.full}</p>
+              <p className="ath-bio-text">{BIO}</p>
               <dl className="ath-bio-stats">
                 {FIGURES.map((s) => (
                   <div key={s.label} className="ath-stat">
@@ -78,12 +79,10 @@ export default function OrbHero() {
           <div className="ath-expertise-inner">
             <div className="ath-expertise-header">
               <h2 id="orb-build-h" className="ath-expertise-title">What I Build</h2>
-              <span className="ath-expertise-count" aria-hidden="true">05 areas</span>
             </div>
             <div className="ath-expertise-grid">
-              {AREAS.map((a, i) => (
+              {AREAS.map((a) => (
                 <div key={a.name} className="ath-exp-card">
-                  <span className="ath-exp-num" aria-hidden="true">{nth(i)}</span>
                   <h3 className="ath-exp-name">{a.name}</h3>
                   <p className="ath-exp-desc">{a.text}</p>
                 </div>
@@ -95,12 +94,12 @@ export default function OrbHero() {
         <section id="work" className="ath-projects-section" aria-labelledby="orb-work-h">
           <div className="ath-projects-inner">
             <div className="ath-projects-header"><h2 id="orb-work-h" className="ath-projects-title">Selected Work</h2></div>
-            {PROJECTS.map((p, i) => (
+            {PROJECTS.map((p) => (
               <div key={p.id} className="ath-project-row">
-                <span className="ath-proj-num" aria-hidden="true">{nth(i)}</span>
                 <div className="ath-proj-info">
                   <h3 className="ath-proj-name">{p.name}</h3>
-                  <p className="ath-proj-desc">{p.prose.short}{p.caveat ? ` ${p.caveat}` : ""}</p>
+                  {/* The one-line summary is in What I Build above; a row keeps only what a reader must not miss. */}
+                  {p.caveat ? <p className="ath-proj-desc">{p.caveat}</p> : null}
                 </div>
                 <div className="ath-proj-tags"><span className="ath-proj-tag">{STATUS_LABEL[p.status]}</span></div>
                 <div className="ath-proj-metric">
@@ -114,7 +113,6 @@ export default function OrbHero() {
         <div className="ath-bio-sheet">
           <section className="ath-bio-section" aria-labelledby="orb-decision-h">
             <div>
-              <p className="ath-bio-label">One decision</p>
               <h2 id="orb-decision-h" className="ath-bio-quote">{DECISION.title}</h2>
             </div>
             <div>
@@ -127,8 +125,7 @@ export default function OrbHero() {
         </div>
 
         <section id="contact" className="ath-contact" aria-labelledby="orb-contact-h">
-          <p className="ath-contact-label">Let&apos;s connect</p>
-          <h2 id="orb-contact-h" className="ath-contact-heading">Open to Principal and Staff <em>security engineering</em> roles.</h2>
+          <h2 id="orb-contact-h" className="ath-contact-heading">Open to Principal and Staff security engineering roles</h2>
           <p className="visually-hidden">{AVAILABILITY}.</p>
           <div className="ath-contact-links">
             {CONTACT.map((c) => (

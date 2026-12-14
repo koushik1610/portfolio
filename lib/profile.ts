@@ -202,7 +202,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
     name: "A review assistant that cannot post",
     shortName: "Review assistant",
     prose: assertProse("PROJECTS.review-assistant", {
-      short: "It drafts. A person decides what gets sent.",
+      short: "It drafts, and a person decides what gets sent.",
       medium:
         "It gathers the evidence and drafts the questions for a cloud security review. I tested it working alone, against a bar I set first. It asked the wrong questions, so that mode stays off.",
       full:
@@ -280,7 +280,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
 /* Each project as two short lines: what was wrong, then why that mattered. Most
    themes show only these, so they carry the story alone. */
 export const PROJECT_WHY: Readonly<Record<string, { wrong: string; mattered: string }>> = {
-  baseline: { wrong: "A bad cloud alarm floods every account owner.", mattered: "A broken one looks exactly like good news. So I ran all 57 on the real accounts first." },
+  baseline: { wrong: "A bad cloud alarm floods every account owner.", mattered: "A broken one looks exactly like good news. So I ran all 57 on the live accounts first." },
   "security-mcp": { wrong: "AI coding agents ignored my security rules.", mattered: "They used them in 0 of 24 builds. After 19 rounds of testing, it was 32 of 33." },
   "review-assistant": { wrong: "An AI can spot the problem and still ask the wrong question.", mattered: "So mine drafts, and a person decides what gets sent." },
   "agent-controls": { wrong: "An AI agent has its own identity, memory and tools.", mattered: "Each one is something an attacker could use, so I wrote 16 controls to cover them." },

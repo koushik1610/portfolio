@@ -21,7 +21,7 @@
 [data-theme="reveal"] .rv-root p, [data-theme="reveal"] .rv-root dd { text-wrap: pretty; }
 
 /* Controls: bone on black. */
-[data-theme="reveal"] .th-btn { min-height: 48px; padding: 0 var(--space-lg); border: 1px solid var(--color-ink); border-radius: var(--radius-pill); color: var(--color-ink); background: transparent; font-weight: 500; white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform 150ms var(--ease-out); }
+[data-theme="reveal"] .th-btn { min-height: 48px; padding: 0 var(--space-lg); border: 1px solid var(--color-ink); border-radius: var(--radius-pill); color: var(--color-ink); background: transparent; font-weight: 500; white-space: nowrap; transition: transform 160ms var(--ease-out); }
 [data-theme="reveal"] .th-btn--primary { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
 [data-theme="reveal"] .th-btn:active { transform: scale(0.97); }
 [data-theme="reveal"] .th-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
@@ -30,14 +30,18 @@
   [data-theme="reveal"] .th-btn--primary:hover { background: transparent; color: var(--color-ink); }
 }
 [data-theme="reveal"] .sc-next, [data-theme="reveal"] .sc-askjump { color: var(--color-ink); font-size: var(--text-sm); white-space: nowrap; }
-[data-theme="reveal"] .sc-next:hover, [data-theme="reveal"] .sc-askjump:hover { color: var(--color-ink); text-decoration-thickness: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="reveal"] .sc-next:hover, [data-theme="reveal"] .sc-askjump:hover { color: var(--color-ink); text-decoration-thickness: 2px; }
+}
 
 /* The bar: quiet type in the corners, as on a drawing sheet. */
 [data-theme="reveal"] .rv-bar { position: absolute; inset: 0 0 auto; z-index: var(--z-raised); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-md); padding: var(--space-sm) max(var(--gutter), calc((100% - var(--container)) / 2)); font-size: var(--text-sm); }
 [data-theme="reveal"] .rv-mark { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; font-weight: 700; text-decoration: none; letter-spacing: 0.02em; }
 [data-theme="reveal"] .rv-links { display: flex; gap: var(--space-lg); }
-[data-theme="reveal"] .rv-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--color-muted); transition: color var(--dur-short) var(--ease-out); }
-[data-theme="reveal"] .rv-links a:hover { color: var(--color-ink); }
+[data-theme="reveal"] .rv-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--color-muted); }
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="reveal"] .rv-links a:hover { color: var(--color-ink); }
+}
 [data-theme="reveal"] .rv-bar__end { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-md); }
 
 /* The hero: three planes in one full-bleed frame. Back: the photograph. Middle: the name.
@@ -88,7 +92,11 @@
 [data-theme="reveal"] .rv-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3xl) var(--gap-columns); margin: 0; padding: 0; list-style: none; }
 [data-theme="reveal"] .rv-item:first-child, [data-theme="reveal"] .rv-item:last-child { grid-column: span 2; }
 [data-theme="reveal"] .rv-item { display: grid; align-content: start; gap: var(--space-sm); }
-[data-theme="reveal"] .rv-item__shot { margin-bottom: var(--space-xs); overflow: clip; aspect-ratio: 16 / 10; background: var(--color-sheet-2); }
+[data-theme="reveal"] .rv-item { transition: opacity 200ms var(--ease-out); }
+[data-theme="reveal"] .rv-item__shot { position: relative; margin-bottom: var(--space-xs); overflow: clip; aspect-ratio: 16 / 10; background: var(--color-sheet-2); }
+/* A 1px edge at 10%, drawn as an inset shadow over the picture, so a pale
+   picture still has an edge on the pale sheet without a visible border. */
+[data-theme="reveal"] .rv-item__shot::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--color-img-edge); pointer-events: none; }
 [data-theme="reveal"] .rv-item__shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
 [data-theme="reveal"] .rv-item__why { font-size: var(--text-sm); }
 [data-theme="reveal"] .rv-item__why strong { color: var(--color-sheet-ink); font-weight: 700; }
@@ -100,9 +108,15 @@
 [data-theme="reveal"] .rv-choice { display: grid; gap: var(--space-lg); margin: 0; }
 [data-theme="reveal"] .rv-choice div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: var(--gap-columns); padding-top: var(--space-md); border-top: 1px solid var(--color-sheet-rule); }
 [data-theme="reveal"] .rv-choice dt { font-weight: 700; color: var(--color-sheet-ink); }
-[data-theme="reveal"] .rv-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
-[data-theme="reveal"] .rv-more summary:hover { text-decoration-thickness: 2px; }
+[data-theme="reveal"] .rv-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; transform-origin: 0 50%; transition: transform 160ms var(--ease-out); }
+[data-theme="reveal"] .rv-more summary:active { transform: scale(0.97); }
 [data-theme="reveal"] .rv-more[open] .rv-choice { margin-top: var(--space-md); }
+/* The same element expands: the answer grows down out of its own question,
+   from the top edge, and closes at once (a quiet exit). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="reveal"] .rv-more[open] > .rv-choice { transform-origin: 50% 0; animation: rv-open 240ms var(--ease-out); }
+}
+@keyframes rv-open { from { opacity: 0; transform: translateY(-6px) scaleY(0.98); } }
 
 [data-theme="reveal"] .rv-career { display: grid; gap: var(--space-xl); }
 [data-theme="reveal"] .rv-roles { margin: 0; padding: 0; list-style: none; }
@@ -118,7 +132,12 @@
 [data-theme="reveal"] .rv-links-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-md); padding-block: var(--space-2xs); border-top: 1px solid var(--color-rule); }
 [data-theme="reveal"] .rv-links-list .ic-label { display: inline-flex; align-items: center; gap: var(--space-xs); min-width: 7rem; color: var(--color-muted); }
 [data-theme="reveal"] .rv-links-list li > a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
-[data-theme="reveal"] .rv-links-list a:hover, [data-theme="reveal"] .sc-ask-links a:hover, [data-theme="reveal"] .sc-copy:hover { color: var(--color-ink); text-decoration-thickness: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="reveal"] .rv-links-list a:hover, [data-theme="reveal"] .sc-ask-links a:hover, [data-theme="reveal"] .sc-copy:hover { color: var(--color-ink); text-decoration-thickness: 2px; }
+  [data-theme="reveal"] .rv-more summary:hover { text-decoration-thickness: 2px; }
+  /* Stage the focus: the project under the pointer stays, the rest step back. */
+  [data-theme="reveal"] .rv-index:has(.rv-item:hover) .rv-item:not(:hover) { opacity: 0.55; }
+}
 [data-theme="reveal"] .sc-copy { white-space: nowrap; color: var(--color-ink); }
 [data-theme="reveal"] .sc-ask-head { margin: 0; font-size: var(--text-title); font-weight: 700; }
 [data-theme="reveal"] .sc-ask-note { color: var(--color-muted); }
@@ -132,7 +151,7 @@
   }
 }
 @keyframes rv-stretch { from { transform: scaleY(0.12); } }
-[data-theme="reveal"] .rv-footer__line { display: flex; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-lg); padding-inline: var(--gutter); font-size: var(--text-sm); color: var(--color-muted); }
+[data-theme="reveal"] .rv-footer__line { display: flex; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-lg); padding-inline: var(--gutter); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 [data-theme="reveal"] .rv-footer__line p { margin: 0; }
 
 @media (max-width: 1023px) {
@@ -164,5 +183,5 @@
   [data-theme="reveal"] .rv-proof { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="reveal"] .th-btn, [data-theme="reveal"] .rv-links a { transition: none; }
+  [data-theme="reveal"] .th-btn, [data-theme="reveal"] .rv-item { transition: none; }
 }
