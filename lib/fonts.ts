@@ -19,8 +19,18 @@ import localFont from "next/font/local";
 /* next/font requires literal options at every call, so display and preload
    are repeated rather than spread from a shared object. */
 
-/* The résumé and the 404 page. */
+/* The résumé, the 404 page, and lab. */
 const plexSans = localFont({ display: "swap", preload: false, src: "../public/fonts/IBMPlexSans-var.woff2", weight: "100 700", variable: "--nf-plex-sans" });
+/* lab's notes. */
+const plexMono = localFont({
+  display: "swap",
+  preload: false,
+  src: [
+    { path: "../public/fonts/IBMPlexMono-400.woff2", weight: "400" },
+    { path: "../public/fonts/IBMPlexMono-500.woff2", weight: "500" },
+  ],
+  variable: "--nf-plex-mono",
+});
 /* reveal. */
 const familjen = localFont({ display: "swap", preload: false, src: "../public/fonts/FamiljenGrotesk-var.woff2", weight: "400 700", variable: "--nf-familjen" });
 /* orb, in the faces it always had. */
@@ -37,5 +47,5 @@ const geist = localFont({ display: "swap", preload: false, src: "../public/fonts
 
 /** All font variable classes, for <html className>. */
 export const fontVariables = [
-  plexSans, familjen, instrumentSerif, geist,
+  plexSans, plexMono, familjen, instrumentSerif, geist,
 ].map((f) => f.variable).join(" ");
