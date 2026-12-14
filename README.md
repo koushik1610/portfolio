@@ -50,9 +50,9 @@
 <!-- ABOUT THE PROJECT -->
 ## About the project
 
-A personal site that shows one of eleven themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who he is and at what level, the AWS baseline he owns, the work with its honest build status, at least one decision record with the option he rejected, his career, and a way to reach him.
+A personal site that shows one of two themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who he is and at what level, the AWS baseline he owns, the work with its honest build status, at least one decision record with the option he rejected, his career, and a way to reach him.
 
-The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). In December 2026 the owner kept three of the fifteen, reworked them around cloud security, brought back an older one (orb) and added seven more. Nine of the eleven pass `sloplint --render` with zero FAIL, and every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived, and unmask has one FAIL, for a name that runs to the screen edges on purpose.
+The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). On 2026-12-13 the owner retired every theme but two: orb, an older one brought back, and reveal, added the day before. The retired themes are in git history, and their old `/theme/<slug>/` links send the visitor home. Every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived.
 
 ### Design rules
 
@@ -69,7 +69,7 @@ The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlo
 * [![Next][Next.js]][Next-url]
 * [![TypeScript][TypeScript]][TypeScript-url]
 
-Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. There is no animation library. The line, rack and wall themes draw their scenes with three.js, which loads only on those three. Unmask's lens is a little raw WebGL and flow sets its own type; both stop off-screen and honour reduced motion.
+Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal runs its sequence with GSAP and smooth scroll with Lenis, both in its own chunk, and honours reduced motion.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -79,17 +79,8 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 
 | Theme | Hallmark material | What carries it | Ground |
 |---|---|---|---|
-| `detect` | Custom | An alarm dial over his portrait: too quiet finds nothing, the mark finds four true facts, too loud sets off false alarms all over the page | Green |
-| `nudge` | Custom | A crowd of robots with their backs to him. One press is the hint that made 22 of 24 look, the next is 32 of 33 | Plum |
-| `board` | Custom | A wall of evidence. Tie the string between two harmless findings, and the room goes dark round one attack | Grey-green |
-| `waterline` | Custom | He stands in water that answers the pointer, and the page goes down to the work | Peach and teal |
-| `lock` | Custom | A door with him behind the keyhole, and four pins the visitor picks to open it | Bone, black and brass |
-| `unmask` | Custom | A red poster of him; a liquid lens wipes it open to the security view underneath, and scrolling floods the page with it | Vermilion |
-| `line` | Custom | The Cloud Factory: cloud parts ride a night-shift belt past his inspection box, each project is a station, and visitors spot the broken part | Midnight and orange |
-| `wall` | Custom | 1,400 Accounts: 1,400 screens make his face, an attack breaks it, and each project pushes the attack back; clicking a screen starts another | Cobalt |
 | `orb` | Own, from before Hallmark | A film of drifting light behind translucent sheets, serif type, no accent | Grey |
-| `rack` | Custom | The Heist: a burglar climbs down five floors to the vault and each project catches them; the AI guard can be talked round, the written rule cannot | Rose pink |
-| `flow` | Custom | A page of type that re-sets itself round him as he moves; drag him and the words make room | Lilac |
+| `reveal` | Custom | His name builds letter by letter on black, a slit opens into a full-bleed photograph with the name set between him and the background, and the planes part on scroll | Black |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -137,7 +128,7 @@ To lint a theme with Hallmark, build, serve `out/`, and point sloplint at the th
 
 ```sh
 npx serve out -l 4173
-node ~/.claude/skills/hallmark/scripts/sloplint.mjs components/layouts/rack --genre editorial --render --url http://localhost:4173/theme/rack/
+node ~/.claude/skills/hallmark/scripts/sloplint.mjs components/layouts/reveal --genre editorial --render --url http://localhost:4173/theme/reveal/
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -147,7 +138,7 @@ node ~/.claude/skills/hallmark/scripts/sloplint.mjs components/layouts/rack --ge
 <!-- USAGE -->
 ## Usage
 
-**A specific theme:** `/theme/<slug>/`, for example `/theme/blueprint/`. These links are stable to share.
+**A specific theme:** `/theme/<slug>/`, for example `/theme/reveal/`. These links are stable to share. A retired slug is listed in `RETIRED_SLUGS` in `lib/themes.ts`, and its page redirects home.
 
 **Updating the résumé:** edit the bullet selection in `scripts/sync-resume.py`, then `npm run sync-resume`. Bullets are copied verbatim from the master; the script never rewords them.
 
@@ -183,8 +174,6 @@ node ~/.claude/skills/hallmark/scripts/sloplint.mjs components/layouts/rack --ge
 
 * [nutlope/hallmark](https://github.com/nutlope/hallmark), the theme materials and the linter
 * [itshover](https://github.com/itshover/itshover), icon paths (Apache-2.0)
-* [three.js](https://threejs.org) (MIT), the line, rack and wall themes' scenes
-* [airsupHQ/factory-skill](https://github.com/airsupHQ/factory-skill) (MIT), the idea for line's factory
 * [Fontsource](https://fontsource.org) for the open-licensed font files
 * [othneildrew/Best-README-Template](https://github.com/othneildrew/Best-README-Template)
 * [shields.io](https://shields.io)

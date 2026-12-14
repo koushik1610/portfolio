@@ -1,10 +1,11 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    THEME REGISTRY. Rebuilt 2026-10-31 under Hallmark (github.com/nutlope/hallmark).
 
-   Twelve themes. On 2026-12-10 the owner kept line, rack and wall, brought orb
-   back, and asked for two new ones (unmask, flow); detect, nudge, board, waterline and lock joined that night, and reveal on 2026-12-12. The other twelve are in
-   git history. A theme's colours and faces live in its own
-   `components/layouts/<slug>/tokens.css`, scoped to `:root[data-theme="<slug>"]`,
+   Two themes: orb, and reveal (added 2026-12-12). On 2026-12-13 the owner
+   retired detect, nudge, board, waterline, lock, unmask, line, wall, rack and
+   flow; they and every earlier theme are in git history. Their old
+   /theme/<slug>/ URLs redirect home (RETIRED_SLUGS below). A theme's colours
+   and faces live in its own `components/layouts/<slug>/tokens.css`, scoped to `:root[data-theme="<slug>"]`,
    so this file holds identity only. The old `vars` contract and the
    `layout`/`id` split are gone: one slug names the theme, its folder, its route
    and its data-theme value.
@@ -13,7 +14,7 @@
    repeat a mode.
 ───────────────────────────────────────────────────────────────────────────── */
 
-export const THEME_SLUGS = ["detect", "nudge", "board", "waterline", "lock", "unmask", "line", "wall", "orb", "rack", "flow", "reveal"] as const;
+export const THEME_SLUGS = ["orb", "reveal"] as const;
 
 export type ThemeSlug = (typeof THEME_SLUGS)[number];
 
@@ -26,17 +27,7 @@ export interface Theme {
 }
 
 export const themes: ReadonlyArray<Theme> = [
-  { slug: "detect", name: "Detect", genre: "playful" },
-  { slug: "nudge", name: "Nudge", genre: "playful" },
-  { slug: "board", name: "Board", genre: "playful" },
-  { slug: "waterline", name: "Waterline", genre: "playful" },
-  { slug: "lock", name: "Lock", genre: "playful" },
-  { slug: "unmask", name: "Unmask", genre: "atmospheric" },
-  { slug: "line", name: "Line", genre: "atmospheric" },
-  { slug: "wall", name: "Wall", genre: "atmospheric" },
   { slug: "orb", name: "Orb", genre: "editorial" },
-  { slug: "rack", name: "Rack", genre: "playful" },
-  { slug: "flow", name: "Flow", genre: "editorial" },
   { slug: "reveal", name: "Reveal", genre: "editorial" },
 ];
 
@@ -45,3 +36,8 @@ export const isThemeSlug = (s: string): s is ThemeSlug =>
 
 export const themeBySlug = (slug: ThemeSlug): Theme =>
   themes.find((t) => t.slug === slug)!;
+
+/** Slugs whose /theme/<slug>/ page is now a static redirect to the home page,
+ *  so a link shared before 2026-12-13 still lands somewhere. Never reuse one
+ *  of these for a new theme without removing it here. */
+export const RETIRED_SLUGS = ["detect", "nudge", "board", "waterline", "lock", "unmask", "line", "wall", "rack", "flow"] as const;
