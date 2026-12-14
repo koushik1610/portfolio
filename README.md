@@ -106,6 +106,12 @@ Each theme's colours and faces live in its `tokens.css`, scoped to `:root[data-t
 
 The design rules every theme follows beyond Hallmark are in `docs/ui-guidelines.md`.
 
+How we work:
+
+- `docs/theme-workflow.md`: the step-by-step method for building a theme, and what we learned from each one.
+- `docs/design-tools.md`: the tools and skills we use, and the ones we checked and dropped.
+- `docs/plan.md`: the current plan and next steps.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
