@@ -131,4 +131,3 @@ The rules in `docs/ui-guidelines.md` section 4 still apply.
 | Contact and refresh icons | itshover | Apache-2.0 | `components/icons/SiteIcon.tsx` | `public/licenses/itshover.txt` |
 | GSAP 3.15.1 (core, timeline, SplitText, ScrollTrigger), npm package, owner allowed it 2026-12-12 | [GSAP](https://gsap.com/) | Standard "No Charge" License | `components/layouts/reveal/motion.ts` | `public/licenses/gsap.txt` |
 | Lenis 1.3.28, npm package, owner allowed it 2026-12-12 | [Lenis](https://lenis.darkroom.engineering/) | MIT | `components/layouts/reveal/motion.ts` | `public/licenses/lenis.txt` |
-| Jointed SVG character rig (pose springs, capsule limbs, outline technique). Head, hair, clothes and colours redrawn | [Character_Portfolio](https://github.com/Ravi-paribrajak/Character_Portfolio) by Ravi Paribrajak | MIT | `public/lab/hours-character/` | `public/licenses/character-portfolio.txt` |

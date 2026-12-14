@@ -1,105 +1,91 @@
-/* Hallmark · shape: Hours character prototype (a lab page, not a theme: one figure sits, falls and lands down a morning-to-night sky) · genre: playful · theme: custom (Hours, 2026-12-13) · job: hire · paper: four sky gradients by hour · accent: none, the figure carries the colour · display: Familjen Grotesk · imagery: one hand-traced SVG cartoon of the owner, approved for Hours only on 2026-12-13
- * Hours character prototype. Layout and sky are our own. The .ol/.ink/.fl
-   rules follow the outline technique of Character_Portfolio (MIT, Ravi
-   Paribrajak), see character.js. */
+/* Hallmark · shape: Hours character, ink study (a lab page, not a theme: one figure sits, falls and lands from morning to night) · genre: playful · theme: custom (Hours, 2026-12-14) · job: hire · paper: warm paper #ece6da, toned by hour with ink wash · accent: indigo wash on the jeans only · display: Familjen Grotesk · imagery: one hand-drawn SVG ink figure of the owner, approved for Hours only on 2026-12-13 */
 @font-face { font-family: "Familjen Grotesk"; src: url("/fonts/FamiljenGrotesk-var.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 
 :root {
-  --ink: #1a1714;
-  --paper-night: #e9edf6;
-  --sky-base: #8fb4d8;
-  --morning-top: #9cc0de;
-  --morning-low: #f3d3b2;
-  --day-top: #4d8bcc;
-  --day-low: #bcdcf2;
-  --gold-top: #d9784a;
-  --gold-low: #f6cf8a;
-  --night-top: #0a1330;
-  --night-low: #2a3660;
-  --white: #fff;
-  --sun: #fff1c9;
-  --moon: #eef0f6;
-  --moon-shade: #c9cfdd;
-  --ground-line: #0e152c;
-  --ground: #121a33;
-  --paper: var(--ink);
+  --paper: #ece6da;
+  --paper-gold: #e6d8bf;
+  --paper-night: #ddd6c8;
+  --ink: #161412;
+  --ink-soft: #4a443d;
+  --skin: rgb(74 58 46 / .2);
+  --skin-shade: rgb(74 58 46 / .18);
+  --indigo: rgb(40 54 122 / .74);
+  --indigo-deep: #1c2554;
+  --gold-wash: #d6c3a1;
+  --hair-fade: url(#fade-grad);
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --sans: "Familjen Grotesk", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; overflow-x: clip; }
-body { font-family: var(--sans); color: var(--paper); background: var(--sky-base); }
-.is-night { --paper: var(--paper-night); }
+body { font-family: var(--sans); color: var(--ink); background: var(--paper); }
 
-.sky, .sky__layer { position: fixed; inset: 0; }
-.sky { z-index: 0; overflow: hidden; }
-.sky__morning { background: linear-gradient(180deg, var(--morning-top), var(--morning-low)); }
-.sky__day { background: linear-gradient(180deg, var(--day-top), var(--day-low)); opacity: 0; }
-.sky__gold { background: linear-gradient(180deg, var(--gold-top), var(--gold-low)); opacity: 0; }
-.sky__night { background: linear-gradient(180deg, var(--night-top), var(--night-low)); opacity: 0; }
-.sky__stars {
-  position: absolute; inset: 0 0 30% 0;
-  background-image:
-    radial-gradient(1.5px 1.5px at 12% 18%, var(--white) 50%, transparent 51%),
-    radial-gradient(1px 1px at 28% 42%, var(--white) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 46% 12%, var(--white) 50%, transparent 51%),
-    radial-gradient(1px 1px at 63% 30%, var(--white) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 81% 16%, var(--white) 50%, transparent 51%),
-    radial-gradient(1px 1px at 90% 48%, var(--white) 50%, transparent 51%),
-    radial-gradient(1px 1px at 6% 60%, var(--white) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 36% 66%, var(--white) 50%, transparent 51%);
+/* paper grain over everything, figure included, the way ink sits in paper */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .24 0 0 0 -1.1 .62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
-.sky__sun, .sky__moon { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; will-change: transform; }
-.sky__sun { background: var(--sun); }
-.sky__moon { width: 56px; height: 56px; left: -28px; top: -28px; background: var(--moon); box-shadow: inset -12px -6px 0 var(--moon-shade); opacity: 0; }
 
-.set, .actor { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; transform-origin: 0 0; }
-.set { z-index: 1; }
-.actor { z-index: 3; }
-.set__svg { position: absolute; left: -300px; top: -360px; overflow: visible; }
-.actor__body { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
-.actor__svg { position: absolute; left: -300px; top: -360px; overflow: visible; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* every part drawn three times: a white halo, an ink silhouette, then the fill */
-.ol * { fill: var(--white) !important; stroke: var(--white) !important; stroke-width: 12px !important; stroke-linejoin: round; stroke-linecap: round; }
-.ol .d { display: none; }
-.ink * { fill: var(--ink) !important; stroke: var(--ink) !important; }
-.ink .b { stroke-width: 6px !important; }
-.ink .d { display: none; }
-.fl .b { stroke: none !important; }
+/* figure parts, drawn by ink.js */
+.k { fill: var(--ink); }
+.neg { fill: var(--paper); }
+.wash { fill: var(--skin); }
+.wash-d { fill: var(--skin-shade); }
+.fade { fill: var(--hair-fade); }
+.jean { fill: var(--indigo); }
+.jean-k { fill: var(--indigo-deep); }
 
-.actor .mouth { opacity: 0; }
-.actor[data-state="sit"] .mouth--smile,
-.actor[data-state="squat"] .mouth--smile,
-.actor[data-state="stand"] .mouth--smile,
-.actor[data-state="fall"] .mouth--o,
-.actor[data-state="brace"] .mouth--o { opacity: 1; }
-.actor .brow { transition: transform .2s; }
-.actor[data-state="fall"] .brow, .actor[data-state="brace"] .brow { transform: translateY(-4px); }
-.steam path { animation: steam 2.4s ease-in-out infinite; }
-.steam path + path { animation-delay: -1.2s; }
-@keyframes steam { 50% { transform: translateY(-5px); opacity: .55; } }
+.hour {
+  position: relative; min-height: 100svh; overflow: clip;
+  display: grid; grid-template-rows: auto 1fr; gap: 16px;
+  padding: clamp(24px, 5vw, 64px) max(clamp(20px, 5vw, 64px), calc((100vw - 1280px) / 2));
+}
+.hour--gold { --paper: var(--paper-gold); background: radial-gradient(120% 70% at 78% 18%, var(--paper) 30%, transparent 75%), linear-gradient(180deg, var(--paper) 35%, var(--gold-wash) 100%), var(--paper); }
+.hour--night { --paper: var(--paper-night); background: var(--paper); min-height: 110svh; }
 
-main { position: relative; z-index: 2; }
-.hour { position: relative; min-height: 110svh; padding: clamp(24px, 5vw, 64px) max(clamp(24px, 5vw, 64px), calc((100vw - 1440px) / 2)); }
-.hour--morning { min-height: 100svh; }
-.hour--night { min-height: 120svh; }
-.hour__time { margin: 0; font-family: var(--mono); font-weight: 500; font-size: clamp(14px, 1.4vw, 18px); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
-.hour__title { margin: .3em 0 0; font-size: clamp(28px, 4.6vw, 64px); line-height: 1.02; font-weight: 650; letter-spacing: -.02em; max-width: 12ch; text-wrap: balance; }
-.hour__note, .hour__label { margin: .5em 0 0; font-size: clamp(16px, 1.6vw, 20px); }
-.hour__time, .hour__label, .hour__note, .hour__title, .credit { transition: color .4s; color: var(--paper); }
+.hour__text { position: relative; z-index: 2; }
+.hour__time { margin-right: .6em; font-family: var(--mono); font-weight: 500; font-size: clamp(14px, 1.4vw, 17px); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.hour__title { margin: 0; font-size: clamp(32px, 5vw, 68px); line-height: 1; font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
+.hour__label { margin: .4em 0 0; font-size: clamp(17px, 1.7vw, 21px); font-weight: 500; }
+.hour--night .hour__time { color: var(--paper); opacity: .8; }
+.hour--night .hour__label { color: var(--paper); }
 
-.ground { position: absolute; left: 0; right: 0; bottom: 18vh; height: 0; border-top: 3px solid var(--ground-line); }
-.ground::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18vh; background: var(--ground); }
-.credit { position: absolute; left: clamp(24px, 5vw, 64px); right: clamp(24px, 5vw, 64px); bottom: 6vh; z-index: 1; font-size: 14px; }
-.credit a { color: inherit; }
-.credit a:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; border-radius: 2px; }
-.credit a:active { opacity: .7; }
+.sun { position: absolute; z-index: 0; right: max(6vw, 16px); top: clamp(88px, 14svh, 140px); width: clamp(72px, 12vw, 130px); }
+.sun__ring { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 160 40; opacity: .8; }
+.sun--gold { width: clamp(120px, 22vw, 260px); top: clamp(96px, 12svh, 140px); }
+.enso { fill: none; stroke: var(--ink); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 200 400; transform: rotate(-70deg); transform-origin: 50px 50px; }
+.sky { position: absolute; inset: 0 0 auto; width: 100%; height: 34%; z-index: 0; }
+.night-wash { fill: url(#night-grad); }
+.moon { position: absolute; z-index: 1; right: max(8vw, 24px); top: 12svh; width: clamp(64px, 10vw, 110px); }
+.moon__disc { fill: var(--paper); }
 
-.is-still .credit { display: none; }
+.stage { position: relative; z-index: 1; display: grid; place-items: end center; }
+.hour--gold .stage { place-items: center; }
+.stage--ground { place-items: end center; padding-bottom: 6svh; }
+.figure { display: block; width: min(92vw, 520px, 66svh); height: auto; overflow: visible; }
+.figure--falling { width: min(80vw, 440px, 60svh); }
+
+.credit { position: relative; z-index: 2; margin-top: 24px; font-size: 14px; color: var(--ink-soft); }
+
+/* motion: transform and opacity only */
+.steam { animation: steam 3.2s ease-in-out infinite; }
+.nod { animation: nod 5s ease-in-out infinite; transform-origin: 0 0; transform-box: view-box; }
+.drift { animation: drift 3.6s ease-in-out infinite; }
+.dust { animation: dust 2.8s ease-out infinite; transform-origin: 0 310px; transform-box: view-box; }
+@keyframes steam { 0%, 100% { transform: translateY(0); opacity: .9; } 50% { transform: translateY(-6px); opacity: .45; } }
+@keyframes nod { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(2deg); } }
+@keyframes drift { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(14px) rotate(2deg); } }
+@keyframes dust { 0% { transform: scaleX(.8); opacity: 0; } 30% { opacity: .9; } 100% { transform: scaleX(1.1); opacity: 0; } }
+
+@supports (animation-timeline: view()) {
+  .drop { animation: drop linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
+  @keyframes drop { from { transform: translateY(-38svh); opacity: .2; } to { transform: none; opacity: 1; } }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .steam path { animation: none; }
-  .actor .brow, .hour__time, .hour__label, .hour__note, .hour__title, .credit { transition: none; }
+  .steam, .nod, .drift, .dust, .drop { animation: none; }
+  .dust { opacity: .7; }
 }

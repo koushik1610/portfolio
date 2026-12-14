@@ -4,58 +4,145 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="description" content="A prototype of the Hours character: a hand-traced cartoon of the owner who sits, falls and lands from morning to night.">
-  <title>Hours character, prototype</title>
+  <meta name="description" content="A prototype of the Hours character: the owner drawn in black brush ink on paper, seated in the morning, falling at golden hour and landing at night.">
+  <title>Hours character, ink study</title>
   <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="sky" aria-hidden="true">
-    <div class="sky__layer sky__morning"></div>
-    <div class="sky__layer sky__day"></div>
-    <div class="sky__layer sky__gold"></div>
-    <div class="sky__layer sky__night"><div class="sky__stars"></div></div>
-    <div class="sky__sun"></div>
-    <div class="sky__moon"></div>
-  </div>
-
-  <div class="set" aria-hidden="true">
-    <svg class="set__svg" viewBox="-300 -360 700 720" width="700" height="720">
-      <g class="set__chair"></g>
-      <g class="set__desk"></g>
-    </svg>
-  </div>
-
-  <div class="actor" aria-hidden="true">
-    <div class="actor__body">
-      <svg class="actor__svg" viewBox="-300 -360 600 720" width="600" height="720"></svg>
-    </div>
-  </div>
+  <svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <!-- ragged brush edge: fine grain, then a slow wobble -->
+      <filter id="ink-edge" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="wobble"/>
+        <feDisplacementMap in="rough" in2="wobble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <!-- dry brush: the edge breaks into streaks where the soft alpha meets thresholded noise -->
+      <filter id="ink-dry" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="soft"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.04 0.55" numOctaves="2" seed="2" result="streak"/>
+        <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="streakAlpha"/>
+        <feComposite in="soft" in2="streakAlpha" operator="arithmetic" k2="1" k3="0.6" k4="-0.3" result="mix"/>
+        <feComponentTransfer in="mix" result="mask">
+          <feFuncA type="linear" slope="14" intercept="-7"/>
+        </feComponentTransfer>
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="cut"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="5" result="grain"/>
+        <feDisplacementMap in="cut" in2="grain" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <!-- wash: a bled edge and paper granulation -->
+      <filter id="ink-wash" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="bleed"/>
+        <feDisplacementMap in="SourceGraphic" in2="bleed" scale="7" xChannelSelector="R" yChannelSelector="G" result="spread"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="11" result="gran"/>
+        <feColorMatrix in="gran" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.4 0 0 0 0.72" result="granAlpha"/>
+        <feComposite in="spread" in2="granAlpha" operator="in"/>
+      </filter>
+      <!-- the same three filters at head scale: the head is drawn in photo pixels, then scaled by 0.3 -->
+      <filter id="ink-edge-h" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="1" seed="4" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="7" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.017" numOctaves="2" seed="9" result="wobble"/>
+        <feDisplacementMap in="rough" in2="wobble" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="ink-dry-h" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="soft"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.18 0.012" numOctaves="2" seed="2" result="streak"/>
+        <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="streakAlpha"/>
+        <feComposite in="soft" in2="streakAlpha" operator="arithmetic" k2="1" k3="0.7" k4="-0.35" result="mix"/>
+        <feComponentTransfer in="mix" result="mask">
+          <feFuncA type="linear" slope="12" intercept="-6"/>
+        </feComponentTransfer>
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="cut"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.27" numOctaves="1" seed="5" result="grain"/>
+        <feDisplacementMap in="cut" in2="grain" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="ink-wash-h" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="7" result="bleed"/>
+        <feDisplacementMap in="SourceGraphic" in2="bleed" scale="18" xChannelSelector="R" yChannelSelector="G" result="spread"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.2" numOctaves="2" seed="11" result="gran"/>
+        <feColorMatrix in="gran" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.4 0 0 0 0.72" result="granAlpha"/>
+        <feComposite in="spread" in2="granAlpha" operator="in"/>
+      </filter>
+      <!-- dry brush for lines: a tighter blur so thin strokes break at the edge but survive -->
+      <filter id="ink-brush" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="soft"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.09 0.7" numOctaves="2" seed="13" result="streak"/>
+        <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="streakAlpha"/>
+        <feComposite in="soft" in2="streakAlpha" operator="arithmetic" k2="1" k3="0.75" k4="-0.38" result="mix"/>
+        <feComponentTransfer in="mix" result="mask">
+          <feFuncA type="linear" slope="10" intercept="-4.6"/>
+        </feComponentTransfer>
+        <feComposite in="SourceGraphic" in2="mask" operator="in" result="cut"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="wobble"/>
+        <feDisplacementMap in="cut" in2="wobble" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <!-- night sky wash: a ragged bled edge, no granulation -->
+      <filter id="ink-sky" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.06" numOctaves="3" seed="21" result="bleed"/>
+        <feDisplacementMap in="SourceGraphic" in2="bleed" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <linearGradient id="night-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#161412" stop-opacity=".96"/>
+        <stop offset=".75" stop-color="#2a2622" stop-opacity=".9"/>
+        <stop offset="1" stop-color="#161412" stop-opacity=".95"/>
+      </linearGradient>
+      <linearGradient id="fade-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#161412"/>
+        <stop offset="1" stop-color="#161412" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+  </svg>
 
   <main>
-    <section class="hour hour--morning">
-      <p class="hour__time">06:40</p>
-      <h1 class="hour__title">Hours, character prototype</h1>
+    <section class="hour hour--morning" aria-labelledby="t-morning">
+      <header class="hour__text">
+        <h1 class="hour__title" id="t-morning">Hours, ink study</h1>
+        <p class="hour__label"><span class="hour__time">06:40</span> Morning, at the desk</p>
+      </header>
+      <svg class="sun" viewBox="0 0 100 100" aria-hidden="true">
+        <g filter="url(#ink-brush)"><circle class="sun__ring" cx="50" cy="50" r="30"/></g>
+      </svg>
+      <div class="stage">
+        <svg class="figure figure--seated" data-pose="seated" viewBox="-310 -150 470 470" role="img" aria-label="The owner in ink, seated at a desk with a mug of tea, smiling"></svg>
+      </div>
     </section>
-    <section class="hour hour--day">
-      <p class="hour__time">12:15</p>
-      <p class="hour__label">Day</p>
+
+    <section class="hour hour--gold" aria-labelledby="t-gold">
+      <header class="hour__text">
+        <h2 class="hour__label" id="t-gold"><span class="hour__time">17:50</span> Golden hour, falling</h2>
+      </header>
+      <svg class="sun sun--gold" viewBox="0 0 100 100" aria-hidden="true">
+        <g filter="url(#ink-dry)"><circle class="enso" cx="50" cy="50" r="36"/></g>
+      </svg>
+      <div class="stage">
+        <div class="drift">
+          <svg class="figure figure--falling" data-pose="falling" viewBox="-230 -190 440 500" role="img" aria-label="The owner in ink, falling with arms flung up, still smiling"></svg>
+        </div>
+      </div>
     </section>
-    <section class="hour hour--gold">
-      <p class="hour__time">17:50</p>
-      <p class="hour__label">Golden hour</p>
-    </section>
-    <section class="hour hour--night">
-      <p class="hour__time">22:30</p>
-      <p class="hour__label">Night</p>
-      <div class="ground"></div>
-      <footer class="credit">
-        Rig forked from Character_Portfolio, MIT licence. <a href="/licenses/character-portfolio.txt">Licence text</a>.
-      </footer>
+
+    <section class="hour hour--night" aria-labelledby="t-night">
+      <svg class="sky sky--night" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+        <g filter="url(#ink-sky)"><path class="night-wash" d="M-30 -30H430V250C340 280 250 236 160 262C90 280 30 250 -30 266Z"/></g>
+      </svg>
+      <svg class="moon" viewBox="0 0 100 100" aria-hidden="true">
+        <g filter="url(#ink-wash)"><circle class="moon__disc" cx="50" cy="50" r="38"/></g>
+      </svg>
+      <header class="hour__text">
+        <h2 class="hour__label" id="t-night"><span class="hour__time">22:30</span> Night, landing</h2>
+      </header>
+      <div class="stage stage--ground">
+        <div class="drop">
+          <svg class="figure figure--landing" data-pose="landing" viewBox="-240 -150 480 500" role="img" aria-label="The owner in ink, landing in a squat with arms out, smiling"></svg>
+        </div>
+      </div>
+      <footer class="credit">Drawn by hand in SVG from the owner’s photo. No image model.</footer>
     </section>
   </main>
 
-
-  <script src="character.js"></script>
+  <script src="ink.js"></script>
 </body>
 </html>
