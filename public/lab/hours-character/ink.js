@@ -1,19 +1,14 @@
 /* Hours character, ink study. Our own drawing code and our own art.
-   Every stroke is a tapered polygon built from a few hand-placed points: thin
-   where the brush lands, full in the middle, a little wider where the ink
-   pools at the lift. SVG filters in index.html roughen the edges and break
-   the big masses into dry-brush streaks. This script only draws. All motion
-   is CSS (transform and opacity) in style.css.
-
-   The head is traced in the pixel space of public/profile.jpeg (724 x 1086),
-   then scaled down, so the face, beard line and smile keep the photo's
-   proportions. */
+   The owner is a near-solid ink silhouette in profile, small inside a large
+   composition of a few sweeping brush strokes. The likeness is in the shape
+   alone: the spiky comb-over, the tight faded sides, the short beard along
+   the jaw, the build and the posture. The face has no features.
+   Every stroke is a tapered polygon from a few hand-placed points. SVG
+   filters in index.html break the edges into dry brush. This script only
+   draws. All motion is CSS (transform and opacity) in style.css. */
 "use strict";
 
 (() => {
-  const HEAD_SCALE = 0.26;
-  const CHIN = [375, 708]; // chin point in the photo, mapped to (0, 0) in a pose
-
   const fmt = (n) => Math.round(n * 10) / 10;
   const pt = (p) => `${fmt(p[0])} ${fmt(p[1])}`;
 
@@ -118,227 +113,147 @@
     const b = line.at(-1);
     return Math.atan2(b[1] - a[1], b[0] - a[0]);
   };
-
-  /* A mass of shadow along one edge of a limb. It is deepest mid-limb and
-     thins out at both ends, the way a loaded brush is pressed and lifted. */
-  function shade(shape, side, depth, from = 0, to = 1) {
-    const edge = slice(shape[side], from, to);
-    const mid = slice(shape.line, from, to);
-    const inner = edge.map((e, i) => {
-      const k = depth * Math.sqrt(Math.sin(Math.PI * (i / (edge.length - 1))));
-      return [e[0] + (mid[i][0] - e[0]) * k, e[1] + (mid[i][1] - e[1]) * k];
-    });
-    return poly([...edge, ...inner.reverse()]);
-  }
-
   const k = (points, w, opts) => path("k", stroke(points, w, opts));
-  const hair = (points, w = 1.3) => k(points, w, { land: 0.3, pool: 1.5 });
-  const mass = (cls, points) => group("ink-dry", path(cls, blob(points)));
-  const other = (side) => (side === "left" ? "right" : "left");
+  const gap = (points, w = 2.4) => path("neg", stroke(points, w, { land: 0.5, pool: 0.8 }));
 
-  /* Hands are a paper palm with a shadow under it, and tapered finger strokes. */
-  const HANDS = {
-    open: [[[22, -8], [36, -13], [48, -18]], [[24, -3], [40, -4], [54, -5]], [[24, 3], [40, 5], [52, 8]], [[22, 8], [34, 13], [44, 18]], [[8, -9], [16, -18], [22, -24]]],
-    flat: [[[22, -8], [36, -10], [46, -10]], [[24, -3], [40, -2], [50, 0]], [[24, 3], [38, 7], [46, 10]], [[22, 8], [32, 14], [38, 18]], [[6, 9], [16, 17], [26, 20]]],
-    grip: [[[28, -8], [38, -2], [34, 6]], [[28, 2], [38, 8], [32, 14]], [[6, -10], [20, -16], [30, -12]]],
-  };
-  function hand(at, angle, kind, flip = 1) {
-    const palm = transformPoints([[-2, -10], [20, -12], [33, -8], [34, 8], [20, 12], [-2, 10]], at, angle, 1);
-    const under = transformPoints([[-2, 2 * flip], [34, 2 * flip], [33, 9 * flip], [20, 12 * flip], [-2, 10 * flip]], at, angle, 1);
-    const fingers = HANDS[kind].map((f) => k(transformPoints(f, at, angle, 1), 5.5, { land: 1, pool: 0.35 }));
-    return path("neg", blob(palm)) + path("wash", blob(palm)) + group("ink-dry", path("k", poly(under))) + group("ink-brush", fingers.join(""));
-  }
+  /* ---- the silhouette parts; the figure faces left, (0, 0) is the chin ---- */
 
-  /* A bare forearm under a t-shirt sleeve. Shadow side in heavy ink, lit side a hairline. */
-  function arm({ bones, widths, side, kind, sleeve = 0.42, flip = 1 }) {
-    const shape = limb(bones, widths);
-    const cuff = limb(slice(shape.line, 0, sleeve), [widths[0] - 6, widths[0] + 12, widths[0] + 9]);
-    const hem = [cuff.left.at(-1), cuff.right.at(-1)];
-    return path("neg", outline(shape)) + group("ink-wash", path("wash", outline(shape)))
-      + group("ink-dry", path("k", shade(shape, side, 1.15, sleeve - 0.04, 1)))
-      + group("ink-edge", hair(slice(shape[other(side)], sleeve + 0.06, 0.9)))
-      + (kind ? hand(shape.line.at(-1), angleOf(shape.line), kind, flip) : "")
-      + path("neg", outline(cuff))
-      + group("ink-dry", path("k", shade(cuff, side, 0.8)))
-      + group("ink-edge", hair(slice(cuff[other(side)], 0.1, 1), 1.5) + k(hem, 2.2, { land: 0.5, pool: 1.8 }));
-  }
-
-  function shoe(at, angle, dir) {
-    const body = transformPoints([[-14, -11], [-18, 8], [-10, 16], [50, 17], [62, 9], [52, -2], [26, -8], [6, -14]], at, angle, dir);
-    const sole = transformPoints([[-12, 10], [20, 12], [56, 11]], at, angle, dir);
-    return mass("k", body) + path("neg", stroke(sole, 2, { land: 0.6, pool: 1 }));
-  }
-
-  /* Jeans: one indigo wash, a deep indigo shadow mass, folds as pooled wedges. */
-  function leg({ bones, widths, side, foot, folds = [] }) {
-    const shape = limb(bones, widths);
-    return path("neg", outline(shape))
-      + group("ink-wash", path("jean", outline(shape)))
-      + group("ink-dry", path("jean-k", shade(shape, side, 1.05, 0, 0.97)))
-      + group("ink-brush", folds.map((f) => path("jean-k", stroke(f, 7, { land: 0.15, pool: 1.6 }))).join("")
-        + path("jean-k", stroke(slice(shape[other(side)], 0.08, 0.85), 1.3, { land: 0.3, pool: 1.5 })))
-      + shoe(foot.at, foot.angle, foot.dir);
-  }
-
-  /* The seat of the jeans, so the thighs meet under the shirt. */
-  function seat(points, shadow) {
-    return path("neg", blob(points)) + group("ink-wash", path("jean", blob(points))) + mass("jean-k", shadow);
-  }
-
-  /* The shirt is bare paper, shaped by the ink around and inside it. */
-  function torso({ fill, shadow, folds, lit, hem }) {
-    return path("neg", blob(fill))
-      + shadow.map((s) => mass("k", s)).join("")
-      + group("ink-brush", folds.map(([points, w, land = 1, pool = 0.15]) => k(points, w, { land, pool })).join("")
-        + k([[6, 26], [20, 22], [30, 13]], 5, { land: 0.4, pool: 1.4 }))
-      + group("ink-edge", lit.map((l) => hair(l, 1.5)).join("") + hair(hem, 1.6) + hair([[-24, 13], [-6, 25], [10, 27]], 1.6));
-  }
-
-  /* ---- the head, traced in photo pixels: a 3/4 turn to the left ---- */
+  /* The head in a 100-unit grid, traced in profile from the owner's photo. */
+  const HEAD_SCALE = 0.5;
   const HEAD = {
-    skin: [[284, 462], [270, 540], [266, 592], [282, 644], [316, 690], [372, 712], [440, 690], [470, 648], [492, 600], [520, 588], [528, 540], [512, 516], [500, 470], [440, 436], [360, 432], [310, 446]],
-    neck: [[318, 664], [470, 640], [478, 800], [312, 812]],
-    hair: [[278, 474], [266, 430], [274, 396], [318, 376], [380, 366], [442, 370], [494, 386], [518, 410], [522, 448], [502, 464], [470, 448], [430, 440], [392, 442], [352, 452], [322, 466], [300, 484]],
-    fringe: [[[420, 400], [360, 418], [318, 446], [292, 482]], [[462, 410], [400, 424], [352, 448]]],
-    /* comb-over spikes: [root x, root y, lean, height], each leaning left */
-    spikes: [[296, 404, 40, 40], [322, 392, 46, 56], [350, 386, 44, 66], [378, 384, 52, 70], [406, 384, 46, 64], [434, 388, 50, 58], [462, 396, 44, 48], [490, 406, 38, 36], [512, 420, 30, 24]],
-    fadeL: [[264, 440], [298, 452], [298, 540], [270, 548]],
-    fadeR: [[500, 440], [530, 434], [524, 520], [500, 526]],
-    /* the shadow side of the face, from the temple down into the beard */
-    cheekShadow: [[488, 462], [504, 500], [502, 556], [494, 604], [476, 640], [452, 672], [446, 640], [458, 606], [466, 566], [462, 520], [470, 486]],
-    ear: [[498, 520], [516, 512], [532, 542], [524, 584], [504, 606], [494, 588]],
-    earCurl: [[510, 534], [518, 556], [508, 578]],
-    browL: [[286, 507], [312, 493], [350, 498]],
-    browR: [[396, 497], [426, 487], [464, 494]],
-    eyeL: [[296, 530], [320, 518], [348, 528]],
-    eyeR: [[394, 524], [420, 512], [450, 522]],
-    lidL: [[306, 538], [326, 541], [342, 536]],
-    lidR: [[402, 532], [422, 536], [440, 531]],
-    crowL: [[290, 532], [282, 540]],
-    crowR: [[452, 524], [462, 532]],
-    noseShadow: [[374, 532], [384, 566], [392, 584], [376, 594], [366, 584], [370, 556]],
-    nostril: [[334, 584], [348, 593], [362, 590]],
-    noseTip: [[340, 566], [332, 580], [338, 590]],
-    creaseL: [[328, 588], [312, 606], [304, 624]],
-    creaseR: [[402, 582], [430, 598], [446, 620]],
-    litCheek: [[284, 470], [272, 530], [266, 590], [276, 632]],
-    mustache: [[296, 632], [306, 604], [332, 590], [360, 587], [373, 592], [387, 587], [414, 591], [436, 605], [450, 630], [434, 616], [410, 609], [386, 607], [373, 610], [358, 607], [334, 610], [312, 621]],
-    mouth: [[316, 611], [342, 607], [372, 610], [404, 607], [430, 611], [414, 636], [374, 648], [332, 636]],
-    teeth: [[328, 611], [372, 613], [418, 610], [412, 627], [374, 633], [336, 628]],
-    lip: [[338, 642], [372, 652], [410, 640]],
-    patch: [[356, 652], [372, 648], [390, 652], [382, 668], [364, 668]],
-    beard: [[310, 646], [322, 680], [348, 702], [378, 714], [412, 706], [440, 684], [456, 652], [444, 650], [428, 668], [404, 680], [376, 684], [350, 676], [330, 662]],
-    jawBeardL: [[326, 676], [304, 652], [288, 620], [280, 590]],
-    jawBeardR: [[438, 684], [462, 656], [480, 626], [492, 600]],
-    neckShadow: [[340, 706], [450, 682], [470, 700], [474, 790], [440, 770], [400, 744], [362, 728]],
-    neckLit: [[324, 690], [322, 740], [320, 770]],
+    /* the profile, with the beard as bulk on the chin and jaw */
+    skin: [[14, 40], [10, 16], [2, 8], [-9, 2], [-14, -8], [-12, -18], [-14, -25], [-10, -31], [-20, -38], [-13, -46], [-10, -53], [-14, -60], [-12, -74], [-4, -84], [30, -88], [50, -74], [50, -58], [44, -42], [38, -30], [42, 40]],
+    /* comb-over: a tight crown, then tapered spikes swept toward the face */
+    crown: [[50, -72], [56, -88], [46, -100], [20, -104], [-10, -100], [-24, -92], [-16, -84], [-4, -79], [20, -84], [40, -78]],
+    spikes: [[[44, -92], [38, -106], [30, -118]], [[28, -96], [18, -114], [6, -132]], [[10, -94], [-2, -116], [-18, -136]], [[-6, -90], [-20, -106], [-40, -116]], [[-12, -84], [-26, -90], [-44, -92]]],
   };
 
-  function head({ x = 0, y = 0, rot = 0, wind = 1 } = {}) {
-    const h = HEAD;
-    const place = `translate(${x} ${y}) rotate(${rot}) scale(${HEAD_SCALE}) translate(${-CHIN[0]} ${-CHIN[1]})`;
-    const ink = (points, w, opts) => path("k", stroke(points, w, opts));
-    const spike = ([sx, sy, lean, tall]) => ink([[sx + 14, sy + 30], [sx - lean * 0.3 / wind, sy - tall * 0.5 * wind], [sx - lean / wind, sy - tall * wind]], 26, { land: 1, pool: 0.05 });
+  /* Wind stretches the spikes up and stands them straighter. */
+  function blown(points, wind) {
+    return points.map(([x, y]) => (y < -90 ? [x + (wind - 1) * 6, -90 + (y + 90) * wind] : [x, y]));
+  }
+
+  function head(at, rot = 0, wind = 1) {
+    const place = `translate(${at[0]} ${at[1]}) rotate(${rot}) scale(${HEAD_SCALE})`;
     return `<g transform="${place}">`
-      + path("neg", blob(h.neck)) + path("neg", blob(h.skin))
-      + group("ink-wash-h", path("wash", blob(h.neck)) + path("wash", blob(h.skin)))
-      + group("ink-dry-h", path("k", blob(h.neckShadow)) + path("k", blob(h.cheekShadow)) + path("k", blob(h.ear))
-        + path("fade", poly(h.fadeL)) + path("fade", poly(h.fadeR)))
-      + path("neg", stroke(h.earCurl, 7, { land: 0.4, pool: 0.6 }))
-      + group("ink-dry-h", path("k", blob(h.hair)) + h.spikes.map(spike).join("")
-        + h.fringe.map((p) => ink(p, 30, { land: 1, pool: 0.15 })).join("")
-        + path("k", blob(h.mustache)) + path("k", blob(h.beard)) + path("k", blob(h.patch))
-        + ink(h.jawBeardL, 22, { land: 1, pool: 0.05 }) + ink(h.jawBeardR, 30, { land: 1, pool: 0.2 })
-        + path("k", blob(h.noseShadow)))
-      + group("ink-edge-h", path("k", blob(h.mouth)))
-      + path("neg", blob(h.teeth))
-      + group("ink-edge-h", ink(h.browL, 24, { land: 0.5 }) + ink(h.browR, 28, { land: 0.4, pool: 1.5 })
-        + ink(h.eyeL, 17, { land: 0.35, pool: 0.6 }) + ink(h.eyeR, 19, { land: 0.35, pool: 0.7 })
-        + `<ellipse class="k" cx="318" cy="527" rx="11" ry="8"/><ellipse class="k" cx="416" cy="522" rx="11" ry="8"/>`
-        + ink(h.lidL, 3) + ink(h.lidR, 3) + ink(h.crowL, 3) + ink(h.crowR, 3)
-        + ink(h.nostril, 12, { land: 0.4 }) + ink(h.noseTip, 3)
-        + ink(h.creaseL, 3) + ink(h.creaseR, 10, { land: 0.3, pool: 1.6 })
-        + ink(h.lip, 4) + ink(h.litCheek, 4, { land: 0.3, pool: 0.4 }) + ink(h.neckLit, 4))
+      + path("k", blob(HEAD.skin))
+      + path("k", blob(HEAD.crown))
+      + HEAD.spikes.map((sp) => path("k", stroke(blown(sp, wind), 24, { land: 1, pool: 0.04 }))).join("")
       + `</g>`;
   }
 
-  /* ---- three poses; (0, 0) is the chin; the body is about seven heads tall ---- */
+  function mitten(at, angle) {
+    return path("k", blob(transformPoints([[-2, -6], [11, -7], [19, -5], [22, 0], [19, 6], [9, 7], [-2, 6]], at, angle)))
+      + path("k", blob(transformPoints([[3, -5], [8, -11], [13, -9], [11, -3]], at, angle)));
+  }
+
+  /* A bare arm under a short sleeve: one silhouette, a paper gap at the hem. */
+  function arm(bones, widths, sleeve = 0.45) {
+    const shape = limb(bones, widths);
+    const sleeveShape = limb(slice(shape.line, 0, sleeve), [widths[0] + 6, widths[0] + 5]);
+    return path("k", outline(shape))
+      + mitten(shape.line.at(-1), angleOf(shape.line))
+      + path("k", outline(sleeveShape))
+      + gap([sleeveShape.left.at(-1), sleeveShape.right.at(-1)]);
+  }
+
+  function shoe(at, angle, dir) {
+    return path("k", blob(transformPoints([[-6, -8], [-8, 6], [-2, 10], [34, 10], [40, 4], [32, -3], [14, -6], [4, -10]], at, angle, dir)));
+  }
+
+  function leg(bones, widths, foot) {
+    return path("jean", outline(limb(bones, widths))) + shoe(foot.at, foot.angle, foot.dir ?? -1);
+  }
+
+  /* The figure: far limbs, jeans, the shirt, near limbs, head, then gaps. */
+  function figure({ back = [], legs, torso, hem, arms, headAt = [0, 0], rot = 0, wind = 1, gaps = [] }) {
+    return back.join("") + legs.join("")
+      + path("k", blob(torso)) + gap(hem, 2.8)
+      + arms.join("") + head(headAt, rot, wind)
+      + gaps.map((g) => gap(g)).join("");
+  }
+
   const POSES = {
-    seated() {
-      return group("ink-dry",
-        k([[-450, 410], [-250, 404], [-60, 410], [140, 404]], 16, { land: 0.15, pool: 0.4 })
-        + k([[-210, 414], [-60, 412], [90, 416]], 26, { land: 0.3, pool: 0.3 })
-        + k([[-430, 152], [-196, 148]], 18, { land: 0.7, pool: 1.4 })
-        + k([[-414, 162], [-418, 406]], 12, { land: 0.9, pool: 0.5 }) + k([[-218, 162], [-222, 406]], 7, { land: 0.9, pool: 0.5 })
-        + k([[-20, 268], [108, 264]], 16, { land: 0.5 })
-        + k([[100, 272], [106, 404]], 9, { land: 0.6 }) + k([[-8, 274], [-16, 404]], 7, { land: 0.6 })
-        + k([[104, 276], [98, 100]], 12, { land: 0.5, pool: 1.4 }))
-        + group("ink-brush", k([[-392, 146], [-352, 54]], 10, { land: 0.6, pool: 1.3 }) + k([[-398, 147], [-286, 147]], 4))
-        + seat([[-60, 214], [76, 214], [74, 262], [-40, 264]], [[20, 248], [76, 236], [74, 264], [10, 266]])
-        + leg({ bones: [[40, 240], [-106, 258], [-104, 386]], widths: [62, 44, 31], side: "right", foot: { at: [-106, 394], angle: 0.03, dir: -1 } })
-        + leg({ bones: [[-14, 234], [-160, 242], [-160, 382]], widths: [64, 46, 32], side: "right", foot: { at: [-162, 391], angle: 0, dir: -1 }, folds: [[[-150, 262], [-140, 248]], [[-60, 262], [-20, 258]]] })
-        + torso({
-          fill: [[-24, 12], [-46, 22], [-68, 40], [-76, 72], [-70, 130], [-62, 200], [-56, 236], [0, 246], [64, 240], [78, 226], [80, 160], [86, 90], [82, 46], [54, 20], [30, 10]],
-          shadow: [[[80, 46], [88, 92], [82, 160], [78, 232], [56, 240], [62, 180], [64, 110], [62, 64]], [[-60, 228], [0, 242], [52, 240], [10, 250], [-50, 244]]],
-          folds: [[[[62, 72], [34, 120]], 11], [[[24, 236], [40, 196]], 10], [[[-40, 150], [-24, 190]], 2.5, 0.3, 1.4]],
-          lit: [[[-24, 14], [-46, 24], [-68, 42]], [[-74, 72], [-70, 130], [-58, 232]], [[30, 12], [54, 22], [80, 44]]],
-          hem: [[-56, 236], [0, 246], [70, 236]],
-        })
-        + arm({ bones: [[70, 40], [94, 160], [44, 132]], widths: [38, 30, 22], side: "right", kind: null })
-        + path("neg", poly([[4, 96], [6, 140], [44, 140], [46, 96]]))
-        + group("ink-dry", path("k", poly([[30, 98], [46, 96], [44, 140], [28, 140]])))
-        + group("ink-brush", hair([[4, 96], [6, 140], [30, 140]], 2) + k([[2, 96], [48, 96]], 3) + k([[46, 104], [62, 108], [60, 126], [45, 130]], 5, { pool: 1.5 }))
-        + hand([44, 132], Math.PI + 0.3, "grip", -1)
-        + `<g class="steam">${group("ink-edge", k([[18, 86], [12, 66], [24, 50], [16, 30]], 2.6, { land: 0.1, pool: 0.5 })
-          + k([[32, 84], [28, 70], [36, 56]], 1.6, { land: 0.1, pool: 0.5 }))}</g>`
-        + arm({ bones: [[-56, 40], [-84, 150], [-196, 150]], widths: [38, 30, 22], side: "right", kind: "flat", flip: 1 })
-        + `<g class="nod">${head({ rot: -4 })}</g>`;
-    },
-    falling() {
-      return `<g transform="rotate(-8)">`
-        + `<g class="streaks">${group("ink-brush", k([[-230, 170], [-226, -40]], 2, { land: 0.1, pool: 0.3 }) + k([[-196, 330], [-192, 120]], 1.4, { land: 0.1, pool: 0.3 })
-          + k([[230, 260], [234, 40]], 2.2, { land: 0.1, pool: 0.3 }) + k([[200, 420], [204, 250]], 1.4, { land: 0.1, pool: 0.3 }))}</g>`
-        + leg({ bones: [[40, 234], [124, 316], [168, 428]], widths: [62, 44, 31], side: "right", foot: { at: [172, 438], angle: 1.1, dir: 1 }, folds: [[[110, 300], [128, 330]]] })
-        + seat([[-60, 200], [70, 200], [64, 252], [-50, 252]], [[20, 236], [70, 220], [64, 254], [10, 256]])
-        + leg({ bones: [[-26, 234], [-96, 336], [-62, 448]], widths: [64, 46, 32], side: "right", foot: { at: [-60, 456], angle: 1.25, dir: -1 }, folds: [[[-100, 330], [-80, 318]]] })
-        + path("neg", poly([[-58, 170], [70, 170], [68, 206], [-56, 206]]))
-        + group("ink-edge", hair([[-56, 204], [6, 208], [68, 204]], 1.4) + hair([[4, 188], [6, 194]], 2))
-        + torso({
-          fill: [[-24, 12], [-46, 22], [-70, 44], [-82, 90], [-90, 136], [-110, 176], [-62, 164], [-20, 182], [30, 168], [86, 180], [100, 146], [88, 92], [82, 46], [54, 20], [30, 10]],
-          shadow: [[[82, 46], [92, 96], [102, 146], [86, 180], [66, 166], [68, 110], [62, 62]], [[-108, 178], [-62, 165], [-20, 183], [30, 169], [86, 181], [70, 194], [30, 184], [-20, 198], [-62, 180]]],
-          folds: [[[[-70, 160], [-40, 120], [-30, 92]], 7, 0.9, 0.1], [[[40, 168], [30, 130], [36, 100]], 5, 0.9, 0.1]],
-          lit: [[[-24, 14], [-46, 24], [-70, 44]], [[-74, 60], [-84, 100], [-92, 140]], [[30, 12], [54, 22], [82, 44]]],
-          hem: [[-108, 176], [-62, 164]],
-        })
-        + arm({ bones: [[66, 36], [150, -16], [206, -104]], widths: [38, 30, 22], side: "right", kind: "open", flip: 1 })
-        + arm({ bones: [[-56, 38], [-122, -44], [-146, -146]], widths: [38, 30, 22], side: "left", kind: "open", flip: -1 })
-        + head({ rot: 4, wind: 1.8 })
-        + `</g>`;
-    },
-    landing() {
-      return group("ink-dry",
-        k([[-250, 318], [-90, 312], [80, 320], [270, 312]], 14, { land: 0.1, pool: 0.4 })
-        + k([[-120, 324], [10, 322], [150, 328]], 26, { land: 0.3, pool: 0.3 }))
-        + group("ink-brush", hair([[-230, 336], [-60, 332], [120, 338]], 1.6) + hair([[-40, 346], [90, 344], [220, 348]], 1.2))
-        + arm({ bones: [[64, 28], [140, 70], [206, 48]], widths: [38, 30, 22], side: "right", kind: "open", flip: 1 })
-        + leg({ bones: [[70, 214], [96, 304], [196, 292]], widths: [62, 44, 30], side: "right", foot: { at: [200, 296], angle: 0.5, dir: 1 }, folds: [[[90, 290], [110, 300]]] })
-        + seat([[-4, 188], [96, 192], [100, 238], [16, 236]], [[50, 224], [98, 210], [100, 240], [40, 240]])
-        + torso({
-          fill: [[-24, 12], [-42, 22], [-58, 40], [-62, 80], [-50, 130], [-24, 184], [30, 214], [92, 206], [104, 150], [92, 84], [80, 40], [54, 18], [30, 10]],
-          shadow: [[[78, 38], [94, 84], [106, 150], [94, 208], [72, 204], [78, 140], [66, 70]]],
-          folds: [[[[-14, 186], [-34, 140]], 11], [[[66, 80], [40, 130]], 10], [[[30, 210], [44, 170]], 6]],
-          lit: [[[-24, 14], [-42, 24], [-58, 42]], [[-60, 60], [-60, 100], [-48, 136]], [[30, 12], [54, 20], [78, 38]]],
-          hem: [[-24, 186], [30, 214], [92, 206]],
-        })
-        + leg({ bones: [[30, 210], [-86, 176], [-80, 300]], widths: [64, 46, 32], side: "left", foot: { at: [-84, 308], angle: 0, dir: -1 }, folds: [[[-70, 190], [-90, 200]]] })
-        + arm({ bones: [[-40, 42], [-52, 160], [-30, 276]], widths: [38, 30, 22], side: "right", kind: "flat", flip: 1 })
-        + head({ y: 4, rot: -6 });
-    },
+    seated: () => figure({
+      back: [arm([[12, 30], [-2, 82], [-50, 78]], [20, 17, 13])],
+      legs: [
+        leg([[18, 130], [-70, 140], [-62, 222]], [34, 27, 20], { at: [-62, 226], angle: 0 }),
+        leg([[8, 126], [-80, 132], [-82, 220]], [36, 28, 20], { at: [-82, 225], angle: 0 }),
+      ],
+      torso: [[-6, 10], [-16, 28], [-18, 62], [-14, 100], [-10, 132], [26, 138], [32, 100], [32, 56], [28, 22], [14, 8]],
+      hem: [[-12, 128], [8, 134], [28, 132]],
+      arms: [arm([[4, 30], [-14, 80], [-40, 46]], [22, 18, 14])
+        + path("k", poly([[-62, 24], [-40, 24], [-42, 50], [-60, 50]]))
+        + `<g class="steam">${k([[-52, 16], [-60, -2], [-48, -20], [-56, -42]], 5, { land: 0.2, pool: 0.5 })}</g>`],
+      rot: 2,
+    }),
+    falling: () => figure({
+      back: [arm([[16, 26], [48, -14], [70, -58]], [20, 17, 13])],
+      legs: [
+        leg([[14, 128], [44, 196], [72, 260]], [34, 27, 20], { at: [74, 266], angle: 1.2, dir: 1 }),
+        leg([[0, 126], [-48, 190], [-20, 262]], [36, 28, 20], { at: [-18, 268], angle: -1.0 }),
+      ],
+      torso: [[-6, 10], [-18, 30], [-22, 66], [-28, 98], [-40, 116], [-8, 108], [20, 116], [44, 104], [32, 62], [28, 24], [14, 8]],
+      hem: [[-38, 114], [-8, 106], [20, 114], [42, 104]],
+      arms: [arm([[4, 28], [-50, -4], [-86, -46]], [22, 18, 14])],
+      rot: -4,
+      wind: 1.3,
+    }),
+    landing: () => figure({
+      back: [arm([[16, 30], [58, 56], [106, 42]], [20, 17, 13])],
+      legs: [
+        leg([[72, 104], [86, 178], [140, 172]], [34, 27, 20], { at: [142, 176], angle: 0.9, dir: 1 }),
+        leg([[52, 104], [-20, 96], [-16, 176]], [36, 28, 20], { at: [-16, 180], angle: 0 }),
+      ],
+      torso: [[-6, 8], [-14, 26], [-10, 56], [10, 88], [40, 106], [70, 102], [68, 74], [52, 40], [28, 16], [12, 4]],
+      hem: [[16, 94], [44, 108], [78, 104]],
+      arms: [arm([[0, 32], [-6, 102], [-30, 166]], [22, 18, 14])],
+      rot: 2,
+    }),
   };
 
-  for (const svg of document.querySelectorAll("svg[data-pose]")) {
-    const draw = POSES[svg.dataset.pose];
-    if (!draw) throw new Error(`hours-character: no pose named "${svg.dataset.pose}"`);
+  /* ---- the three compositions, each in a 1000 x 1000 box ---- */
+  const dry = (body) => group("ink-dry", body);
+  const brush = (body) => group("ink-brush", body);
+  const place = (x, y, s, body, cls = "", r = 0) => `<g class="${cls}" transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`;
+
+  const SCENES = {
+    morning: () =>
+      /* a window behind, a desk, a floor */
+      dry(k([[455, 228], [452, 470]], 14, { land: 0.7, pool: 1.3 }) + k([[448, 232], [742, 226]], 12, { land: 0.6 })
+        + k([[740, 232], [744, 468]], 6, { land: 0.8, pool: 0.6 }))
+      + brush(k([[598, 236], [600, 462]], 3, { land: 0.5 }) + k([[460, 348], [738, 344]], 3, { land: 0.5 })
+        + k([[440, 476], [760, 470]], 5, { land: 0.3, pool: 0.4 }))
+      + group("ink-wash", path("light", poly([[460, 470], [736, 468], [640, 650], [330, 652]])))
+      + dry(k([[300, 523], [548, 520]], 13, { land: 0.6, pool: 1.4 }) + k([[320, 528], [314, 648]], 8, { land: 0.9, pool: 0.5 })
+        + k([[528, 528], [532, 648]], 5, { land: 0.9, pool: 0.4 })
+        + k([[430, 518], [410, 468]], 6, { land: 0.6 }) + k([[420, 518], [490, 518]], 4)
+        + k([[586, 572], [660, 570]], 9, { land: 0.5 }) + k([[652, 576], [656, 646]], 6) + k([[598, 578], [594, 646]], 4)
+        + k([[150, 652], [420, 644], [700, 652], [880, 646]], 14, { land: 0.1, pool: 0.3 }))
+      + brush(k([[240, 670], [520, 664], [760, 672]], 2, { land: 0.1, pool: 0.4 }))
+      + place(588, 452, 0.86, dry(POSES.seated()), "who who--seated"),
+    falling: () =>
+      dry(k([[200, 1010], [300, 820], [330, 560], [420, 300], [560, 60]], 16, { land: 0.05, pool: 0.1 })
+        + k([[820, 990], [720, 820], [690, 600], [730, 420]], 9, { land: 0.05, pool: 0.15 }))
+      + brush(k([[260, 990], [350, 800], [380, 600]], 2, { land: 0.1, pool: 0.3 }) + k([[780, 1000], [700, 860], [672, 700]], 1.6, { land: 0.1, pool: 0.3 }))
+      + `<g class="streaks">${brush(k([[300, 600], [304, 380]], 2, { land: 0.1, pool: 0.3 }) + k([[720, 620], [716, 420]], 2.4, { land: 0.1, pool: 0.3 })
+        + k([[560, 880], [566, 700]], 1.6, { land: 0.1, pool: 0.3 }) + k([[440, 860], [436, 720]], 1.4, { land: 0.1, pool: 0.3 }))}</g>`
+      + dry(`<circle class="enso" cx="680" cy="270" r="66"/>`)
+      + place(510, 420, 0.86, dry(POSES.falling()), "who who--falling", -10),
+    landing: () =>
+      group("ink-sky", `<rect class="night-wash" x="-20" y="-20" width="1040" height="760"/>`
+        + path("night-band", poly([[-20, 200], [400, 180], [1020, 210], [1020, 250], [500, 236], [-20, 246]]))
+        + path("night-band", poly([[-20, 420], [600, 404], [1020, 430], [1020, 452], [380, 444], [-20, 458]])))
+      + group("ink-wash", `<circle class="moon" cx="672" cy="300" r="40"/>`)
+      + dry(path("k", blob([[-20, 760], [200, 730], [420, 716], [560, 712], [760, 726], [1020, 744], [1020, 1020], [-20, 1020]]))
+        + k([[120, 690], [300, 700], [420, 712]], 10, { land: 0.1, pool: 0.4 }) + k([[620, 718], [820, 706], [940, 712]], 8, { land: 0.2, pool: 0.3 }))
+      + brush(k([[240, 740], [440, 734], [620, 742]], 1.6, { land: 0.1, pool: 0.4 }))
+      + place(470, 560, 0.86, dry(POSES.landing()), "who who--landing"),
+  };
+
+  for (const svg of document.querySelectorAll("svg[data-scene]")) {
+    const draw = SCENES[svg.dataset.scene];
+    if (!draw) throw new Error(`hours-character: no scene named "${svg.dataset.scene}"`);
     svg.innerHTML = draw();
   }
 })();

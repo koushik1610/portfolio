@@ -12,13 +12,6 @@
 <body>
   <svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
     <defs>
-      <!-- ragged brush edge: fine grain, then a slow wobble -->
-      <filter id="ink-edge" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="grain"/>
-        <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="rough"/>
-        <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="wobble"/>
-        <feDisplacementMap in="rough" in2="wobble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
       <!-- dry brush: the edge breaks into streaks where the soft alpha meets thresholded noise -->
       <filter id="ink-dry" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
         <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="soft"/>
@@ -37,32 +30,6 @@
         <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="bleed"/>
         <feDisplacementMap in="SourceGraphic" in2="bleed" scale="7" xChannelSelector="R" yChannelSelector="G" result="spread"/>
         <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="11" result="gran"/>
-        <feColorMatrix in="gran" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.4 0 0 0 0.72" result="granAlpha"/>
-        <feComposite in="spread" in2="granAlpha" operator="in"/>
-      </filter>
-      <!-- the same three filters at head scale: the head is drawn in photo pixels, then scaled by 0.3 -->
-      <filter id="ink-edge-h" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="1" seed="4" result="grain"/>
-        <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="rough"/>
-        <feTurbulence type="fractalNoise" baseFrequency="0.017" numOctaves="2" seed="9" result="wobble"/>
-        <feDisplacementMap in="rough" in2="wobble" scale="4" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-      <filter id="ink-dry-h" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="soft"/>
-        <feTurbulence type="fractalNoise" baseFrequency="0.18 0.012" numOctaves="2" seed="2" result="streak"/>
-        <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="streakAlpha"/>
-        <feComposite in="soft" in2="streakAlpha" operator="arithmetic" k2="1" k3="0.7" k4="-0.35" result="mix"/>
-        <feComponentTransfer in="mix" result="mask">
-          <feFuncA type="linear" slope="12" intercept="-6"/>
-        </feComponentTransfer>
-        <feComposite in="SourceGraphic" in2="mask" operator="in" result="cut"/>
-        <feTurbulence type="fractalNoise" baseFrequency="0.27" numOctaves="1" seed="5" result="grain"/>
-        <feDisplacementMap in="cut" in2="grain" scale="8" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-      <filter id="ink-wash-h" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="7" result="bleed"/>
-        <feDisplacementMap in="SourceGraphic" in2="bleed" scale="18" xChannelSelector="R" yChannelSelector="G" result="spread"/>
-        <feTurbulence type="fractalNoise" baseFrequency="0.2" numOctaves="2" seed="11" result="gran"/>
         <feColorMatrix in="gran" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.4 0 0 0 0.72" result="granAlpha"/>
         <feComposite in="spread" in2="granAlpha" operator="in"/>
       </filter>
@@ -90,60 +57,30 @@
         <stop offset=".7" stop-color="#2a2622" stop-opacity=".34"/>
         <stop offset="1" stop-color="#2a2622" stop-opacity="0"/>
       </linearGradient>
-      <linearGradient id="fade-grad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#161412"/>
-        <stop offset="1" stop-color="#161412" stop-opacity="0"/>
-      </linearGradient>
     </defs>
   </svg>
 
   <main>
     <section class="hour hour--morning" aria-labelledby="t-morning">
+      <svg class="scene" data-scene="morning" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ink silhouette of the owner seated at a desk by a window in the morning"></svg>
       <header class="hour__text">
         <h1 class="hour__title" id="t-morning">Hours, ink study</h1>
         <p class="hour__label"><span class="hour__time">06:40</span> Morning, at the desk</p>
       </header>
-      <svg class="sun" viewBox="0 0 100 100" aria-hidden="true">
-        <g filter="url(#ink-brush)"><circle class="sun__ring" cx="50" cy="50" r="30"/></g>
-      </svg>
-      <div class="stage">
-        <svg class="figure figure--seated" data-pose="seated" viewBox="-450 -120 600 550" role="img" aria-label="The owner in ink, seated at a desk with a mug of tea, smiling"></svg>
-      </div>
     </section>
 
     <section class="hour hour--gold" aria-labelledby="t-gold">
+      <svg class="scene" data-scene="falling" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ink silhouette of the owner falling through an open sky at golden hour, hair blown up"></svg>
       <header class="hour__text">
         <h2 class="hour__label" id="t-gold"><span class="hour__time">17:50</span> Golden hour, falling</h2>
       </header>
-      <svg class="sun sun--gold" viewBox="0 0 100 100" aria-hidden="true">
-        <g filter="url(#ink-dry)"><circle class="enso" cx="50" cy="50" r="36"/></g>
-      </svg>
-      <div class="stage">
-        <div class="drift">
-          <svg class="figure figure--falling" data-pose="falling" viewBox="-270 -250 540 740" role="img" aria-label="The owner in ink, falling with arms flung up, still smiling"></svg>
-        </div>
-      </div>
     </section>
 
     <section class="hour hour--night" aria-labelledby="t-night">
-      <svg class="sky" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
-        <g filter="url(#ink-sky)">
-          <rect class="night-wash" x="-20" y="-20" width="440" height="330"/>
-          <path class="night-band" d="M-20 70C80 60 200 84 420 66V96C260 110 120 88 -20 104Z"/>
-          <path class="night-band" d="M-20 150C120 140 260 160 420 146V164C250 176 110 158 -20 170Z"/>
-        </g>
-      </svg>
-      <svg class="moon" viewBox="0 0 100 100" aria-hidden="true">
-        <g filter="url(#ink-wash)"><circle class="moon__disc" cx="50" cy="50" r="38"/></g>
-      </svg>
+      <svg class="scene" data-scene="landing" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ink silhouette of the owner landing in a crouch with one hand on the ink-wash ground at night"></svg>
       <header class="hour__text">
         <h2 class="hour__label" id="t-night"><span class="hour__time">22:30</span> Night, landing</h2>
       </header>
-      <div class="stage stage--ground">
-        <div class="drop">
-          <svg class="figure figure--landing" data-pose="landing" viewBox="-270 -120 560 480" role="img" aria-label="The owner in ink, landing in a crouch with one hand on the ground, smiling"></svg>
-        </div>
-      </div>
       <footer class="credit">Drawn by hand in SVG from the owner’s photo. No image model.</footer>
     </section>
   </main>

@@ -1,4 +1,4 @@
-/* Hallmark · shape: Hours character, ink study (a lab page, not a theme: one figure sits, falls and lands from morning to night) · genre: playful · theme: custom (Hours, 2026-12-14) · job: hire · paper: warm paper #ece6da, toned by hour with ink wash · accent: indigo wash on the jeans only · display: Familjen Grotesk · imagery: one hand-drawn SVG ink figure of the owner, approved for Hours only on 2026-12-13 */
+/* Hallmark · shape: Hours character, ink study (a lab page, not a theme: one figure sits, falls and lands from morning to night) · genre: playful · theme: custom (Hours, 2026-12-14) · job: hire · paper: warm paper #ece6da, toned by hour with ink wash · accent: indigo ink on the jeans only · display: Familjen Grotesk · imagery: one hand-drawn SVG ink silhouette of the owner inside brush compositions, approved for Hours only on 2026-12-13 */
 @font-face { font-family: "Familjen Grotesk"; src: url("/fonts/FamiljenGrotesk-var.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 
@@ -6,14 +6,11 @@
   --paper: #ece6da;
   --paper-gold: #e6d8bf;
   --paper-night: #ddd6c8;
-  --ink: #161412;
-  --ink-soft: #4a443d;
-  --skin: rgb(74 58 46 / .17);
-  --skin-shade: rgb(74 58 46 / .18);
-  --indigo: rgb(40 54 122 / .74);
-  --indigo-deep: #1c2554;
   --gold-wash: #d6c3a1;
-  --hair-fade: url(#fade-grad);
+  --ink: #141210;
+  --ink-soft: #4a443d;
+  --indigo: #1d2756;
+  --light: rgb(255 250 238 / .55);
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --sans: "Familjen Grotesk", system-ui, sans-serif;
 }
@@ -21,7 +18,7 @@
 html, body { margin: 0; overflow-x: clip; }
 body { font-family: var(--sans); color: var(--ink); background: var(--paper); }
 
-/* paper grain over everything, figure included, the way ink sits in paper */
+/* paper grain over everything, the way ink sits in paper */
 body::after {
   content: ""; position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .24 0 0 0 -1.1 .62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -29,22 +26,20 @@ body::after {
 
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* figure parts, drawn by ink.js */
+/* drawn by ink.js */
 .k { fill: var(--ink); }
-.neg { fill: var(--paper); }
-.wash { fill: var(--skin); }
-.wash-d { fill: var(--skin-shade); }
-.fade { fill: var(--hair-fade); }
 .jean { fill: var(--indigo); }
-.jean-k { fill: var(--indigo-deep); }
+.neg { fill: var(--paper); }
+.light { fill: var(--light); }
+.enso { fill: none; stroke: var(--ink); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 300 500; transform: rotate(150deg); transform-origin: 680px 270px; }
+.night-wash { fill: url(#night-grad); }
+.night-band { fill: var(--ink); opacity: .12; }
+.moon { fill: var(--paper); }
 
-.hour {
-  position: relative; min-height: 100svh; overflow: clip;
-  display: grid; grid-template-rows: auto 1fr; gap: 16px;
-  padding: clamp(24px, 5vw, 64px) max(clamp(20px, 5vw, 64px), calc((100vw - 1280px) / 2));
-}
-.hour--gold { --paper: var(--paper-gold); background: radial-gradient(120% 70% at 78% 18%, var(--paper) 30%, transparent 75%), linear-gradient(180deg, var(--paper) 35%, var(--gold-wash) 100%), var(--paper); }
-.hour--night { --paper: var(--paper-night); background: var(--paper); min-height: 110svh; }
+.hour { position: relative; min-height: 100svh; overflow: clip; padding: clamp(24px, 5vw, 64px) max(clamp(20px, 5vw, 64px), calc((100vw - 1280px) / 2)); }
+.hour--gold { --paper: var(--paper-gold); background: linear-gradient(180deg, var(--paper) 30%, var(--gold-wash) 100%); }
+.hour--night { --paper: var(--paper-night); background: var(--paper); }
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 .hour__text { position: relative; z-index: 2; }
 .hour__time { margin-right: .6em; font-family: var(--mono); font-weight: 500; font-size: clamp(14px, 1.4vw, 17px); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
@@ -52,40 +47,26 @@ body::after {
 .hour__label { margin: .4em 0 0; font-size: clamp(17px, 1.7vw, 21px); font-weight: 500; }
 .hour--night .hour__time { color: var(--paper); opacity: .8; }
 .hour--night .hour__label { color: var(--paper); }
-
-.sun { position: absolute; z-index: 0; right: max(6vw, 16px); top: clamp(88px, 14svh, 140px); width: clamp(72px, 12vw, 130px); }
-.sun__ring { fill: none; stroke: var(--ink); stroke-width: 4; opacity: .55; }
-.sun--gold { width: clamp(120px, 22vw, 260px); top: clamp(96px, 12svh, 140px); }
-.enso { fill: none; stroke: var(--ink); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 200 400; transform: rotate(-70deg); transform-origin: 50px 50px; }
-.sky { position: absolute; inset: 0 0 auto; width: 100%; height: 78%; z-index: 0; }
-.night-wash { fill: url(#night-grad); }
-.night-band { fill: var(--ink); opacity: .14; }
-.moon { position: absolute; z-index: 1; right: max(8vw, 24px); top: 12svh; width: clamp(64px, 10vw, 110px); }
-.moon__disc { fill: var(--paper); }
-
-.stage { position: relative; z-index: 1; display: grid; place-items: end center; }
-.hour--gold .stage { place-items: center; }
-.stage--ground { place-items: end center; padding-bottom: 6svh; }
-.figure { display: block; width: min(92vw, 520px, 66svh); height: auto; overflow: visible; }
-.figure--falling { width: min(80vw, 440px, 56svh); }
-
-.credit { position: relative; z-index: 2; margin-top: 24px; font-size: 14px; color: var(--ink-soft); }
+.credit { position: absolute; z-index: 2; left: max(clamp(20px, 5vw, 64px), calc((100vw - 1280px) / 2)); bottom: 20px; font-size: 14px; color: var(--paper); opacity: .85; }
 
 /* motion: transform and opacity only */
-.steam { animation: steam 3.2s ease-in-out infinite; }
-.nod { animation: nod 5s ease-in-out infinite; transform-origin: 0 0; transform-box: view-box; }
-.drift { animation: drift 3.6s ease-in-out infinite; }
+.who { transform-box: fill-box; }
+.who--seated > g { animation: settle 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.who--falling > g { animation: drift 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 .streaks { animation: streaks 1.6s linear infinite; }
-@keyframes steam { 0%, 100% { transform: translateY(0); opacity: .9; } 50% { transform: translateY(-6px); opacity: .45; } }
-@keyframes nod { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(2deg); } }
-@keyframes drift { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(14px) rotate(2deg); } }
-@keyframes streaks { 0% { transform: translateY(40px); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-60px); opacity: 0; } }
+.steam { animation: steam 3.2s ease-in-out infinite; }
+.light { animation: light 9s ease-in-out infinite; }
+@keyframes settle { 0%, 100% { transform: none; } 50% { transform: translateY(-1.5px); } }
+@keyframes drift { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(12px) rotate(2deg); } }
+@keyframes streaks { 0% { transform: translateY(60px); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-90px); opacity: 0; } }
+@keyframes steam { 0%, 100% { transform: translateY(0); opacity: .9; } 50% { transform: translateY(-5px); opacity: .4; } }
+@keyframes light { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
 
 @supports (animation-timeline: view()) {
-  .drop { animation: drop linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
-  @keyframes drop { from { transform: translateY(-38svh); opacity: .2; } to { transform: none; opacity: 1; } }
+  .who--landing > g { animation: drop linear both; animation-timeline: view(); animation-range: entry 10% cover 50%; }
+  @keyframes drop { from { transform: translateY(-260px); opacity: .2; } to { transform: none; opacity: 1; } }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .steam, .nod, .drift, .streaks, .drop { animation: none; }
+  .who--seated > g, .who--falling > g, .who--landing > g, .streaks, .steam, .light { animation: none; }
 }
