@@ -8,8 +8,8 @@ This file sits beside `docs/ui-guidelines.md` and `.hallmark/BUILD-SPEC.md`. Tho
 ## Rules
 
 1. Use only real photos of the owner. Do not use stock photos, generated people, drawn avatars or toy props.
-   One exception, for the Hours theme only: ink stills of the owner, rendered locally by a cleared image
-   model from the owner's own photo (`public/lab/hours-character-ai/`). Use only the stack in section 7.
+   One exception, for the Hours theme only: ink silhouettes of the owner, rendered locally by a cleared image
+   model from a description of the owner's photo (`public/lab/hours-character-ai/`). Use only the stack in section 7.
    The owner approved this on 2026-12-14 (item 15).
 2. Start each theme from a named reference. Compare the build with the reference side by side before review.
 3. This repo is public. Anything committed here is redistributed. Do not commit code, prompts, fonts or media
@@ -115,7 +115,7 @@ The rules in `docs/ui-guidelines.md` section 4 still apply.
 | [ffmpeg](https://ffmpeg.org/) | LGPL or GPL (the app) | Video loops and frame sequences. The output is ours |
 | [ComfyUI](https://github.com/Comfy-Org/ComfyUI) | GPL-3.0 (the app) | Local img2img on 127.0.0.1, for the Hours ink stills only. The licence covers the software, not the images |
 | [Illustrious XL v2.0](https://huggingface.co/OnomaAIResearch/Illustrious-XL-v2.0) | CreativeML OpenRAIL-M | Base model for the Hours ink stills. The use restrictions in Attachment A stay with the model. Keep the file local. Do not commit it |
-| [Sumi-e Ink Wash Style (public-domain trained)](https://civitai.com/models/3057577) by Tsumugi_Lab, v1.0 | Civitai permissions: commercial image use allowed, credit required, no relicensing | Ink style LoRA, weight 0.7 to 0.95. SHA256 `1B809553...49A4`. Keep the file local. Do not commit it |
+| [Sumi-e Ink Wash Style (public-domain trained)](https://civitai.com/models/3057577) by Tsumugi_Lab, v1.0 | Civitai permissions: commercial image use allowed, credit required, no relicensing | Ink style LoRA, weight 0.9. SHA256 `1B809553...49A4`. Keep the file local. Do not commit it |
 
 ## 8. Not used
 
@@ -135,4 +135,4 @@ The rules in `docs/ui-guidelines.md` section 4 still apply.
 | Contact and refresh icons | itshover | Apache-2.0 | `components/icons/SiteIcon.tsx` | `public/licenses/itshover.txt` |
 | GSAP 3.15.1 (core, timeline, SplitText, ScrollTrigger), npm package, owner allowed it 2026-12-12 | [GSAP](https://gsap.com/) | Standard "No Charge" License | `components/layouts/reveal/motion.ts` | `public/licenses/gsap.txt` |
 | Lenis 1.3.28, npm package, owner allowed it 2026-12-12 | [Lenis](https://lenis.darkroom.engineering/) | MIT | `components/layouts/reveal/motion.ts` | `public/licenses/lenis.txt` |
-| Hours ink stills (desk, fall, land), rendered locally from the owner's photo, owner allowed it 2026-12-14 | Illustrious XL v2.0 with the Sumi-e Ink Wash Style LoRA | CreativeML OpenRAIL-M (base). LoRA credit required | `public/lab/hours-character-ai/` | Credit line on the page: "Ink style: Sumi-e Ink Wash Style (public-domain trained) by Tsumugi_Lab, civitai 3057577". Method: `docs/hours-ai-method.md` |
+| Hours ink silhouettes (desk, fall, land), rendered locally from a hand-drawn pose sketch and a text description of the owner, owner allowed it 2026-12-14 | Illustrious XL v2.0 with the Sumi-e Ink Wash Style LoRA | CreativeML OpenRAIL-M (base). LoRA credit required | `public/lab/hours-character-ai/` | Credit line on the page: "Ink style: Sumi-e Ink Wash Style (public-domain trained) by Tsumugi_Lab, civitai 3057577". Method: `docs/hours-ai-method.md` |
