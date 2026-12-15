@@ -14,7 +14,7 @@
 <h3 align="center">koushik.io</h3>
 
   <p align="center">
-    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Eleven themes, each one a different design built from a Hallmark theme material, all reading from one content layer.
+    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Three themes (Orb, Reveal and Lab), each one a different design, all reading from one content layer.
     <br />
     <br />
     <a href="https://koushik.io"><strong>View the live site</strong></a>
@@ -50,9 +50,9 @@
 <!-- ABOUT THE PROJECT -->
 ## About the project
 
-A personal site that shows one of two themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who he is and at what level, the AWS baseline he owns, the work with its honest build status, at least one decision record with the option he rejected, his career, and a way to reach him.
+A personal site that shows one of three themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who they are and at what level, the AWS baseline they own, the work with its honest build status, at least one decision record with the option they rejected, their career, and a way to reach them.
 
-The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). On 2026-12-13 the owner retired every theme but two: orb, an older one brought back, and reveal, added the day before. The retired themes are in git history, and their old `/theme/<slug>/` links send the visitor home. Every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived.
+The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). On 2026-12-13 the owner kept orb, an older theme brought back, and reveal, added the day before, and retired the rest. Lab was added the same day. The retired themes are in git history, and their old `/theme/<slug>/` links send the visitor home. Every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived.
 
 ### Design rules
 
@@ -69,7 +69,7 @@ The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlo
 * [![Next][Next.js]][Next-url]
 * [![TypeScript][TypeScript]][TypeScript-url]
 
-Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal runs its sequence with GSAP and smooth scroll with Lenis, both in its own chunk, and honours reduced motion.
+Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal runs its sequence with GSAP and smooth scroll with Lenis, both in its own chunk, and honours reduced motion. Lab draws its particle specimen with three.js in one draw call, stops it when off screen, and shows one still frame under reduced motion.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -80,7 +80,8 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 | Theme | Hallmark material | What carries it | Ground |
 |---|---|---|---|
 | `orb` | Own, from before Hallmark | A film of drifting light behind translucent sheets, serif type, no accent | Grey |
-| `reveal` | Custom | His name builds letter by letter on black, a slit opens into a full-bleed photograph with the name set between him and the background, and the planes part on scroll | Black |
+| `reveal` | Custom | Their name builds letter by letter on black, a slit opens into a full-bleed photograph with the name set between them and the background, and the planes part on scroll | Black |
+| `lab` | Custom | A particle specimen turns behind the name on a dark ground, short mono notes sit at the right, and the projects below are filed as studies with area filters | Near-black |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
