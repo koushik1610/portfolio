@@ -10,7 +10,6 @@
   --ink: #141210;
   --ink-soft: #4a443d;
   --indigo: #1d2756;
-  --light: rgb(255 250 238 / .55);
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --sans: "Familjen Grotesk", system-ui, sans-serif;
 }
@@ -30,10 +29,7 @@ body::after {
 .k { fill: var(--ink); }
 .jean { fill: var(--indigo); }
 .neg { fill: var(--paper); }
-.light { fill: var(--light); }
-.enso { fill: none; stroke: var(--ink); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 300 500; transform: rotate(150deg); transform-origin: 680px 270px; }
 .night-wash { fill: url(#night-grad); }
-.night-band { fill: var(--ink); opacity: .12; }
 .moon { fill: var(--paper); }
 
 .hour { position: relative; min-height: 100svh; overflow: clip; padding: clamp(24px, 5vw, 64px) max(clamp(20px, 5vw, 64px), calc((100vw - 1280px) / 2)); }
@@ -41,26 +37,18 @@ body::after {
 .hour--night { --paper: var(--paper-night); background: var(--paper); }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-.hour__text { position: relative; z-index: 2; }
-.hour__time { margin-right: .6em; font-family: var(--mono); font-weight: 500; font-size: clamp(14px, 1.4vw, 17px); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
-.hour__title { margin: 0; font-size: clamp(32px, 5vw, 68px); line-height: 1; font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
-.hour__label { margin: .4em 0 0; font-size: clamp(17px, 1.7vw, 21px); font-weight: 500; }
-.hour--night .hour__time { color: var(--paper); opacity: .8; }
-.hour--night .hour__label { color: var(--paper); }
-.credit { position: absolute; z-index: 2; left: max(clamp(20px, 5vw, 64px), calc((100vw - 1280px) / 2)); bottom: 20px; font-size: 14px; color: var(--paper); opacity: .85; }
+.stamp { position: relative; z-index: 2; margin: 0; font-family: var(--mono); font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.hour--night .stamp { color: var(--paper); opacity: .75; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* motion: transform and opacity only */
 .who { transform-box: fill-box; }
 .who--seated > g { animation: settle 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
 .who--falling > g { animation: drift 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 .streaks { animation: streaks 1.6s linear infinite; }
-.steam { animation: steam 3.2s ease-in-out infinite; }
-.light { animation: light 9s ease-in-out infinite; }
 @keyframes settle { 0%, 100% { transform: none; } 50% { transform: translateY(-1.5px); } }
 @keyframes drift { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(12px) rotate(2deg); } }
 @keyframes streaks { 0% { transform: translateY(60px); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-90px); opacity: 0; } }
-@keyframes steam { 0%, 100% { transform: translateY(0); opacity: .9; } 50% { transform: translateY(-5px); opacity: .4; } }
-@keyframes light { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
 
 @supports (animation-timeline: view()) {
   .who--landing > g { animation: drop linear both; animation-timeline: view(); animation-range: entry 10% cover 50%; }
@@ -68,5 +56,5 @@ body::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .who--seated > g, .who--falling > g, .who--landing > g, .streaks, .steam, .light { animation: none; }
+  .who--seated > g, .who--falling > g, .who--landing > g, .streaks { animation: none; }
 }
