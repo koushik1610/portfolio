@@ -1,10 +1,9 @@
 /* Hours character, ink study. Our own drawing code and our own art.
-   Each big stroke is a bundle of thin bristle strokes laid across the brush
-   width. Every bristle has its own pressure curve, opacity and dropouts, so
-   paper shows through in dry streaks. Ink is heavy where the brush lands,
-   the outer hairs split away and fade at the tail, and the core pools a
-   little where the stroke stops. perfect-freehand (MIT, vendor/) turns each
-   bristle into an outline. All randomness is seeded, so every render is
+   Each big stroke is a fully loaded brush: one opaque black mass that lands
+   blunt, splits into tapered fingers at the tail, and has thin paper slashes
+   cut through it where the hairs parted. A few strokes trail a short dry
+   bristle streak at the tail. perfect-freehand (MIT, vendor/) turns each
+   stroke into an outline. All randomness is seeded, so every render is
    identical.
 
    The owner is a solid silhouette in profile with no face. The likeness is
@@ -163,6 +162,71 @@ function gesture(bones, widths, { cls = "k", taper = [0, 0] } = {}) {
   })));
 }
 
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* The points of `line` from index i0 to i1, pushed sideways by shift(t). */
+function offsetRun(line, norm, i0, i1, shift) {
+  const out = [];
+  for (let i = i0; i <= i1; i++) {
+    const t = (i - i0) / Math.max(1, i1 - i0);
+    const d = shift(t);
+    out.push([line[i][0] + norm[i][0] * d, line[i][1] + norm[i][1] * d]);
+  }
+  return out.filter((_, i, a) => i % 4 === 0 || i === a.length - 1);
+}
+
+/* A fully loaded brush dragged along the points: one opaque mass that lands
+   blunt and heavy, splits into `fingers` tapered points at the tail, with
+   `slashes` thin paper cuts where the hairs parted. `tail` adds a short dry
+   bristle streak beyond the tip. */
+function load(points, { width, fingers = 3, slashes = 2, tail = 0, cls = "k" }) {
+  const rand = seeded(strokeSeed++);
+  const line = curve(points, 2);
+  const norm = normals(line);
+  const n = line.length;
+  const split = fingers ? Math.floor(n * (0.6 + rand() * 0.12)) : n - 1;
+  const mass = line.slice(0, split + 1).map((p, i) => {
+    const t = i / Math.max(1, split);
+    return [p[0], p[1], Math.min(1, 0.82 + 0.6 * t) * (1 - 0.3 * t * t)];
+  });
+  let out = inkPath(cls, outlinePath(getStroke(mass, {
+    size: width, thinning: 0.45, smoothing: 0.6, streamline: 0.25, simulatePressure: false,
+    start: { taper: width * 0.7, cap: true }, end: { taper: fingers ? width * 0.4 : width * 1.6, cap: true },
+  })));
+  const from = Math.floor(split * 0.75);
+  for (let k = 0; k < fingers; k++) {
+    const u = fingers === 1 ? 0 : (k / (fingers - 1) - 0.5) * 0.75;
+    const to = n - 1 - Math.floor(rand() * n * 0.16 * (1 - Math.abs(u)));
+    const fan = 0.6 + rand() * 0.8;
+    const run = offsetRun(line, norm, from, to, (t) => u * width * 0.5 * (1 + fan * t));
+    const w = width * (0.42 - Math.abs(u) * 0.2) * (0.75 + rand() * 0.5);
+    out += gesture(run, [w, w * 0.9, w * 0.55, 0.6], { cls, taper: [0, w * 3] });
+  }
+  for (let k = 0; k < tail; k++) {
+    const u = (rand() - 0.5) * 0.6;
+    const run = offsetRun(line, norm, Math.floor(n * 0.7), n - 1, (t) => u * width * (0.5 + t));
+    const last = run.at(-1);
+    const prev = run.at(-2);
+    run.push([last[0] + (last[0] - prev[0]) * 2.5, last[1] + (last[1] - prev[1]) * 2.5]);
+    out += brush(run, { width: width * 0.3, count: 6, dry: 0.55, split: 0.6, ink: 0.9, cls });
+  }
+  for (let k = 0; k < slashes; k++) {
+    const u = (rand() - 0.5) * 0.7;
+    const drift = (rand() < 0.5 ? -1 : 1) * (0.25 + rand() * 0.4);
+    const i0 = Math.floor(n * (0.12 + rand() * 0.3));
+    const i1 = Math.min(n - 1, i0 + Math.floor(n * (0.3 + rand() * 0.3)));
+    const run = offsetRun(line, norm, i0, i1, (t) => width * 0.5 * lerp(u, u + drift, t * t));
+    const w = Math.max(1.6, width * (0.05 + rand() * 0.04));
+    out += gesture(run, [0.4, w, w * 0.7, 0.3], { cls: "neg", taper: [w * 4, w * 8] });
+  }
+  return out;
+}
+
+/* A thin calligraphic line: the pen swells and thins along the way. */
+function pen(points, weight = 3) {
+  return gesture(points, [0.6, weight, weight * 0.5, weight * 0.9, 0.4], { taper: [6, 14] });
+}
+
 function blob(points) {
   const line = curve([...points, points[0]], 2);
   return `M${line.map(([x, y]) => `${fmt(x)} ${fmt(y)}`).join("L")}Z`;
@@ -197,8 +261,9 @@ const HEAD = {
   fade: [[56, -84], [58, -70], [54, -56]],
 };
 
+/* Wind lifts the hair: the spikes stretch up and stream back. */
 function blown(points, wind) {
-  return points.map(([x, y]) => (y < -96 ? [x - (wind - 1) * 10, -96 + (y + 96) * wind] : [x, y]));
+  return points.map(([x, y]) => (y < -86 ? [x + (-86 - y) * 0.5 * (wind - 1), -86 + (y + 86) * wind] : [x, y]));
 }
 
 function head(at, rot = 0, wind = 1) {
@@ -221,11 +286,11 @@ const endAngle = (bones) => {
 };
 
 /* An arm as one tapering gesture, a short-sleeve gap, a mitten. */
-function arm(bones) {
+function arm(bones, { point = false } = {}) {
   const [s, e] = bones;
   const at = [s[0] + (e[0] - s[0]) * 0.55, s[1] + (e[1] - s[1]) * 0.55];
-  return gesture(bones, [22, 18, 15, 12])
-    + mitten(bones.at(-1), endAngle(bones))
+  return gesture(bones, point ? [24, 18, 12, 1] : [24, 18, 15, 12], { taper: point ? [0, 30] : [0, 0] })
+    + (point ? "" : mitten(bones.at(-1), endAngle(bones)))
     + gapLine(transformPoints([[-12, 0], [12, 0]], at, endAngle([s, e]) + Math.PI / 2));
 }
 
@@ -234,8 +299,13 @@ function shoe(at, angle, dir = -1) {
   return inkPath("k", blob(transformPoints(pts, at, angle)));
 }
 
+/* A leg in jeans. A foot of { point: true } stretches the toe to a point. */
 function leg(bones, foot) {
-  return gesture(bones, [36, 30, 24, 19], { cls: "jean" }) + shoe(foot.at, foot.angle, foot.dir);
+  if (foot.point) {
+    return gesture(bones, [38, 30, 22, 14], { cls: "jean" })
+      + gesture([bones.at(-1), foot.at, foot.tip], [14, 12, 1], { taper: [0, 26] });
+  }
+  return gesture(bones, [38, 30, 24, 19], { cls: "jean" }) + shoe(foot.at, foot.angle, foot.dir);
 }
 
 /* far limbs, jeans, the shirt, near limbs, the head, the hem gap, a dry back edge */
@@ -243,45 +313,45 @@ function figure({ far, legs, torso, hem, near, rot = 0, wind = 1, back }) {
   return far.join("") + legs.join("")
     + inkPath("k", blob(torso)) + gapLine(hem)
     + near.join("") + head([0, 0], rot, wind)
-    + brush(back, { width: 12, count: 9, dry: 0.5, split: 0.6 });
+    + gesture(back, [6, 12, 8, 1], { taper: [10, 30] });
 }
 
 const POSES = {
-  /* at the laptop, both hands forward on the keys */
+  /* leaning in to the laptop: the back rounds, the hips sit under it, hands on the keys */
   seated: () => figure({
-    far: [arm([[12, 28], [8, 82], [-40, 76]])],
+    far: [arm([[16, 30], [0, 76], [-46, 58]])],
     legs: [
-      leg([[18, 128], [-70, 138], [-64, 222]], { at: [-64, 226], angle: 0 }),
-      leg([[6, 124], [-82, 130], [-84, 220]], { at: [-84, 225], angle: 0 }),
+      leg([[30, 130], [-56, 140], [-52, 222]], { at: [-52, 226], angle: 0 }),
+      leg([[18, 126], [-70, 132], [-76, 220]], { at: [-76, 225], angle: 0 }),
     ],
-    torso: [[-6, 10], [-16, 28], [-18, 62], [-14, 100], [-10, 132], [26, 138], [32, 100], [32, 56], [28, 22], [14, 8]],
-    hem: [[-12, 128], [8, 134], [28, 132]],
-    near: [arm([[4, 30], [-4, 86], [-50, 82]])],
-    rot: 8,
-    back: [[30, 24], [34, 70], [28, 126]],
+    torso: [[-6, 10], [-14, 30], [-6, 64], [0, 100], [6, 134], [40, 140], [48, 104], [46, 62], [34, 26], [16, 8]],
+    hem: [[4, 130], [24, 136], [44, 132]],
+    near: [arm([[6, 32], [-8, 82], [-58, 64]])],
+    rot: 14,
+    back: [[34, 24], [48, 66], [44, 124]],
   }),
   /* tipped over, one arm thrown up, the legs trailing, hair blown up */
   falling: () => figure({
-    far: [arm([[16, 28], [58, 8], [96, -18]])],
+    far: [arm([[16, 28], [62, 4], [108, -30]], { point: true })],
     legs: [
-      leg([[14, 128], [40, 194], [62, 262]], { at: [64, 266], angle: 1.6, dir: 1 }),
+      leg([[16, 128], [48, 190], [80, 252]], { at: [92, 280], tip: [104, 312], point: true }),
       leg([[0, 126], [-30, 190], [-8, 256]], { at: [-6, 260], angle: 1.2, dir: 1 }),
     ],
-    torso: [[-6, 10], [-18, 30], [-22, 66], [-28, 98], [-40, 116], [-8, 108], [20, 116], [44, 104], [32, 62], [28, 24], [14, 8]],
+    torso: [[-6, 10], [-20, 30], [-26, 66], [-30, 98], [-40, 116], [-8, 108], [20, 118], [46, 104], [40, 62], [30, 24], [14, 8]],
     hem: [[-38, 114], [-8, 106], [20, 114], [42, 104]],
     near: [arm([[4, 28], [-22, -28], [-34, -88]])],
     rot: -6,
-    wind: 1.5,
+    wind: 1.8,
     back: [[30, 26], [36, 70], [44, 104]],
   }),
   /* a crouch: front knee up, back knee down, one hand on the ground, one on the knee */
   landing: () => figure({
     far: [arm([[16, 30], [-4, 76], [-26, 92]])],
     legs: [
-      leg([[52, 112], [66, 178], [122, 176]], { at: [124, 179], angle: 0.9, dir: 1 }),
+      leg([[50, 112], [72, 172], [128, 176]], { at: [150, 178], tip: [176, 176], point: true }),
       leg([[40, 110], [-22, 98], [-18, 176]], { at: [-18, 180], angle: 0 }),
     ],
-    torso: [[-6, 8], [-14, 26], [-8, 60], [6, 92], [36, 114], [62, 110], [60, 76], [46, 40], [26, 16], [12, 4]],
+    torso: [[-6, 8], [-16, 26], [-10, 60], [8, 94], [38, 116], [64, 110], [66, 74], [52, 38], [28, 14], [12, 4]],
     hem: [[8, 96], [36, 112], [60, 108]],
     near: [arm([[0, 32], [-12, 100], [-34, 168]])],
     rot: 2,
@@ -294,45 +364,41 @@ const place = (x, y, s, r, body, cls) => `<g class="who ${cls}" transform="trans
 const rag = (body) => `<g filter="url(#ink-rag)">${body}</g>`;
 
 const SCENES = {
-  /* a window and a desk implied by loose strokes, a heavy floor sweep */
+  /* one tall loose window stroke; desk and chair as one loaded mass under the figure */
   morning: () => rag(
-    brush([[706, 170], [700, 300], [696, 450]], { width: 26, count: 14, dry: 0.55, split: 0.6, ink: 0.7 })
-    + brush([[500, 214], [640, 200], [800, 196]], { width: 16, count: 11, dry: 0.6, split: 0.7, ink: 0.6 })
-    + brush([[160, 576], [380, 552], [620, 540]], { width: 30, count: 18, dry: 0.3, split: 0.6 })
-    + brush([[228, 584], [224, 630], [220, 666]], { width: 12, count: 8, dry: 0.6, split: 0.4, ink: 0.8 })
-    + brush([[432, 544], [418, 500], [404, 470]], { width: 10, count: 8, dry: 0.3, split: 0.3 })
-    + brush([[592, 604], [630, 602], [672, 598]], { width: 14, count: 10, dry: 0.4, split: 0.3 })
-    + brush([[662, 608], [666, 640], [668, 664]], { width: 9, count: 7, dry: 0.5, split: 0.3 })
-    + brush([[90, 680], [400, 664], [700, 668], [930, 656]], { width: 34, count: 20, dry: 0.4, split: 0.7 })
-    + brush([[260, 716], [540, 706], [820, 714]], { width: 14, count: 12, dry: 0.6, split: 0.8, ink: 0.8 }))
-    + place(612, 488, 0.8, 0, POSES.seated(), "who--seated"),
+    load([[700, 110], [692, 300], [682, 470]], { width: 16, fingers: 2, slashes: 1, tail: 2 })
+    + load([[240, 580], [330, 550], [470, 544], [556, 548], [626, 592], [684, 612], [722, 676]], { width: 30, fingers: 4, slashes: 3, tail: 1 })
+    + load([[300, 566], [282, 620], [262, 676]], { width: 22, fingers: 2, slashes: 1 })
+    + load([[476, 538], [462, 502], [452, 474]], { width: 12, fingers: 0, slashes: 0 })
+    + pen([[200, 664], [380, 656], [560, 666], [800, 658]], 3))
+    + place(606, 490, 0.8, -9, POSES.seated(), "who--seated"),
 
   /* big curved wind sweeps through an open sky */
   falling: () => rag(
-    brush([[150, 1020], [250, 760], [300, 480], [380, 160], [470, -20]], { width: 46, count: 20, dry: 0.45, split: 0.8 })
-    + brush([[860, 1010], [760, 780], [730, 560], [770, 300]], { width: 30, count: 16, dry: 0.5, split: 0.8, ink: 0.9 })
-    + brush([[620, 1000], [600, 900], [612, 800]], { width: 14, count: 10, dry: 0.6, split: 0.7, ink: 0.7 }))
-    + `<g class="streaks">${rag(brush([[380, 760], [400, 640], [420, 540]], { width: 8, count: 6, dry: 0.6, split: 0.6, ink: 0.7 })
-      + brush([[700, 620], [690, 520], [694, 430]], { width: 7, count: 6, dry: 0.6, split: 0.6, ink: 0.6 })
-      + brush([[520, 880], [530, 780]], { width: 6, count: 5, dry: 0.6, split: 0.6, ink: 0.6 }))}</g>`
+    load([[150, 1020], [250, 760], [300, 480], [380, 160], [470, -20]], { width: 46, fingers: 3, slashes: 3, tail: 2 })
+    + load([[860, 1010], [760, 780], [730, 560], [770, 300]], { width: 30, fingers: 3, slashes: 2, tail: 1 })
+    + load([[620, 1000], [600, 900], [612, 800]], { width: 14, fingers: 2, slashes: 0 }))
+    + `<g class="streaks">${rag(load([[380, 760], [400, 640], [420, 540]], { width: 8, fingers: 0, slashes: 0, tail: 1 })
+      + load([[700, 620], [690, 520], [694, 430]], { width: 7, fingers: 0, slashes: 0, tail: 1 })
+      + load([[520, 880], [530, 780]], { width: 6, fingers: 0, slashes: 0 }))}</g>`
     + place(516, 470, 0.8, -28, POSES.falling(), "who--falling"),
 
-  /* a dark wash sky fading to the ground, a ground mass of layered dry strokes */
+  /* a light wash sky; one compact rock of loaded strokes sweeping down and right */
   landing: () => `<rect class="night-wash" x="-20" y="-20" width="1040" height="760"/>`
     + `<g filter="url(#ink-wash)">`
-    + brush([[-20, 180], [400, 166], [1020, 190]], { width: 70, count: 10, dry: 0.2, split: 0.2, ink: 0.18 })
-    + brush([[-20, 380], [520, 370], [1020, 396]], { width: 60, count: 10, dry: 0.3, split: 0.2, ink: 0.12 })
+    + brush([[-20, 200], [400, 186], [1020, 210]], { width: 60, count: 10, dry: 0.2, split: 0.2, ink: 0.12 })
     + `</g>`
     + `<circle class="moon" cx="700" cy="270" r="34"/>`
     + rag(
-      brush([[120, 694], [420, 684], [700, 690], [900, 704]], { width: 26, count: 16, dry: 0.35, split: 0.6 })
-      + brush([[60, 730], [380, 716], [760, 726], [980, 744]], { width: 44, count: 20, dry: 0.25, split: 0.6 })
-      + brush([[140, 772], [460, 760], [820, 776]], { width: 50, count: 20, dry: 0.3, split: 0.7 })
-      + brush([[40, 820], [360, 806], [700, 820], [960, 836]], { width: 54, count: 20, dry: 0.35, split: 0.7 })
-      + brush([[200, 872], [520, 860], [880, 878]], { width: 40, count: 18, dry: 0.45, split: 0.8 })
-      + brush([[80, 920], [420, 912], [760, 926]], { width: 30, count: 16, dry: 0.55, split: 0.8, ink: 0.9 })
-      + brush([[260, 962], [520, 958], [700, 968]], { width: 12, count: 9, dry: 0.6, split: 0.9, ink: 0.8 })
-      + brush([[600, 660], [760, 664], [900, 676]], { width: 8, count: 7, dry: 0.5, split: 0.8, ink: 0.8 }))
+      load([[340, 742], [380, 800], [430, 870], [470, 930]], { width: 48, fingers: 3, slashes: 2 })
+      + load([[360, 708], [470, 740], [580, 800], [660, 860]], { width: 64, fingers: 4, slashes: 3 })
+      + load([[380, 760], [480, 820], [560, 900], [610, 960]], { width: 56, fingers: 3, slashes: 2 })
+      + load([[350, 690], [480, 690], [600, 712], [700, 750]], { width: 40, fingers: 3, slashes: 2, tail: 1 })
+      + load([[540, 720], [640, 760], [730, 800]], { width: 26, fingers: 3, slashes: 1, tail: 1 })
+      + load([[420, 830], [470, 900], [500, 980]], { width: 30, fingers: 2, slashes: 1 })
+      + pen([[180, 940], [300, 922], [380, 946], [470, 926], [560, 950]], 3.4)
+      + pen([[300, 980], [460, 968], [620, 986], [780, 970]], 2.6)
+      + pen([[560, 928], [680, 916], [800, 934]], 2.2))
     + place(470, 542, 0.8, 0, POSES.landing(), "who--landing"),
 };
 
