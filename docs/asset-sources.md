@@ -8,6 +8,7 @@ This file sits beside `docs/ui-guidelines.md` and `.hallmark/BUILD-SPEC.md`. Tho
 ## Rules
 
 1. Use only real photos of the owner. Do not use stock photos, generated people, drawn avatars or toy props.
+   One exception: Hours shows the owner's own ink sketch (2026-12-17, decision 14). See [Adopted](#adopted).
 2. Start each theme from a named reference. Compare the build with the reference side by side before review.
 3. This repo is public. Anything committed here is redistributed. Do not commit code, prompts, fonts or media
    from a source that forbids redistribution.
@@ -31,6 +32,7 @@ Use these for ideas only. Every entry is someone else's live site.
 | [SiteInspire](https://www.siteinspire.com/) | Curated sites, filterable by style | Free |
 | [Codrops](https://tympanus.net/codrops/) | WebGL, GSAP and CSS tutorials with demos | Demos are MIT. See section 2 |
 | [MotionSites](https://motionsites.ai/) | Prompts and code for about 100 animated heroes | A few designs are free (for example AXON). Paid from $49. The licence allows a published site, but forbids sharing the prompt or source code. Use as reference only. Never commit its prompt text or code |
+| [aswin-panengal/sky-portfolio](https://github.com/aswin-panengal/sky-portfolio) | A character on a chair falls through the sky. Checked 2026-12-17 | No licence (all rights reserved). Reference only. Copy no file, image or code |
 
 ## 2. Code we may copy
 
@@ -139,5 +141,7 @@ The rules in `docs/ui-guidelines.md` section 4 still apply.
 |---|---|---|---|---|
 | Contact and refresh icons | itshover | Apache-2.0 | `components/icons/SiteIcon.tsx` | `public/licenses/itshover.txt` |
 | GSAP 3.15.1 (core, timeline, SplitText, ScrollTrigger), npm package, owner allowed it 2026-12-12 | [GSAP](https://gsap.com/) | Standard "No Charge" License | `components/layouts/reveal/motion.ts` | `public/licenses/gsap.txt` |
+| Owner-supplied ink sketch (three panels: desk, standing, falling), 2026-12-17. Cropped into `public/hours/*.webp`; the laptop's brand logo retouched to a plain lid, nothing else changed | The owner | Owner's own artwork, Hours only, under the Hours exception (decision 14). The owner may appear as this sketch only in Hours. Every other theme keeps real photos | `components/layouts/hours/HoursHero.tsx` | None needed |
+| EB Garamond 400 and 700, latin subset (Fontsource) | [EB Garamond](https://github.com/octaviopardo/EBGaramond12) | SIL OFL 1.1 | `public/fonts/EBGaramond-*.woff2`, `components/layouts/hours/tokens.css` | Same as the other self-hosted faces (`lib/fonts.ts`) |
 | Lenis 1.3.28, npm package, owner allowed it 2026-12-12 | [Lenis](https://lenis.darkroom.engineering/) | MIT | `components/layouts/reveal/motion.ts` | `public/licenses/lenis.txt` |
 | Hairline 0.5.1 (`vault` figure), npm package, owner approved it 2026-12-15 | [Hairline](https://github.com/lucasmarkes/hairline) | MIT | `components/layouts/lab/LabHero.tsx` | `public/licenses/hairline.txt` |
