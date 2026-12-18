@@ -294,8 +294,8 @@ Source: saved reel [Dfzujxzo2QZ](https://www.instagram.com/p/Dfzujxzo2QZ/), capt
 | Check | What passes | koushik.io on 2026-12-17 |
 |---|---|---|
 | Custom 404 page | A wrong address returns status 404 and a designed page with a way home | Pass. `app/not-found.tsx` renders `components/LostPage.tsx`, and `/nope-xyz/` returns 404 with the title "Page not found" |
-| Meta description on each page | Every indexed page has its own description | Partial. Every page has a description, but `/` and `/resume/` share `SITE_DESCRIPTION` from `lib/stats.ts`. The theme routes reuse it too, which is fine because they are not in the sitemap |
+| Meta description on each page | Every indexed page has its own description | Pass on 2026-12-18. PR 17 gave `/` and `/resume/` their own descriptions from `lib/meta.ts`. The `/resume/` description is now 158 characters, under the 160 that results show before they cut it. Each theme route has its own description and points its canonical at `/` |
 | Forms show their errors | A form names the field and the problem next to it, in words | Not used. The site has no form. Contact is an email link and a Copy email button, whose failure message says the address is on the page |
 | Transitions, 2026-12-17 set | Each of the ten transitions above is checked before a theme ships | Run the "Transitions, 2026-12-17 set" table above against the theme. Each row must be in place, marked "not used", or carry a reason |
 
-Gap, proposed as a task: give `/resume/` its own meta description, written from `lib/resume.ts`.
+Rechecked on 2026-12-18 with the SEO audit in [seo-audit.md](seo-audit.md). No gap is left in this checklist. The open SEO items need a hosting setting or a theme change, and that file lists each one with its reason.

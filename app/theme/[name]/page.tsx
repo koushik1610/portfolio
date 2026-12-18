@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
      with the canonical on home so the two do not split ranking. */
   const theme = themeBySlug(name);
   return pageMeta({
-    title: `${IDENTITY.name}, ${theme.name} theme`,
+    title: `${IDENTITY.name}, security engineer, ${theme.name} theme`,
     description: `The ${theme.name} theme of koushik.io. ${IDENTITY.lede.replace(/\u00a0/g, " ")}`,
     path: `/theme/${name}/`,
     canonical: "/",

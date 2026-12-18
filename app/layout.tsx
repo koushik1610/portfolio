@@ -28,7 +28,7 @@ const PERSON = {
   name: IDENTITY.name,
   jobTitle: IDENTITY.title,
   worksFor: { "@type": "Organization", name: IDENTITY.employer },
-  url: "https://koushik.io",
+  url: "https://koushik.io/",
   image: "https://koushik.io/profile.jpeg",
   sameAs: CONTACT.filter((c) => c.ext).map((c) => c.href),
   knowsAbout: ["Cloud security", "AWS security", "Identity and access management (IAM)", "Detection engineering", "AI agent security", "Threat modeling", "Security architecture review", "Security automation", "Secure by default", "Model Context Protocol (MCP)", "Python", "Terraform"],
