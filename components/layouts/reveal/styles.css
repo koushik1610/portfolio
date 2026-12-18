@@ -67,8 +67,11 @@
 [data-theme="reveal"] .rv-name.is-split .rv-c::after { clip-path: inset(50% 0 -0.1em 0); transform: translateY(var(--b, 0)); }
 [data-theme="reveal"] .rv-hud { position: absolute; inset: auto 0 0; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: var(--space-xl); padding: 0 max(var(--gutter), calc((100% - var(--container)) / 2)) var(--space-xl); }
 [data-theme="reveal"] .rv-lede { margin: 0; max-width: 34ch; font-size: var(--text-body); line-height: 1.35; }
-/* The media switch: a quiet text control in the hero's middle column. */
+/* The media switch: a quiet text control under the sentence at the lower
+   left, on the dark veil and clear of the face at every width. */
 [data-theme="reveal"] .rv-grade { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-muted); font: inherit; font-size: var(--text-body); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; cursor: pointer; transition: color 160ms var(--ease-out), transform 160ms var(--ease-out); }
+[data-theme="reveal"] .rv-hud__lead { grid-column: 1; display: grid; justify-items: start; gap: var(--space-xs); }
+[data-theme="reveal"] .rv-hud .rv-proof { grid-column: -2; }
 [data-theme="reveal"] .rv-grade[aria-pressed="true"] { color: var(--color-ink); }
 [data-theme="reveal"] .rv-grade:active { transform: scale(0.97); }
 [data-theme="reveal"] .rv-grade:focus-visible { color: var(--color-ink); }
@@ -165,7 +168,6 @@
   [data-theme="reveal"] .rv-name { inset-block-start: clamp(96px, 22svh, 220px); flex-direction: column; gap: 0; font-size: min(16.5vw, 11svh); line-height: 0.84; }
   [data-theme="reveal"] .rv-line--last { align-self: flex-end; }
   [data-theme="reveal"] .rv-hud { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-md); padding-bottom: var(--space-lg); }
-  [data-theme="reveal"] .rv-grade { grid-column: 1; grid-row: 2; justify-self: start; }
   [data-theme="reveal"] .rv-own__base { grid-column: 1 / -1; }
   [data-theme="reveal"] .rv-sheet .rv-statement { grid-column: 1 / -1; }
   [data-theme="reveal"] .rv-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
