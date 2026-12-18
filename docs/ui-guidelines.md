@@ -237,3 +237,65 @@ Check each theme before it ships:
 7. A huge, clear header.
 8. One real detail from the owner's work.
 9. Something moves.
+
+## Micro-interaction checklist (2026-12-16 and 2026-12-17)
+
+Sources: saved reels [Dg_YniKNg2k](https://www.instagram.com/p/Dg_YniKNg2k/) (micro-transitions), [Dg28cMaInLG](https://www.instagram.com/p/Dg28cMaInLG/) (details), [Dg_ZLhWy0RE](https://www.instagram.com/p/Dg_ZLhWy0RE/) (component names) and [DhB18uut7Kn](https://www.instagram.com/p/DhB18uut7Kn/) (ten more transitions). Captions only, read 2026-12-16 and 2026-12-17.
+
+Each item says where it applies on koushik.io today, or says "not used". The live themes are Orb, Reveal and Lab. Section 6 still sets the timing and the curves.
+
+### Details
+
+| Item | What it is | Where on koushik.io |
+|---|---|---|
+| Press state on every button | The button shrinks to `scale(0.97)` while pressed | Applies to every button and link that acts like one. In place on the Orb nav CTA, the Reveal and Lab `.th-btn` buttons, the Lab area filters, the Reveal "more" summary and the 404 links. Check Next theme, Copy email and the résumé Print button when a theme changes |
+| Nested corner radii that match | Inner radius equals outer radius minus the padding | Not used. Every live theme sets `--radius-card` and `--radius-pill` to 0. Applies again if a theme rounds a card |
+| Tabular numbers | `font-variant-numeric: tabular-nums` so digits do not jump | Applies to every figure. In place on the Orb stats, the Reveal and Lab figures, the Lab filter counts and the role dates |
+
+### Micro-transitions, 2026-12-16 set
+
+| Item | What it is | Where on koushik.io |
+|---|---|---|
+| Origin-aware menu | A menu grows from the control that opened it | Not used. No live theme has a menu or popover. Applies if a theme adds one |
+| Magnetic button | The button leans toward the pointer as it comes close | Not used. A candidate for the Email me CTA only, one per page, with a reduced-motion fallback |
+| Button that becomes a progress bar | The button fills while its action runs | Not used. No action on the site takes long enough. Copy email answers at once |
+| Tab pill whose front edge leads | The selected pill stretches toward the next tab, then the back edge follows | Applies to the Lab area filters (`.lb-tag`), which are toggle buttons today with no moving pill |
+| Skeleton shimmer that reveals content | A placeholder shimmers, then the content replaces it | Not used. The site is a static export with no data loading. Theme chunks swap inside a view transition instead |
+| Hold to confirm | Press and hold to run a destructive action | Not used. The site has no destructive action |
+
+### Component names, 2026-12-16 set
+
+| Item | What it is | Where on koushik.io |
+|---|---|---|
+| Action sheet | A panel of choices that slides up from the bottom on phones | Not used |
+| Context menu | A menu at the pointer on right-click or long press | Not used |
+| Picker wheel | A rotating list for picking one value | Not used |
+| Avatar stack | Overlapping round photos for a group | Not used. The site shows only the owner's photo |
+
+### Transitions, 2026-12-17 set
+
+| Item | What it is | Where on koushik.io |
+|---|---|---|
+| Dark-mode wipe | The new mode spreads from the toggle like ink | Applies to the Hours theme, for its move from light to dark. Use a circular `clip-path` or the View Transitions API, which `lib/rotation.ts` already uses for Next theme |
+| Number odometer | Digits roll into place | Applies to the figures in Orb, Reveal and Lab, once, when they enter. Keep `tabular-nums` so the width holds |
+| Text decode | Letters scramble, then resolve | A candidate for the Hours name reveal. Reveal builds its name with split letters instead |
+| Drag lift | The shadow grows and the list parts around the dragged row | Not used. Nothing on the site is dragged |
+| Avatar fan-out on hover | Stacked photos spread apart on hover | Not used. See avatar stack |
+| Toast stack that compresses and expands | New toasts push old ones into a stack | Not used. Copy email reports through a status region beside the button, not a toast |
+| Swipe actions | Actions stretch in behind a row as it is swiped | Not used. The site has no rows to act on |
+| Checkmark draw | The check mark draws its stroke | In place on Copy email, which draws its check (`ic--draw`) after a copy |
+| Carousel depth | Side cards shrink and blur | Not used. Applies if a theme adds a project carousel |
+| Delete collapse | The list closes the gap after a row is removed | Applies to the Lab study list. When an area filter hides studies, the list should close the gap instead of jumping |
+
+## Launch checklist (2026-12-16)
+
+Source: saved reel [Dfzujxzo2QZ](https://www.instagram.com/p/Dfzujxzo2QZ/), caption only. Checked against koushik.io on 2026-12-17, live site and `main` at `b061e02`.
+
+| Check | What passes | koushik.io on 2026-12-17 |
+|---|---|---|
+| Custom 404 page | A wrong address returns status 404 and a designed page with a way home | Pass. `app/not-found.tsx` renders `components/LostPage.tsx`, and `/nope-xyz/` returns 404 with the title "Page not found" |
+| Meta description on each page | Every indexed page has its own description | Partial. Every page has a description, but `/` and `/resume/` share `SITE_DESCRIPTION` from `lib/stats.ts`. The theme routes reuse it too, which is fine because they are not in the sitemap |
+| Forms show their errors | A form names the field and the problem next to it, in words | Not used. The site has no form. Contact is an email link and a Copy email button, whose failure message says the address is on the page |
+| Transitions, 2026-12-17 set | Each of the ten transitions above is checked before a theme ships | Run the "Transitions, 2026-12-17 set" table above against the theme. Each row must be in place, marked "not used", or carry a reason |
+
+Gap, proposed as a task: give `/resume/` its own meta description, written from `lib/resume.ts`.

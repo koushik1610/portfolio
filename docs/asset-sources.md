@@ -1,7 +1,7 @@
 # Asset sources
 
 Free tools and asset sites for koushik.io themes, with what each licence allows.
-Checked 2026-12-12. Terms change. Read a source's current terms before you copy from it.
+Checked 2026-12-12. Rows marked 2026-12-16 or 2026-12-17 were checked on that date. Terms change. Read a source's current terms before you copy from it.
 
 This file sits beside `docs/ui-guidelines.md` and `.hallmark/BUILD-SPEC.md`. Those files still bind.
 
@@ -47,6 +47,14 @@ Use these for ideas only. Every entry is someone else's live site.
 | [21st.dev](https://21st.dev/) | Set per component | Read the licence on the component page. The site terms require a visible link back to that page when a component is copied. Do not reuse its preview media |
 | [Aceternity UI](https://ui.aceternity.com/) (free components) | Aceternity License | Allows use in a site, but forbids redistributing source files. Reference only |
 | [Originkit](https://originkit.dev/) | No licence found | Free plan: 3 copies a day. Reference only until a licence is published |
+| [Transitions.dev](https://github.com/Jakubantalik/transitions.dev) | Transitions.dev License (custom). The tooling is MIT | Checked 2026-12-16. Use and change the transitions in our own site. Do not redistribute the library as a competing product. Keep the notice |
+| [EvilCharts](https://github.com/legions-developer/evilcharts) | MIT | Checked 2026-12-16. Charts built on shadcn/ui and Recharts. Copy and change. Keep the notice. Recharts would be a new dependency, so the owner must allow it first |
+| [UIArc](https://github.com/kuratlielia/uiarc) ([uiarc.dev](https://uiarc.dev/)) | MIT | Checked 2026-12-16. React components with calm motion. Copy and change. Keep the notice. The free repo only: see section 8 for the reverse-engineered Pro copy |
+| [BoardUI](https://github.com/BoardUI/boardui) ([boardui.com](https://boardui.com/)) | MIT | Checked 2026-12-16. Free components only. Copy and change. Keep the notice |
+| [Componentry](https://github.com/harshjdhv/componentry) ([componentry.dev](https://componentry.dev/)) | MIT | Checked 2026-12-17. Motion components through the shadcn CLI (`npx shadcn@latest add @componentry/<name>`). Copy and change. Keep the notice |
+| [Space UI](https://github.com/usespaceui/ui) ([spaceui.one](https://spaceui.one/)), free components | MIT | Checked 2026-12-17. Use only the components in the MIT repo. The paid Pro tier is in section 8 |
+| [Skecher UI](https://github.com/CoDesign-Spa27/skecher-ui) ([skecher-ui.com](https://skecher-ui.com/)) | No licence file, so all rights are reserved | Checked 2026-12-17. Reference only |
+| [Planes](https://useplanes.com/) | Not found. A directory says a small free set and a $99 Pro licence | Checked 2026-12-17, not confirmed: the site did not answer. Reference only |
 
 ## 3. Animation and rendering libraries
 
@@ -121,6 +129,8 @@ The rules in `docs/ui-guidelines.md` section 4 still apply.
 | Kawaii Design text animations | No site or licence found |
 | Generated worlds and characters | Rule 1 |
 | ui.live | No licence terms. See `theme-plans/ASSET-CURATION-2026-11.md` (local) |
+| [uiarc-pro-reverse](https://github.com/WheatXie/uiarc-pro-reverse) | Do not use. It calls itself a reconstruction of UIArc's paid library. Use the MIT [UIArc](https://github.com/kuratlielia/uiarc) repo instead (2026-12-16) |
+| Space UI Pro ("All-Access" blocks and templates) | Do not use. It is paid, under the Space UI Commercial License Agreement (https://spaceui.one/license). The owner buys nothing (2026-12-17) |
 
 ## Adopted
 
