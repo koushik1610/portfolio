@@ -23,7 +23,7 @@
 [data-theme="orb"] .ath-video-wrap { position: absolute; inset: 0; z-index: 0; }
 [data-theme="orb"] .ath-video { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; }
 [data-theme="orb"] .ath-video-overlay { position: absolute; inset: 0; background: var(--color-veil); }
-[data-theme="orb"] .ath-hero-content { position: relative; z-index: 10; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter) var(--space-2xl); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-lg) var(--space-xl); }
+[data-theme="orb"] .ath-hero-content { position: relative; z-index: 10; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter) var(--space-3xl); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-lg) var(--space-xl); }
 [data-theme="orb"] .ath-headline { grid-column: 1 / -1; }
 [data-theme="orb"] .ath-headline { font-family: var(--font-display); font-size: var(--text-display); font-weight: 400; line-height: 1.08; letter-spacing: -0.025em; color: var(--color-ink); animation: ath-fade-rise 0.6s var(--ease-out) 0.7s both; }
 [data-theme="orb"] .ath-hero-desc { font-size: var(--text-body); line-height: 1.75; color: var(--color-ink-2); max-width: 580px; animation: ath-fade-rise 0.6s var(--ease-out) 0.94s both; }
@@ -157,21 +157,22 @@
   [data-theme="orb"] .ath-root * { animation: none; }
 }
 [data-theme="orb"] .ath-stat dd { margin: 0; }
-/* 2026-12-18 hero pass. The film switch sits on its own paper chip, so it
-   reads on any frame of the film. */
-[data-theme="orb"] .ath-film-switch { position: absolute; top: 7rem; right: max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter))); z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-rule); border-radius: 0; background: var(--color-bar); color: var(--color-ink); font: inherit; font-size: var(--text-body); cursor: pointer; transition: transform 160ms var(--ease-out); }
+/* 2026-12-18 hero pass. The film switch is a quiet text control under the
+   actions, on the calm scrim: muted at rest, full ink on focus or under a
+   fine pointer. */
+[data-theme="orb"] .ath-film-switch { position: absolute; bottom: var(--space-md); right: max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter))); z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-muted); font: inherit; font-size: var(--text-body); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; cursor: pointer; transition: color 160ms var(--ease-out), transform 160ms var(--ease-out); }
 [data-theme="orb"] .ath-film-switch:active { transform: scale(0.97); }
-[data-theme="orb"] .ath-film-switch:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+[data-theme="orb"] .ath-film-switch:focus-visible { color: var(--color-ink); outline: 2px solid var(--color-ink); outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
-  [data-theme="orb"] .ath-film-switch:hover { border-color: var(--color-ink); }
+  [data-theme="orb"] .ath-film-switch:hover { color: var(--color-ink); }
 }
 @media (max-width: 640px) {
-  /* The bottom padding clears the fixed section bar (about 72px) below the actions. */
-  [data-theme="orb"] .ath-hero { align-items: flex-end; padding: var(--space-3xl) 0 calc(var(--space-2xl) + 72px + env(safe-area-inset-bottom, 0px)); }
+  /* The bottom padding clears the fixed section bar (about 72px) and the film switch above it. */
+  [data-theme="orb"] .ath-hero { align-items: flex-end; padding: var(--space-3xl) 0 calc(var(--space-2xl) + 72px + var(--space-lg) + env(safe-area-inset-bottom, 0px)); }
   [data-theme="orb"] .ath-hero::before { inset: 25% 0 0; }
   [data-theme="orb"] .ath-hero-content { grid-template-columns: minmax(0, 1fr); padding: 0 var(--space-lg); }
   [data-theme="orb"] .th-cta-row { justify-content: flex-start; }
-  [data-theme="orb"] .ath-film-switch { top: 5.5rem; right: var(--space-lg); }
+  [data-theme="orb"] .ath-film-switch { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: auto; left: var(--space-lg); }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-theme="orb"] .ath-hero::after { animation: none; }
