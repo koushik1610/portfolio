@@ -1,5 +1,6 @@
 import "./styles.css";
 import { useState, type CSSProperties } from "react";
+import { Vault } from "@lucasmarkes/hairline/react";
 import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
@@ -84,6 +85,8 @@ export default function LabHero() {
 
         <section className="lb-own" aria-labelledby="lb-own-h">
           <h2 id="lb-own-h" className="lb-statement">{IDENTITY.method}</h2>
+          {/* The baseline's figure: a line vault from Hairline (MIT). Decoration only. */}
+          <Vault className="lb-vault" intensity={0.35} aria-hidden="true" />
           <div className="lb-own__base">
             <h3>{BASELINE.name}</h3>
             <p>{BASELINE.prose.medium}</p>

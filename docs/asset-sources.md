@@ -65,6 +65,7 @@ Use these for ideas only. Every entry is someone else's live site.
 | [OGL](https://github.com/oframe/ogl) | Unlicense | Small WebGL library for image and shader effects |
 | [GSAP](https://gsap.com/) | Standard "No Charge" License | Free, including ScrollTrigger, SplitText and Flip. The only prohibited use is a no-code animation builder that competes with Webflow. The owner allowed it again on 2026-12-12 |
 | [Lenis](https://lenis.darkroom.engineering/) | MIT | Smooth scroll. Used by most of the reference sites |
+| [Hairline](https://github.com/lucasmarkes/hairline) | MIT | 33 isometric line figures that react to the pointer. No dependencies. In use: 0.5.1, one `vault` figure in Lab (`components/layouts/lab/LabHero.tsx`). Owner approved the install 2026-12-15 |
 | [Motion](https://motion.dev/) | MIT | BUILD-SPEC removed it. Still removed: the 2026-12-12 allowance covers GSAP and Lenis only |
 | [Theatre.js](https://www.theatrejs.com/) | Apache-2.0 | Timeline editor for three.js scenes |
 | [curtains.js](https://www.curtainsjs.com/) | MIT | DOM images as WebGL planes |
@@ -139,3 +140,4 @@ The rules in `docs/ui-guidelines.md` section 4 still apply.
 | Contact and refresh icons | itshover | Apache-2.0 | `components/icons/SiteIcon.tsx` | `public/licenses/itshover.txt` |
 | GSAP 3.15.1 (core, timeline, SplitText, ScrollTrigger), npm package, owner allowed it 2026-12-12 | [GSAP](https://gsap.com/) | Standard "No Charge" License | `components/layouts/reveal/motion.ts` | `public/licenses/gsap.txt` |
 | Lenis 1.3.28, npm package, owner allowed it 2026-12-12 | [Lenis](https://lenis.darkroom.engineering/) | MIT | `components/layouts/reveal/motion.ts` | `public/licenses/lenis.txt` |
+| Hairline 0.5.1 (`vault` figure), npm package, owner approved it 2026-12-15 | [Hairline](https://github.com/lucasmarkes/hairline) | MIT | `components/layouts/lab/LabHero.tsx` | `public/licenses/hairline.txt` |

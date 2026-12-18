@@ -1,7 +1,7 @@
 /* Hallmark · shape: Lab (a specimen of particles turns slowly behind the name on a dark ground; short notes in mono sit at the right; below, the projects are filed as studies with area filters, then the method, one decision record, the career log and contact) · genre: atmospheric · theme: custom (owner approved 2026-12-13) · redesign: full · job: hire · idea: "a security researcher's notebook, open at the index" · vibe: "a dark lab index lit by its own specimen"
- * paper: #050507 near-black with a cold cast · accent: #b9aaff violet on the notes' labels, the Email control and the filter focus; the specimen carries the rest · display: IBM Plex Sans 300 for the name and heads · body: IBM Plex Sans · mono: IBM Plex Mono for notes, labels and dates only · hero: the specimen fills the screen; his name top left with the sentence as a mono note under it, three short notes at the right; contact is plain links in the bar, no buttons · nav: edge-aligned, overlaid, quiet · footer: his first name, stretched as it scrolls in, then a colophon line · imagery: the specimen (three.js points) and seven study plates made once from the shared project pictures as dot fields · signature: the specimen, and the studies index filtered by area
+ * paper: #050507 near-black with a cold cast · accent: #b9aaff violet on the notes' labels, the Email control and the filter focus; the specimen carries the rest · display: IBM Plex Sans 300 for the name and heads · body: IBM Plex Sans · mono: IBM Plex Mono for notes, labels and dates only · hero: the specimen fills the screen; his name top left with the sentence as a mono note under it, three short notes at the right; contact is plain links in the bar, no buttons · nav: edge-aligned, overlaid, quiet · footer: his first name, stretched as it scrolls in, then a colophon line · imagery: the specimen (three.js points) and seven study plates made once from the shared project pictures as dot fields, and one Hairline line vault (MIT) beside the baseline · signature: the specimen, and the studies index filtered by area
  * axes: dark/grotesque plus mono/cool · posture: open · contrast: pass (ink 17.2, muted 7.0, accent 9.9, accent-ink on accent 9.7) · fold: pass · v2.0.0
- * motion: three.js, one Points draw call: the specimen grows in over 2.2s, turns at 0.06 rad/s, breathes, and parts around a mouse pointer; it stops when off screen or when the tab is hidden; the hero name and notes rise once in order; the footer name stretches on scroll; reduced motion: one still frame of the specimen, words in place
+ * motion: three.js, one Points draw call: the specimen grows in over 2.2s, turns at 0.06 rad/s, breathes, and parts around a mouse pointer; it stops when off screen or when the tab is hidden; the vault turns its dial for a fine pointer only; the hero name and notes rise once in order; the footer name stretches on scroll; reduced motion: one still frame of the specimen, words in place
  * keyboard: skip link, KK, Studies, Decision, Career, Contact, Email me, Résumé, Ask an AI, Next theme, four area filters, the decision's disclosure, Email me, Résumé, three contact links, Copy email, four Ask links
  * references: MotionSites AXON (free design), studied from its public preview video; no code, prompt text or assets taken */
 /* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
@@ -72,7 +72,12 @@
 [data-theme="lab"] .lb-own, [data-theme="lab"] .lb-studies, [data-theme="lab"] .lb-decision, [data-theme="lab"] .lb-career, [data-theme="lab"] .lb-contact { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); box-sizing: content-box; }
 [data-theme="lab"] .lb-own { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-2xl) var(--gap-columns); padding-block: var(--section-gap-s) 0; }
 [data-theme="lab"] .lb-statement { grid-column: 1 / span 10; margin: 0; font-size: clamp(1.75rem, 2.2vw + 1rem, 3.25rem); font-weight: 300; line-height: 1.12; letter-spacing: -0.015em; }
-[data-theme="lab"] .lb-own__base { grid-column: 5 / -1; display: grid; gap: var(--space-md); }
+[data-theme="lab"] .lb-own__base { grid-column: 5 / -1; grid-row: 2; display: grid; gap: var(--space-md); }
+/* The vault: a small line figure beside the baseline, in the page's greys, not the accent. It answers only a fine pointer, and holds still under reduced motion. */
+[data-theme="lab"] .lb-vault { grid-column: 1 / span 3; grid-row: 2; align-self: start; width: 100%; max-width: 240px; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-theme="lab"] .lb-vault { pointer-events: auto; }
+}
 [data-theme="lab"] .lb-own__base h3 { margin: 0; font-size: var(--text-title); font-weight: 500; }
 [data-theme="lab"] .lb-own__base > p { margin: 0; max-width: 62ch; color: var(--color-ink-2); }
 [data-theme="lab"] .lb-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); margin: var(--space-lg) 0 0; padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
@@ -166,6 +171,9 @@
   [data-theme="lab"] .lb-specimen::after { background: linear-gradient(to bottom, var(--color-scrim) 0%, transparent 26%), linear-gradient(to top, var(--color-scrim) 0%, transparent 42%); }
   [data-theme="lab"] .lb-notes--hero { grid-column: 1 / -1; grid-row: 3; align-self: end; justify-self: start; max-width: 40ch; gap: var(--space-sm); }
   [data-theme="lab"] .lb-statement, [data-theme="lab"] .lb-own__base { grid-column: 1 / -1; }
+  [data-theme="lab"] .lb-own__base { grid-row: auto; }
+  /* One column leaves nothing for the vault to sit beside. */
+  [data-theme="lab"] .lb-vault { display: none; }
   [data-theme="lab"] .lb-rail { grid-column: 1 / -1; position: static; }
   [data-theme="lab"] .lb-index { grid-column: 1 / -1; }
   [data-theme="lab"] .lb-decision__lead, [data-theme="lab"] .lb-decision__body { grid-column: 1 / -1; }
