@@ -87,8 +87,13 @@ export default function RevealHero() {
             </div>
           </div>
           <div className="rv-hud" data-rv="hud">
-            <p className="rv-lede" data-rv="say">{IDENTITY.lede}</p>
-            <button type="button" className="rv-grade" data-rv="say" aria-pressed={mono} onClick={() => setMono((m) => !m)}>Black and white</button>
+            {/* The entrance moves this wrapper, not the switch: the switch has its
+                own CSS transition on transform, and GSAP misreads a transform
+                that is in transition. */}
+            <div className="rv-hud__lead" data-rv="say">
+              <p className="rv-lede">{IDENTITY.lede}</p>
+              <button type="button" className="rv-grade" aria-pressed={mono} onClick={() => setMono((m) => !m)}>Black and white</button>
+            </div>
             <p className="rv-proof" data-rv="say">
               <span className="rv-proof__fig">{PROOF.value} {PROOF.label}</span>
               <span>{PROOF.context}</span>
