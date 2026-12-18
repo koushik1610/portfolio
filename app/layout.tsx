@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { fontVariables } from "@/lib/fonts";
 import { rotationScript } from "@/lib/rotation";
 import { CONTACT, IDENTITY } from "@/lib/profile";
-import { SITE_DESCRIPTION } from "@/lib/stats";
 import ThemeApplier from "@/components/ThemeApplier";
 /* Token files load statically and are each scoped to their own data-theme, so
    colours resolve the instant the attribute is set, before any theme chunk
@@ -14,22 +13,10 @@ import "@/components/layouts/lab/tokens.css";
 import "./resume/tokens.css";
 import "./globals.css";
 
-const TITLE = "Koushik Kotamraju, Principal Security Engineer";
-const DESCRIPTION = SITE_DESCRIPTION;
-
+/* Shared by every route. Each indexed route sets its own title, description,
+   canonical and social card through lib/meta.ts. */
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    url: "https://koushik.io",
-    siteName: "koushik.io",
-    locale: "en_US",
-    type: "website",
-    images: [{ url: "https://koushik.io/og.jpg", width: 1200, height: 630, alt: "Koushik Kotamraju, Principal Security Engineer at Yahoo" }],
-  },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["https://koushik.io/og.jpg"] },
+  title: "Koushik Kotamraju, Principal Security Engineer",
   robots: { index: true, follow: true },
   metadataBase: new URL("https://koushik.io"),
 };
