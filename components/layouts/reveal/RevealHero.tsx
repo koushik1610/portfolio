@@ -1,10 +1,9 @@
 import "./styles.css";
-import { useLayoutEffect, useRef } from "react";
-import { IDENTITY, PORTRAITS, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
+import { useLayoutEffect, useRef, useState } from "react";
+import { IDENTITY, EMAIL_HREF, PORTRAITS, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
-import { BigName } from "@/components/layouts/_shared/BigName";
 import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 import { startReveal } from "./motion";
@@ -27,9 +26,15 @@ const [FIRST, LAST] = IDENTITY.name.split(" ");
    The project pictures under /reveal/work are the shared set in two tones. */
 const PHOTO = { ...PORTRAITS.photo, src: "/reveal/hero-photo.webp", width: 1448, height: 2172 };
 const SUBJECT = { src: "/reveal/hero-subject.webp", width: 1448, height: 2172 };
+/* Headings end without a period; the same sentence keeps its period where
+   other themes run it as prose. */
+const STATEMENT = IDENTITY.method.replace(/\.$/, "");
 
 export default function RevealHero() {
   const root = useRef<HTMLDivElement>(null);
+  /* The media switch: the same photograph in colour or in black and white.
+     Both planes take the same grade, so they stay in register. */
+  const [mono, setMono] = useState(false);
   useLayoutEffect(() => (root.current ? startReveal(root.current) : undefined), []);
 
   return (
@@ -44,6 +49,7 @@ export default function RevealHero() {
           <a href="#rv-contact">Contact</a>
         </nav>
         <div className="rv-bar__end">
+          <a className="rv-bar__email" href={EMAIL_HREF}>Email me</a>
           <a className="sc-askjump" href="#rv-ask">Ask an AI</a>
           <NextThemeButton />
         </div>
@@ -55,7 +61,7 @@ export default function RevealHero() {
             not a GSAP pin: a pin moves the hero in the DOM, which drops the
             focus that "Next theme" puts on the h1. */}
         <div className="rv-stage" data-rv="stage">
-        <section className="rv-hero" data-rv="hero">
+        <section className="rv-hero" data-rv="hero" data-grade={mono ? "mono" : undefined}>
           {/* Three planes, back to front: the photograph, the name, and the
               person cut from the same photograph. Each plane moves at its own
               speed, so the name sits inside the picture rather than on it. */}
@@ -82,7 +88,7 @@ export default function RevealHero() {
           </div>
           <div className="rv-hud" data-rv="hud">
             <p className="rv-lede" data-rv="say">{IDENTITY.lede}</p>
-            <p className="rv-cue" data-rv="say" aria-hidden="true">Scroll</p>
+            <button type="button" className="rv-grade" data-rv="say" aria-pressed={mono} onClick={() => setMono((m) => !m)}>Black and white</button>
             <p className="rv-proof" data-rv="say">
               <span className="rv-proof__fig">{PROOF.value} {PROOF.label}</span>
               <span>{PROOF.context}</span>
@@ -92,22 +98,6 @@ export default function RevealHero() {
         </div>
 
         <div className="rv-sheet">
-          <section className="rv-own" aria-labelledby="rv-own-h">
-            <h2 id="rv-own-h" className="rv-statement">{IDENTITY.method}</h2>
-            <div className="rv-own__base">
-              <h3>{BASELINE.name}</h3>
-              <p>{BASELINE.prose.medium}</p>
-              <dl className="rv-figures">
-                {FIGURES.map((s) => (
-                  <div key={s.label}>
-                    <dt>{s.label}</dt>
-                    <dd><span className="rv-figures__n">{s.value}</span> {s.context}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </section>
-
           <section id="rv-work" className="rv-work" aria-labelledby="rv-work-h">
             <h2 id="rv-work-h">The work</h2>
             <ol className="rv-index">
@@ -123,6 +113,22 @@ export default function RevealHero() {
                 </li>
               ))}
             </ol>
+          </section>
+
+          <section className="rv-own" aria-labelledby="rv-own-h">
+            <h2 id="rv-own-h" className="rv-statement">{STATEMENT}</h2>
+            <div className="rv-own__base">
+              <h3>{BASELINE.name}</h3>
+              <p>{BASELINE.prose.medium}</p>
+              <dl className="rv-figures">
+                {FIGURES.map((s) => (
+                  <div key={s.label}>
+                    <dt>{s.label}</dt>
+                    <dd><span className="rv-figures__n">{s.value}</span> {s.context}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </section>
 
           <section id="rv-decision" className="rv-decision" aria-labelledby="rv-decision-h">
@@ -181,7 +187,6 @@ export default function RevealHero() {
       </main>
 
       <footer className="rv-footer">
-        <BigName name={FIRST} className="rv-big" />
         <div className="rv-footer__line"><p>{IDENTITY.name}</p><p>{CONTENT_REVISION.label}</p></div>
       </footer>
     </div>
