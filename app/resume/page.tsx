@@ -2,14 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { basics, summary, jobs, projects, skills, education, certs } from "@/lib/resume";
 import { CONTACT } from "@/lib/profile";
-import { SITE_DESCRIPTION } from "@/lib/stats";
+import { pageMeta } from "@/lib/meta";
 import PrintButton from "./PrintButton";
 import "./resume.css";
 
-export const metadata: Metadata = {
-  title: "Résumé, Koushik Kotamraju",
-  description: SITE_DESCRIPTION,
-};
+/* The summary's first sentence is the page's own opening line, so the
+   description cannot drift from what the sheet says. */
+const OPENING = summary.split(". ")[0];
+
+export const metadata: Metadata = pageMeta({
+  title: `Résumé, ${basics.name}, ${basics.label}`,
+  description: `Résumé of ${basics.name}, ${OPENING.charAt(0).toLowerCase()}${OPENING.slice(1)}. Experience, skills and certifications.`,
+  path: "/resume/",
+});
 
 /* One neutral, print-first sheet shared by every theme. Content is generated
    from the Ascend master (lib/resume.ts); this file only lays it out. The

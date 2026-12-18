@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { RETIRED_SLUGS, THEME_SLUGS, isThemeSlug } from "@/lib/themes";
+import { RETIRED_SLUGS, THEME_SLUGS, isThemeSlug, themeBySlug } from "@/lib/themes";
+import { IDENTITY } from "@/lib/profile";
+import { pageMeta } from "@/lib/meta";
 import Hero from "@/components/Hero";
 
 type Params = { params: Promise<{ name: string }> };
@@ -18,7 +20,19 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { name } = await params;
-  return isRetired(name) ? { title: "Theme retired", robots: { index: false } } : {};
+  if (isRetired(name)) {
+    return { title: "Theme retired", description: "This theme has retired. The home page shows the current one.", robots: { index: false } };
+  }
+  if (!isThemeSlug(name)) return {};
+  /* The same page as home in another theme: its own title and description,
+     with the canonical on home so the two do not split ranking. */
+  const theme = themeBySlug(name);
+  return pageMeta({
+    title: `${IDENTITY.name}, ${theme.name} theme`,
+    description: `The ${theme.name} theme of koushik.io. ${IDENTITY.lede.replace(/\u00a0/g, " ")}`,
+    path: `/theme/${name}/`,
+    canonical: "/",
+  });
 }
 
 export default async function ThemePage({ params }: Params) {

@@ -155,6 +155,6 @@ export const SR_SUMMARY =
   `He has led ${S.securityReviews.value} cloud security architecture reviews, and earlier led infrastructure and security teams of up to ${S.teamLed.value} engineers at CYR3CON. ` +
   "He is open to Principal and Staff security engineering roles and to cloud security management.";
 
-/** The meta description, used by the home page and the résumé. */
+/** The home page meta description. Other routes set their own in app/. */
 export const SITE_DESCRIPTION =
   `Principal security engineer at Yahoo. Owns the AWS security baseline, with ${S.signatures.value} detections across ${S.awsDetectionScope.value} accounts, and builds security controls for AI agents.`;
