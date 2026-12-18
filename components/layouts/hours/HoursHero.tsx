@@ -1,7 +1,7 @@
 import "./styles.css";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
-import { IDENTITY, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
+import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
 import { DAYPARTS, daypartOf, type Daypart } from "@/lib/daypart";
 import { withViewTransition } from "@/lib/rotation";
@@ -186,8 +186,9 @@ export default function HoursHero() {
           <div className="hr-hero__text">
             <h1 id="hr-name" className="hr-name">{IDENTITY.name}</h1>
             <p className="hr-lede">{IDENTITY.lede}</p>
-            <p className="hr-proof"><span className="hr-num">{FIGURES[1].value}</span> {FIGURES[1].label} across <span className="hr-num">{FIGURES[0].value}</span> {FIGURES[0].label}</p>
-            <CtaRow />
+            <p className="hr-proof"><span className="hr-num">{FIGURES[1].value}</span> {FIGURES[1].label} across <span className="hr-num">{FIGURES[0].value}</span> {FIGURES[0].label}. The <a href="/resume/">résumé</a> has the rest.</p>
+            {/* One action in the hero. Résumé is the link above, and both sit together again in Write to me. */}
+            <a className="th-btn th-btn--primary" href={EMAIL_HREF}>Email me</a>
           </div>
           <Plate {...clock} />
         </section>

@@ -1,4 +1,4 @@
-/* hours tokens: the owner's ink sketch on its own warm paper. By day the page is that paper, so the drawing sits in it with no edge. In the evening the light drops and the sheet shows against a dimmer page. At night the page goes dark and the sheet stays lit. One face, EB Garamond, and one accent, a Prussian-blue ink on the Email control. lib/daypart.ts sets data-daypart before first paint. */
+/* hours tokens: the owner's ink sketch on its own warm paper. By day the page is that paper, so the drawing sits in it with no edge. In the evening the light drops and the sheet shows against a dimmer page. At night the page goes dark and the sheet stays lit. One face, EB Garamond. The Email control takes two of the sketch's own colours: its dark wash by day and in the evening, and the light centre of its paper at night. lib/daypart.ts sets data-daypart before first paint. */
 :root[data-theme="hours"] {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
@@ -11,7 +11,7 @@
   --color-sheet: #ede6d7;
   --color-paper: #ede6d7; --color-paper-2: #e4dccb; --color-ink: #17140f; --color-ink-2: #3a342b; --color-muted: #5f574a;
   --color-rule: rgb(23 20 15 / 0.16); --color-rule-strong: rgb(23 20 15 / 0.55);
-  --color-accent: #1e3a5c; --color-accent-ink: #ede6d7; --color-focus: #1e3a5c;
+  --color-accent: #2b2721; --color-accent-ink: #ede6d7; --color-focus: #17140f;
   --font-display: var(--nf-eb-garamond), "EB Garamond", Garamond, ui-serif, Georgia, serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
   --radius-card: 0px; --radius-pill: 0px; --rule-hair: 1px; --tracking-display: -0.01em; --display-weight: 400;
 }
@@ -23,5 +23,5 @@
   color-scheme: dark;
   --color-paper: #12110f; --color-paper-2: #1b1a17; --color-ink: #ece5d6; --color-ink-2: #cfc7b6; --color-muted: #a29a8b;
   --color-rule: rgb(236 229 214 / 0.16); --color-rule-strong: rgb(236 229 214 / 0.5);
-  --color-accent: #a8c0e2; --color-accent-ink: #12110f; --color-focus: #a8c0e2;
+  --color-accent: #f1ece0; --color-accent-ink: #12110f; --color-focus: #ece5d6;
 }
