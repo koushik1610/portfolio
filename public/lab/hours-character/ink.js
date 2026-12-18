@@ -210,14 +210,21 @@ function load(points, { width, fingers = 3, slashes = 2, tail = 0, cls = "k" }) 
     run.push([last[0] + (last[0] - prev[0]) * 2.5, last[1] + (last[1] - prev[1]) * 2.5]);
     out += brush(run, { width: width * 0.3, count: 6, dry: 0.55, split: 0.6, ink: 0.9, cls });
   }
+  /* Paper slashes, each its own cut: some long and drifting across the
+     mass, some short nicks in from an edge, at a spread of angles. */
   for (let k = 0; k < slashes; k++) {
-    const u = (rand() - 0.5) * 0.7;
-    const drift = (rand() < 0.5 ? -1 : 1) * (0.25 + rand() * 0.4);
-    const i0 = Math.floor(n * (0.12 + rand() * 0.3));
-    const i1 = Math.min(n - 1, i0 + Math.floor(n * (0.3 + rand() * 0.3)));
-    const run = offsetRun(line, norm, i0, i1, (t) => width * 0.5 * lerp(u, u + drift, t * t));
-    const w = Math.max(1.6, width * (0.05 + rand() * 0.04));
-    out += gesture(run, [0.4, w, w * 0.7, 0.3], { cls: "neg", taper: [w * 4, w * 8] });
+    const nick = rand() < 0.35;
+    const u = nick ? (rand() < 0.5 ? -0.5 : 0.5) : (rand() - 0.5) * 0.8;
+    const drift = nick ? -Math.sign(u) * (0.15 + rand() * 0.35) : (rand() - 0.5) * 1.6;
+    const bend = 0.5 + rand() * 2;
+    const len = nick ? 0.06 + rand() * 0.14 : 0.15 + rand() * 0.55;
+    const i0 = Math.floor(n * (0.08 + rand() * (0.85 - len) * 0.7));
+    const i1 = Math.min(n - 1, i0 + Math.max(4, Math.floor(n * len)));
+    const run = offsetRun(line, norm, i0, i1, (t) => width * 0.5 * lerp(u, u + drift, t ** bend));
+    if (run.length < 2) continue;
+    const w = Math.max(1.2, width * (nick ? 0.04 + rand() * 0.05 : 0.025 + rand() * 0.08));
+    const head = rand();
+    out += gesture(run, [0.4 + head * w * 0.6, w, w * (0.4 + rand() * 0.5), 0.3], { cls: "neg", taper: [w * (1 + head * 4), w * (4 + rand() * 8)] });
   }
   return out;
 }
@@ -243,7 +250,7 @@ const gapLine = (points) => inkPath("neg", outlinePath(getStroke(points, { size:
 
 /* ---- the figure; it faces left and (0, 0) is the chin ---- */
 
-const HEAD_SCALE = 0.5;
+const HEAD_SCALE = 0.6;
 const HEAD = {
   /* profile in a 100-unit grid: forehead, nose, the beard bulk on the jaw, a tight skull */
   skin: [[14, 40], [10, 16], [2, 8], [-9, 2], [-14, -8], [-12, -18], [-14, -25], [-10, -31], [-20, -38], [-13, -46], [-10, -53], [-14, -60], [-12, -74], [-4, -84], [30, -90], [50, -78], [52, -62], [46, -44], [38, -30], [42, 40]],
@@ -289,9 +296,9 @@ const endAngle = (bones) => {
 function arm(bones, { point = false } = {}) {
   const [s, e] = bones;
   const at = [s[0] + (e[0] - s[0]) * 0.55, s[1] + (e[1] - s[1]) * 0.55];
-  return gesture(bones, point ? [24, 18, 12, 1] : [24, 18, 15, 12], { taper: point ? [0, 30] : [0, 0] })
+  return gesture(bones, point ? [30, 24, 15, 1] : [30, 24, 19, 15], { taper: point ? [0, 30] : [0, 0] })
     + (point ? "" : mitten(bones.at(-1), endAngle(bones)))
-    + gapLine(transformPoints([[-12, 0], [12, 0]], at, endAngle([s, e]) + Math.PI / 2));
+    + gapLine(transformPoints([[-14, 0], [14, 0]], at, endAngle([s, e]) + Math.PI / 2));
 }
 
 function shoe(at, angle, dir = -1) {
@@ -301,34 +308,44 @@ function shoe(at, angle, dir = -1) {
 
 /* A leg in jeans. A foot of { point: true } stretches the toe to a point. */
 function leg(bones, foot) {
+  const jean = (w) => gesture(bones, w, { cls: "k" }) + gesture(bones, w.map((x) => x * 0.62), { cls: "jean" });
   if (foot.point) {
-    return gesture(bones, [38, 30, 22, 14], { cls: "jean" })
-      + gesture([bones.at(-1), foot.at, foot.tip], [14, 12, 1], { taper: [0, 26] });
+    return jean([48, 40, 30, 18])
+      + gesture([bones.at(-1), foot.at, foot.tip], [17, 14, 1], { taper: [0, 26] });
   }
-  return gesture(bones, [38, 30, 24, 19], { cls: "jean" }) + shoe(foot.at, foot.angle, foot.dir);
+  return jean([48, 40, 31, 24]) + shoe(foot.at, foot.angle, foot.dir);
+}
+
+/* The tee: the torso shrunk toward its middle and nudged to the chest side,
+   so a heavy ink rim stays on the back and a thin one on the front. */
+function tee(torso) {
+  const cx = torso.reduce((a, p) => a + p[0], 0) / torso.length;
+  const cy = torso.reduce((a, p) => a + p[1], 0) / torso.length;
+  return torso.map(([x, y]) => [cx + (x - cx) * 0.64 - 8, cy + (y - cy) * 0.84 - 2]);
 }
 
 /* far limbs, jeans, the shirt, near limbs, the head, the hem gap, a dry back edge */
 function figure({ far, legs, torso, hem, near, rot = 0, wind = 1, back }) {
   return far.join("") + legs.join("")
-    + inkPath("k", blob(torso)) + gapLine(hem)
+    + inkPath("k", blob(torso)) + inkPath("tee", blob(tee(torso))) + gapLine(hem)
     + near.join("") + head([0, 0], rot, wind)
     + gesture(back, [6, 12, 8, 1], { taper: [10, 30] });
 }
 
 const POSES = {
-  /* leaning in to the laptop: the back rounds, the hips sit under it, hands on the keys */
+  /* at the laptop: hips back in the seat, the back rounds, shoulders forward,
+     the near forearm on the keys, the far hand resting on the desk edge */
   seated: () => figure({
-    far: [arm([[16, 30], [0, 76], [-46, 58]])],
+    far: [arm([[26, 34], [16, 90], [-40, 84]])],
     legs: [
-      leg([[30, 130], [-56, 140], [-52, 222]], { at: [-52, 226], angle: 0 }),
-      leg([[18, 126], [-70, 132], [-76, 220]], { at: [-76, 225], angle: 0 }),
+      leg([[44, 132], [-56, 142], [-60, 224]], { at: [-60, 228], angle: 0 }),
+      leg([[30, 128], [-44, 136], [-18, 212]], { at: [-16, 216], angle: 0.5 }),
     ],
-    torso: [[-6, 10], [-14, 30], [-6, 64], [0, 100], [6, 134], [40, 140], [48, 104], [46, 62], [34, 26], [16, 8]],
-    hem: [[4, 130], [24, 136], [44, 132]],
-    near: [arm([[6, 32], [-8, 82], [-58, 64]])],
-    rot: 14,
-    back: [[34, 24], [48, 66], [44, 124]],
+    torso: [[2, 10], [-14, 32], [-14, 66], [-2, 102], [8, 138], [58, 146], [74, 110], [72, 62], [56, 22], [28, 2]],
+    hem: [[8, 132], [36, 140], [60, 138]],
+    near: [arm([[10, 38], [8, 96], [-58, 84]])],
+    rot: -6,
+    back: [[54, 18], [74, 64], [70, 128]],
   }),
   /* tipped over, one arm thrown up, the legs trailing, hair blown up */
   falling: () => figure({
@@ -364,14 +381,19 @@ const place = (x, y, s, r, body, cls) => `<g class="who ${cls}" transform="trans
 const rag = (body) => `<g filter="url(#ink-rag)">${body}</g>`;
 
 const SCENES = {
-  /* one tall loose window stroke; desk and chair as one loaded mass under the figure */
+  /* a plain desk: flat top, two legs, a laptop on it; an office chair; one window stroke */
   morning: () => rag(
-    load([[700, 110], [692, 300], [682, 470]], { width: 16, fingers: 2, slashes: 1, tail: 2 })
-    + load([[240, 580], [330, 550], [470, 544], [556, 548], [626, 592], [684, 612], [722, 676]], { width: 30, fingers: 4, slashes: 3, tail: 1 })
-    + load([[300, 566], [282, 620], [262, 676]], { width: 22, fingers: 2, slashes: 1 })
-    + load([[476, 538], [462, 502], [452, 474]], { width: 12, fingers: 0, slashes: 0 })
-    + pen([[200, 664], [380, 656], [560, 666], [800, 658]], 3))
-    + place(606, 490, 0.8, -9, POSES.seated(), "who--seated"),
+    load([[688, 120], [684, 280], [678, 420]], { width: 14, fingers: 2, slashes: 2, tail: 2 })
+    + load([[296, 562], [420, 557], [520, 558], [596, 562]], { width: 24, fingers: 3, slashes: 3, tail: 1 })
+    + load([[318, 566], [316, 630], [312, 684]], { width: 13, fingers: 2, slashes: 1 })
+    + load([[478, 568], [480, 630], [484, 684]], { width: 12, fingers: 2, slashes: 1 })
+    + load([[470, 550], [512, 549], [560, 551]], { width: 8, fingers: 0, slashes: 0 })
+    + load([[478, 548], [466, 510], [454, 476]], { width: 14, fingers: 0, slashes: 0 })
+    + load([[684, 512], [690, 560], [678, 604], [636, 606], [588, 602]], { width: 16, fingers: 2, slashes: 2 })
+    + load([[630, 612], [631, 646], [632, 672]], { width: 9, fingers: 0, slashes: 0 })
+    + load([[586, 680], [632, 674], [682, 682]], { width: 10, fingers: 2, slashes: 0 })
+    + pen([[200, 690], [380, 684], [560, 692], [800, 686]], 3))
+    + place(588, 488, 0.82, -10, POSES.seated(), "who--seated"),
 
   /* big curved wind sweeps through an open sky */
   falling: () => rag(
@@ -402,8 +424,12 @@ const SCENES = {
     + place(470, 542, 0.8, 0, POSES.landing(), "who--landing"),
 };
 
+/* each scene starts its own seed, so redrawing one leaves the others as they were */
+const SEEDS = { morning: 11, falling: 211, landing: 411 };
+
 for (const svg of document.querySelectorAll("svg[data-scene]")) {
   const draw = SCENES[svg.dataset.scene];
   if (!draw) throw new Error(`hours-character: no scene named "${svg.dataset.scene}"`);
+  strokeSeed = SEEDS[svg.dataset.scene];
   svg.innerHTML = draw();
 }
