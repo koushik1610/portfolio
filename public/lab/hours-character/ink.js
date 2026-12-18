@@ -410,7 +410,7 @@ const SCENES = {
     + `<g filter="url(#ink-wash)">`
     + brush([[-20, 200], [400, 186], [1020, 210]], { width: 60, count: 10, dry: 0.2, split: 0.2, ink: 0.12 })
     + `</g>`
-    + `<circle class="moon" cx="700" cy="270" r="34"/>`
+    + `<circle class="moon" cx="636" cy="262" r="34"/>`
     + rag(
       load([[340, 742], [380, 800], [430, 870], [470, 930]], { width: 48, fingers: 3, slashes: 2 })
       + load([[360, 708], [470, 740], [580, 800], [660, 860]], { width: 64, fingers: 4, slashes: 3 })
