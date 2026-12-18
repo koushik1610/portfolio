@@ -43,9 +43,19 @@ const instrumentSerif = localFont({
   ],
   variable: "--nf-instrument-serif",
 });
+/* hours, one book face for everything. */
+const ebGaramond = localFont({
+  display: "swap",
+  preload: false,
+  src: [
+    { path: "../public/fonts/EBGaramond-400.woff2", weight: "400" },
+    { path: "../public/fonts/EBGaramond-700.woff2", weight: "700" },
+  ],
+  variable: "--nf-eb-garamond",
+});
 const geist = localFont({ display: "swap", preload: false, src: "../public/fonts/Geist-var.woff2", weight: "100 900", variable: "--nf-geist" });
 
 /** All font variable classes, for <html className>. */
 export const fontVariables = [
-  plexSans, plexMono, familjen, instrumentSerif, geist,
+  plexSans, plexMono, familjen, instrumentSerif, ebGaramond, geist,
 ].map((f) => f.variable).join(" ");

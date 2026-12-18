@@ -11,7 +11,8 @@
    4. Every theme renders a published decision record (through the throwing
       decisionById, so a held or missing record fails loudly), the CTA row, the
       site controls, and the SrSummary (the council's per-theme content contract).
-   5. Every theme's tokens.css is one block scoped to :root[data-theme="<slug>"].
+   5. Every theme's tokens.css is one block scoped to :root[data-theme="<slug>"],
+      plus optional blocks for :root[data-theme="<slug>"][data-daypart="<part>"].
    6. Every --nf-* face a tokens.css names is registered in lib/fonts.ts. */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -87,7 +88,13 @@ for (const slug of slugs) {
   else {
     const tok = readFileSync(tokPath, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const sels = [...tok.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim());
-    for (const sel of sels) if (sel !== `:root[data-theme="${slug}"]`) errors.push(`${slug}/tokens.css: block not scoped to :root[data-theme="${slug}"]: ${sel.slice(0, 60)}`);
+    // A theme that follows the visitor's clock may add a block per daypart
+    // (lib/daypart.ts). The first block is still the plain scope.
+    const daypart = new RegExp(`^:root\\[data-theme="${slug}"\\]\\[data-daypart="[a-z]+"\\]$`);
+    sels.forEach((sel, i) => {
+      if (sel === `:root[data-theme="${slug}"]` || (i > 0 && daypart.test(sel))) return;
+      errors.push(`${slug}/tokens.css: block not scoped to :root[data-theme="${slug}"]: ${sel.slice(0, 60)}`);
+    });
     // 6. Every self-hosted face a theme names must be registered in lib/fonts.ts,
     //    or the var() falls through to the system fallback without an error.
     for (const m of tok.matchAll(/var\((--nf-[a-z0-9-]+)\)/g)) {
