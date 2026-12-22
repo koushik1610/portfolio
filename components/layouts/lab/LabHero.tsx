@@ -5,7 +5,6 @@ import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABIL
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
-import { BigName } from "@/components/layouts/_shared/BigName";
 import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 import { Specimen } from "./Specimen";
@@ -19,7 +18,9 @@ import { Specimen } from "./Specimen";
 const DECISION = decisionById("d-01");
 const BASELINE = projectById("baseline");
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
-const [FIRST] = IDENTITY.name.split(" ");
+/* Headings end without a period; the same sentence keeps its period where
+   other themes run it as prose. */
+const STATEMENT = IDENTITY.method.replace(/\.$/, "");
 
 /* The areas a study is filed under. This is the theme's index, not a claim:
    each tag restates what the project's own entry in lib/profile.ts says it
@@ -69,7 +70,6 @@ export default function LabHero() {
 
       <main {...skipTarget("lab-main")}>
         <section className="lb-hero" aria-labelledby="lb-name">
-          <Specimen />
           <div className="lb-hero__copy">
             <h1 id="lb-name" className="lb-name lb-in" style={at(0)}>{IDENTITY.name}</h1>
             <dl className="lb-notes lb-notes--lede">
@@ -77,14 +77,13 @@ export default function LabHero() {
             </dl>
           </div>
           <dl className="lb-notes lb-notes--hero">
-            <div className="lb-in" style={at(4)}><dt>scope</dt><dd>{FIGURES[0].value} {FIGURES[0].label}, {FIGURES[1].value} {FIGURES[1].label}</dd></div>
-            <div className="lb-in" style={at(5)}><dt>rule</dt><dd>{IDENTITY.hook}</dd></div>
-            <div className="lb-in" style={at(6)}><dt>open to</dt><dd>{AVAILABILITY}</dd></div>
+            <div className="lb-in" style={at(2)}><dt>scope</dt><dd>{FIGURES[0].value} {FIGURES[0].label}, {FIGURES[1].value} {FIGURES[1].label}</dd></div>
           </dl>
+          <Specimen />
         </section>
 
         <section className="lb-own" aria-labelledby="lb-own-h">
-          <h2 id="lb-own-h" className="lb-statement">{IDENTITY.method}</h2>
+          <h2 id="lb-own-h" className="lb-statement">{STATEMENT}</h2>
           {/* The baseline's figure: a line vault from Hairline (MIT). Decoration only. */}
           <Vault className="lb-vault" intensity={0.35} aria-hidden="true" />
           <div className="lb-own__base">
@@ -97,6 +96,10 @@ export default function LabHero() {
                   <dd>{s.context}</dd>
                 </div>
               ))}
+            </dl>
+            <dl className="lb-notes lb-notes--own">
+              <div><dt>rule</dt><dd>{IDENTITY.hook}</dd></div>
+              <div><dt>open to</dt><dd>{AVAILABILITY.replace(/^Open to /, "")}</dd></div>
             </dl>
           </div>
         </section>
@@ -124,12 +127,10 @@ export default function LabHero() {
                     <img src={`/lab/work/${s.id}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" />
                   </div>
                   <div className="lb-study__text">
-                    <div className="lb-study__head">
-                      <h3>{s.name}</h3>
-                      <p className="lb-study__areas">{s.areas.map((a) => AREAS[a]).join(", ")}</p>
-                    </div>
+                    <h3>{s.name}</h3>
                     <p className="lb-study__why"><strong>{s.why.wrong}</strong> {s.why.mattered}</p>
                     <dl className="lb-notes lb-notes--study">
+                      <div><dt>area</dt><dd>{s.areas.map((a) => AREAS[a]).join(", ")}</dd></div>
                       <div><dt>status</dt><dd>{STATUS_LABEL[s.status]}</dd></div>
                       {s.stat ? <div><dt>figure</dt><dd>{s.stat.value} {s.statLabel ?? s.stat.label}</dd></div> : null}
                       {s.caveat ? <div><dt>caveat</dt><dd>{s.caveat}</dd></div> : null}
@@ -201,8 +202,7 @@ export default function LabHero() {
       </main>
 
       <footer className="lb-footer">
-        <BigName name={FIRST} className="lb-big" />
-        <div className="lb-footer__line"><p>{IDENTITY.name}</p><p>{CONTENT_REVISION.label}</p></div>
+        <div className="lb-footer__line"><p className="lb-footer__name">{IDENTITY.name}</p><p>{CONTENT_REVISION.label}</p></div>
       </footer>
     </div>
   );

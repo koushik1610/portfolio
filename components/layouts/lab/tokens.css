@@ -1,9 +1,10 @@
-/* lab tokens: a dark research index. Near-black with a cold cast, pale ink, one violet for the notes' labels and the Email control. The particles take their two colours from here. */
+/* lab tokens: a dark research index. Near-black with a cold cast, pale ink, one violet for the Email control and focus. The particles take their two colours from here.
+   Type: four sizes on the page (the name, section, title, body). The shared scale names all point at one of the four. */
 :root[data-theme="lab"] {
   color-scheme: dark;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.1875rem; --text-xl: 1.5rem; --text-2xl: 2rem; --text-3xl: 2.75rem;
-  --text-display: clamp(3rem, 7.2vw, 7.25rem); --text-section: clamp(2rem, 2.6vw + 1rem, 3.5rem); --text-title: clamp(1.125rem, 0.5vw + 1rem, 1.375rem); --text-lead: clamp(1.0625rem, 0.4vw + 0.95rem, 1.25rem);
+  --text-display: clamp(2.6875rem, 4.6vw, 4.5rem); --text-section: clamp(1.75rem, 1.6vw + 1.25rem, 2.75rem); --text-title: clamp(1.25rem, 0.3vw + 1.125rem, 1.375rem); --text-body: 1rem;
+  --text-xs: var(--text-body); --text-sm: var(--text-body); --text-md: var(--text-body); --text-lg: var(--text-body); --text-lead: var(--text-body); --text-xl: var(--text-title); --text-2xl: var(--text-section); --text-3xl: var(--text-section);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 200ms; --dur-long: 420ms;
   --container: 1360px; --gutter: 32px; --gap-columns: 32px; --section-gap-s: 112px; --section-gap: 160px; --section-gap-l: 200px;
