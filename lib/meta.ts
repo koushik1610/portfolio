@@ -27,7 +27,8 @@ export function pageMeta({ title, description, path, canonical = path }: PageMet
     openGraph: {
       title,
       description,
-      url: path,
+      /* The canonical, so a share and a search result name the same URL. */
+      url: canonical,
       siteName: "koushik.io",
       locale: "en_US",
       type: "website",

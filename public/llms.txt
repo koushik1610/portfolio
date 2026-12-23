@@ -64,8 +64,8 @@ Principal Technical Security Engineer, Yahoo, Cloud Security (Oct 2026 to presen
 
 ## Links
 
-- Portfolio: https://koushik.io
-- Résumé: https://koushik.io/resume/
-- GitHub: https://github.com/koushik1610
-- LinkedIn: https://www.linkedin.com/in/koushikkotamraju/
-- Email: koushik.kotamraju1610@gmail.com
+- [Portfolio](https://koushik.io/): the home page
+- [Résumé](https://koushik.io/resume/): the full résumé as one HTML page
+- [GitHub](https://github.com/koushik1610)
+- [LinkedIn](https://www.linkedin.com/in/koushikkotamraju/)
+- [Email](mailto:koushik.kotamraju1610@gmail.com): koushik.kotamraju1610@gmail.com

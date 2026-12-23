@@ -12,7 +12,7 @@ const OPENING = summary.split(". ")[0];
 
 export const metadata: Metadata = pageMeta({
   title: `Résumé, ${basics.name}, ${basics.label}`,
-  description: `Résumé of ${basics.name}, ${OPENING.charAt(0).toLowerCase()}${OPENING.slice(1)}. Experience, skills and certifications.`,
+  description: `Résumé of ${basics.name}, ${OPENING.charAt(0).toLowerCase()}${OPENING.slice(1)}. Experience, skills, certifications.`,
   path: "/resume/",
 });
 
