@@ -1,9 +1,10 @@
-/* reveal tokens: a black screen where the name builds, a full-bleed photograph, then a pale sheet. Black and bone only; the graded photograph carries the colour. */
+/* reveal tokens: a black screen where the name builds, a full-bleed photograph, then a pale sheet. Black and bone only; the graded photograph carries the colour.
+   Type: four sizes on the page (the name, section, title, body). The shared scale names all point at one of the four. */
 :root[data-theme="reveal"] {
   color-scheme: dark;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
-  --text-display: clamp(2.75rem, 9.4vw, 9.5rem); --text-section: clamp(2rem, 3.2vw + 1rem, 4rem); --text-title: clamp(1.25rem, 0.8vw + 1rem, 1.75rem); --text-lead: clamp(1.125rem, 0.45vw + 1rem, 1.375rem);
+  --text-display: clamp(2.75rem, 9.4vw, 9.5rem); --text-section: clamp(2rem, 3.2vw + 1rem, 4rem); --text-title: clamp(1.25rem, 0.8vw + 1rem, 1.75rem); --text-body: 1.0625rem;
+  --text-xs: var(--text-body); --text-sm: var(--text-body); --text-md: var(--text-body); --text-lg: var(--text-body); --text-lead: var(--text-body); --text-xl: var(--text-title); --text-2xl: var(--text-section); --text-3xl: var(--text-section);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --container: 1440px; --gutter: 32px; --gap-columns: 32px; --section-gap-s: 128px; --section-gap: 144px; --section-gap-l: 192px;
@@ -13,5 +14,5 @@
   --color-accent: #f8f7f3; --color-accent-ink: #0b0b0a; --color-focus: #edebe6; --color-focus-sheet: #121211;
   --color-veil: rgb(11 11 10 / 0.86); --color-veil-mid: rgb(11 11 10 / 0.5); --color-veil-top: rgb(11 11 10 / 0.55);
   --font-display: var(--nf-familjen), "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
-  --radius-card: 0px; --radius-pill: 0px; --rule-hair: 1px; --tracking-display: -0.02em; --display-weight: 700;
+  --radius-card: 0px; --radius-pill: 0px; --rule-hair: 1px; --tracking-display: -0.02em; --display-weight: 500;
 }
