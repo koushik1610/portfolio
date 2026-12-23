@@ -7,20 +7,25 @@ import { AdditiveBlending, BufferGeometry, Color, Float32BufferAttribute, Perspe
 
    Budget: one Points draw call, a fixed buffer built once, no textures, no
    post-processing. The loop runs only while the canvas is on screen and the
-   tab is visible. Under reduced motion it draws one still frame and stops.
+   tab is visible. Under reduced motion it draws one still frame and
+   moves only if the visitor presses play.
    Written for this site after studying MotionSites' AXON preview; no code
    or prompt text from it. */
 
 type Options = {
   /** Points in the cloud. */
   count: number;
-  /** Draw one frame and never animate (prefers-reduced-motion). */
+  /** Start held on one finished frame (prefers-reduced-motion). */
   still: boolean;
   /** Called once the first frame is on the canvas. */
   onReady?: () => void;
 };
 
-export type Sphere = { dispose: () => void };
+export type Sphere = {
+  /** Hold the specimen still, or let it turn again. */
+  setPlaying: (on: boolean) => void;
+  dispose: () => void;
+};
 
 /* Smooth 3D value noise and a three-octave sum. Built in JS once, at load. */
 const fract = (x: number) => x - Math.floor(x);
@@ -149,6 +154,9 @@ const FRAG = /* glsl */ `
 
 const token = (el: Element, name: string) => new Color(getComputedStyle(el).getPropertyValue(name).trim() || "#ffffff");
 
+/* Radians per second. */
+const TURN = 0.06;
+
 /** Mounts the specimen on `canvas`. Returns the cleanup. */
 export function mountSphere(canvas: HTMLCanvasElement, opts: Options): Sphere {
   const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
@@ -172,21 +180,23 @@ export function mountSphere(canvas: HTMLCanvasElement, opts: Options): Sphere {
   points.rotation.set(0.42, 0, -0.18);
   scene.add(points);
 
-  /* Wide screens: the specimen sits right of centre and larger than the
-     screen, so its rim crosses the frame. Narrow screens: centred behind
-     the name. */
+  /* Wide screens: the specimen turns between the two notes and steps back
+     as the screen narrows, so no part of the turn crosses the words.
+     Below 1024px, where styles.css stacks the notes, it is sized and centred
+     in the gap between them: the words take about 290px at the top and
+     125px at the bottom. */
   const layout = () => {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const wide = w / h > 1.1;
-    const dist = wide ? 3.65 : Math.min(7, 3 / Math.max(0.42, w / h));
+    const wide = window.innerWidth >= 1024;
+    const dist = wide ? 4.2 * Math.max(1, (1.6 * h) / w) : Math.max(Math.min(7, 3 / Math.max(0.42, w / h)), Math.min(9, (3.2 * h) / (h - 460)));
     camera.position.set(0, 0, dist);
     uniforms.uDist.value = dist;
     camera.updateProjectionMatrix();
-    points.position.set(wide ? -0.04 : 0.04, wide ? -0.02 : -0.5, 0);
+    points.position.set(wide ? -0.04 : 0.04, wide ? -0.02 : (-68 * dist) / h, 0);
     uniforms.uAspect.value = w / h;
     /* Point size grows with the camera's distance, so the specimen keeps the same grain on a phone. */
     uniforms.uSize.value = (wide ? 2.5 : 2.0) * dist * dpr * Math.min(1.25, Math.max(0.8, h / 800));
@@ -205,7 +215,9 @@ export function mountSphere(canvas: HTMLCanvasElement, opts: Options): Sphere {
   let raf = 0;
   let onScreen = true;
   let last = performance.now();
-  let t = 0;
+  let playing = !opts.still;
+  /* The still frame is the specimen turned by 0.35 rad; play carries on from there. */
+  let t = opts.still ? 0.35 / TURN : 0;
   let readySent = false;
   const draw = () => {
     renderer.render(scene, camera);
@@ -219,7 +231,7 @@ export function mountSphere(canvas: HTMLCanvasElement, opts: Options): Sphere {
     uniforms.uTime.value = t;
     uniforms.uIntro.value = Math.min(1, uniforms.uIntro.value + dt / 2.2);
     const intro = 1 - Math.pow(1 - uniforms.uIntro.value, 3);
-    points.rotation.y = t * 0.06 + (1 - intro) * -0.9;
+    points.rotation.y = t * TURN + (1 - intro) * -0.9;
     const p = uniforms.uPointer.value;
     p.x += (pointer.x - p.x) * 0.08;
     p.y += (pointer.y - p.y) * 0.08;
@@ -228,7 +240,8 @@ export function mountSphere(canvas: HTMLCanvasElement, opts: Options): Sphere {
     schedule();
   };
   const schedule = () => {
-    if (!raf && onScreen && !document.hidden && !opts.still) {
+    /* A pause during the entrance lets the specimen finish growing (2.2s) first, so it never holds half drawn. */
+    if (!raf && onScreen && !document.hidden && (playing || uniforms.uIntro.value < 1)) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
     }
@@ -242,19 +255,21 @@ export function mountSphere(canvas: HTMLCanvasElement, opts: Options): Sphere {
   io.observe(canvas);
   const onVisibility = () => (document.hidden ? stop() : schedule());
   document.addEventListener("visibilitychange", onVisibility);
-  const ro = new ResizeObserver(() => { layout(); if (opts.still || !raf) draw(); });
+  const ro = new ResizeObserver(() => { layout(); if (!raf) draw(); });
   ro.observe(canvas);
-  if (!opts.still) {
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.documentElement.addEventListener("pointerleave", onLeave);
-  }
+  window.addEventListener("pointermove", onMove, { passive: true });
+  document.documentElement.addEventListener("pointerleave", onLeave);
 
   layout();
-  if (opts.still) points.rotation.y = 0.35;
+  if (opts.still) points.rotation.y = t * TURN;
   draw();
   schedule();
 
   return {
+    setPlaying(on) {
+      playing = on;
+      schedule();
+    },
     dispose() {
       stop();
       io.disconnect();
