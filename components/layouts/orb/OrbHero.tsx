@@ -19,7 +19,7 @@ const AREAS = [
   { name: "Security reviews", id: "review-assistant" },
 ].map((a) => ({ name: a.name, text: projectById(a.id).prose.short }));
 /* The first two sentences of the bio: who and what I own. The AI-agent half is
-   already in the hero sentence and in What I Build, and the screen stays near
+   already in the hero sentence and in What I build, and the screen stays near
    80 words. */
 const BIO = IDENTITY.bio.full.split(/(?<=\.)\s+/).slice(0, 2).join(" ");
 const FIGURES = [STATS.signatures, STATS.awsDetectionScope, STATS.newDetections, STATS.cloudYears];
@@ -30,7 +30,7 @@ export default function OrbHero() {
     <div className="ath-root">
       <SkipLink targetId="orb-main" />
       <header className="ath-nav">
-        <a href="#orb-main" className="ath-logo">Koushik<span className="ath-reg" aria-hidden="true">®</span></a>
+        <a href="#orb-main" className="ath-logo">Koushik</a>
         <nav className="ath-nav-links" aria-label="Sections">
           {/* Home is left out up here: the wordmark beside it already goes there. */}
           {SECTIONS.slice(1).map(([t, href]) => <a key={t} href={href} className="ath-nav-link">{t}</a>)}
@@ -38,7 +38,6 @@ export default function OrbHero() {
         <div className="ath-nav-end">
           <a className="sc-askjump" href="#orb-ask">Ask an AI</a>
           <NextThemeButton />
-          <a href="#work" className="ath-nav-cta">View Work</a>
         </div>
       </header>
 
@@ -78,7 +77,7 @@ export default function OrbHero() {
         <section className="ath-expertise-section" aria-labelledby="orb-build-h">
           <div className="ath-expertise-inner">
             <div className="ath-expertise-header">
-              <h2 id="orb-build-h" className="ath-expertise-title">What I Build</h2>
+              <h2 id="orb-build-h" className="ath-expertise-title">What I build</h2>
             </div>
             <div className="ath-expertise-grid">
               {AREAS.map((a) => (
@@ -93,7 +92,7 @@ export default function OrbHero() {
 
         <section id="work" className="ath-projects-section" aria-labelledby="orb-work-h">
           <div className="ath-projects-inner">
-            <div className="ath-projects-header"><h2 id="orb-work-h" className="ath-projects-title">Selected Work</h2></div>
+            <div className="ath-projects-header"><h2 id="orb-work-h" className="ath-projects-title">Selected work</h2></div>
             {PROJECTS.map((p) => (
               <div key={p.id} className="ath-project-row">
                 <div className="ath-proj-info">
