@@ -1,0 +1,186 @@
+/* Hallmark · shape: Hours (the page follows the visitor's clock from light to dark; the hero sets the name large at the left and the owner's ink sketch for the current part of the day as a plate at the right, captioned with the visitor's time and the three parts of the day; below, the method and the baseline, the work as one index whose rows open into their case study in place, one decision record, the career and contact) · genre: editorial · theme: custom (owner supplied the drawing 2026-12-17, Hours exception, decision 14) · redesign: full · job: hire · idea: "a sketchbook page that dims with your clock" · vibe: "ink on warm paper by day, a lit sheet at night"
+ * paper: #ede6d7 by day (the sketch's own paper), #d5ccb9 in the evening, #12110f at night · accent: the sketch's own two colours, the dark wash #2b2721 on the Email control by day and in the evening, the light centre of the sheet's paper #f1ece0 at night · display: EB Garamond 400 · body: EB Garamond · mono: none · hero: name and sentence at the left, the plate at the right, a caption line with the visitor's time, then the day in three small panels with the current one marked · nav: edge-aligned, overlaid, quiet · footer: the first name set large, static, then a colophon line · imagery: three panels cropped from the owner's ink sketch (desk, standing, falling), one shown per part of the day · signature: the plate that follows the clock, and the wipe that spreads from the clock line when the visitor's hour crosses into the next part
+ * axes: light-to-dark/serif · posture: restrained · contrast: pass (day ink 14.8, muted 5.7, Email label 12.0; evening ink 11.5, muted 6.1, Email control on page 9.3; night ink 15.1, muted 6.8, Email control on page 16.0) · fold: pass · v2.0.0
+ * motion: one reveal, the plate develops once (opacity and scale, 1.2s ease-out); when the clock crosses 06:00, 17:00 or 21:00 the new ground spreads as a circle from the clock line inside the page's one View Transition (clip-path, the same owner waiver as the clip reveal between themes, motion in CSS); opening a case crossfades its pane in 200ms; hover moves only with a fine pointer; reduced motion: no reveal, the daypart change is the browser's short crossfade
+ * keyboard: skip link, Koushik, Work, Decision, Career, Contact, Ask an AI, Next theme, Email me, Résumé, seven case buttons, the decision's disclosure, Email me, Résumé, three contact links, Copy email, four Ask links
+ * references: brandonyasin.com (clock-led light to dark), study only; no code, text or assets taken */
+/* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
+/* Hallmark · waive 23 · .hr-plate__sheet · at night the Email control takes the colour of the sketch's paper, so the drawing's own paper matches it; the Email button is the only accent fill */
+/* Hallmark · waive 39b · button.hr-case__btn · a case name that wraps to two lines makes its row 68px; the button is a row of the work index, not a marketing control */
+/* No project pictures: the shared set is flat bright colour blocks, which this theme's brief rules out. The owner's ink sketch is the only picture. */
+
+[data-theme="hours"] { caret-color: var(--color-accent); scrollbar-color: var(--color-muted) var(--color-paper); }
+[data-theme="hours"] main:focus-visible { outline: none; }
+[data-theme="hours"] ::selection { background: var(--color-ink); color: var(--color-paper); }
+[data-theme="hours"] .hr-root { position: relative; overflow-x: clip; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; font-variant-numeric: lining-nums; }
+[data-theme="hours"] .hr-root a:not(.th-btn):not(.th-skip) { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+[data-theme="hours"] .hr-root a:focus-visible, [data-theme="hours"] .hr-root button:focus-visible, [data-theme="hours"] .hr-root summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+[data-theme="hours"] .hr-root h1, [data-theme="hours"] .hr-root h2, [data-theme="hours"] .hr-root h3 { font-family: var(--font-display); font-weight: 400; overflow-wrap: break-word; min-width: 0; }
+[data-theme="hours"] .hr-root p, [data-theme="hours"] .hr-root dd { text-wrap: pretty; }
+[data-theme="hours"] .hr-num { font-variant-numeric: lining-nums tabular-nums; }
+
+/* Controls: ink for the one thing on sale, a hairline for the rest. */
+[data-theme="hours"] .th-cta-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+[data-theme="hours"] .th-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--space-lg); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-pill); color: var(--color-ink); background: transparent; font-family: var(--font-body); font-size: var(--text-md); font-weight: 400; text-decoration: none; white-space: nowrap; transition: transform 150ms var(--ease-out); }
+[data-theme="hours"] .th-btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+[data-theme="hours"] .th-btn:active { transform: scale(0.97); }
+[data-theme="hours"] .th-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="hours"] .th-btn:hover { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-paper); }
+  [data-theme="hours"] .th-btn--primary:hover { border-color: var(--color-ink); background: transparent; color: var(--color-ink); }
+}
+[data-theme="hours"] .sc-next, [data-theme="hours"] .sc-askjump { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; color: var(--color-ink); font-size: var(--text-sm); white-space: nowrap; }
+[data-theme="hours"] .sc-next:hover, [data-theme="hours"] .sc-askjump:hover { color: var(--color-ink); text-decoration-thickness: 2px; }
+
+/* The bar. */
+[data-theme="hours"] .hr-bar { position: absolute; inset: 0 0 auto; z-index: var(--z-raised); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-md); padding: var(--space-sm) max(var(--gutter), calc((100% - var(--container)) / 2)); font-size: var(--text-sm); }
+[data-theme="hours"] .hr-mark { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-lg); text-decoration: none; }
+[data-theme="hours"] .hr-links { display: flex; gap: var(--space-lg); margin-left: var(--space-xl); }
+[data-theme="hours"] .hr-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-muted); text-decoration: none; }
+[data-theme="hours"] .hr-links a:hover { color: var(--color-ink); }
+[data-theme="hours"] .hr-bar__end { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-md); }
+
+/* The hero: the name at the left, the plate at the right. */
+[data-theme="hours"] .hr-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); min-height: 100svh; padding: calc(var(--space-3xl) - var(--space-xs)) max(var(--gutter), calc((100% - var(--container)) / 2)) var(--space-xl); }
+[data-theme="hours"] .hr-hero__text { display: grid; gap: var(--space-lg); align-content: end; }
+[data-theme="hours"] .hr-name { max-width: 9ch; font-size: var(--text-display); line-height: 0.92; letter-spacing: var(--tracking-display); text-wrap: balance; }
+[data-theme="hours"] .hr-lede { max-width: 30ch; font-size: var(--text-lead); line-height: 1.35; color: var(--color-ink-2); }
+[data-theme="hours"] .hr-proof { max-width: 40ch; font-size: var(--text-sm); color: var(--color-muted); }
+[data-theme="hours"] .hr-proof a { color: var(--color-ink); }
+[data-theme="hours"] .hr-hero .th-btn { justify-self: start; margin-top: var(--space-xs); }
+[data-theme="hours"] .hr-hero .th-cta-row { margin-top: var(--space-xs); }
+
+[data-theme="hours"] .hr-plate { display: grid; gap: var(--space-md); margin: 0; min-width: 0; }
+/* The sheet is the drawing's own paper. By day it matches the page, so the
+   drawing has no edge; as the page dims, the sheet shows. */
+[data-theme="hours"] .hr-plate__sheet { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: var(--color-sheet); }
+/* By day the sheet's paper is a shade lighter at its centre than at its edge,
+   so the edge fades out and the drawing sits in the page. */
+[data-theme="hours"]:not([data-daypart="evening"]):not([data-daypart="night"]) .hr-plate__sheet { mask-image: linear-gradient(to right, transparent, var(--color-ink) 5% 95%, transparent), linear-gradient(to bottom, transparent, var(--color-ink) 5% 95%, transparent); mask-composite: intersect; }
+[data-theme="hours"] .hr-plate__art { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 50%; }
+/* The 8:5 sheet shows about 1,050 of each panel's 1,500 px. Each panel's
+   focus keeps its whole figure in that window: the desk from its left
+   corner to the chair, the fall from the trailing boot to the open hand. */
+[data-theme="hours"] .hr-plate__sheet[data-plate="desk"] .hr-plate__art { object-position: 35% 50%; }
+[data-theme="hours"] .hr-plate__sheet[data-plate="falling"] .hr-plate__art { object-position: 42% 50%; }
+[data-theme="hours"] .hr-plate__caption { display: grid; gap: var(--space-md); }
+[data-theme="hours"] .hr-clock { font-size: var(--text-lg); line-height: 1.3; }
+[data-theme="hours"] .hr-clock time { font-variant-numeric: lining-nums tabular-nums; }
+[data-theme="hours"] .hr-day { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); list-style: none; }
+[data-theme="hours"] .hr-day__part { display: grid; gap: var(--space-2xs); align-content: start; padding-top: var(--space-xs); border-top: 1px solid var(--color-rule); font-size: var(--text-xs); line-height: 1.3; color: var(--color-muted); }
+[data-theme="hours"] .hr-day__part img { width: 100%; aspect-ratio: 1500 / 657; object-fit: cover; background: var(--color-sheet); opacity: 0.5; }
+[data-theme="hours"] .hr-day__part[aria-current] { border-top: 2px solid var(--color-ink); padding-top: calc(var(--space-xs) - 1px); color: var(--color-ink); }
+[data-theme="hours"] .hr-day__part[aria-current] img { opacity: 1; }
+[data-theme="hours"] .hr-day__label { font-size: var(--text-sm); color: var(--color-ink); }
+[data-theme="hours"] .hr-day__range { font-variant-numeric: lining-nums; }
+
+@media (min-width: 1024px) {
+  [data-theme="hours"] .hr-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-2xl); align-items: center; }
+  [data-theme="hours"] .hr-hero__text { align-self: center; padding-top: var(--space-2xl); }
+}
+
+/* Sections. */
+[data-theme="hours"] .hr-own, [data-theme="hours"] .hr-work, [data-theme="hours"] .hr-decision, [data-theme="hours"] .hr-career, [data-theme="hours"] .hr-contact { padding: var(--section-gap-s) max(var(--gutter), calc((100% - var(--container)) / 2)) 0; }
+[data-theme="hours"] .hr-own { display: grid; gap: var(--space-xl); }
+[data-theme="hours"] .hr-statement { max-width: 24ch; font-size: var(--text-section); line-height: 1.12; text-wrap: balance; }
+[data-theme="hours"] .hr-own__base { display: grid; gap: var(--space-md); max-width: 60ch; }
+[data-theme="hours"] .hr-own__base h3 { font-size: var(--text-title); }
+[data-theme="hours"] .hr-own__base > p { color: var(--color-ink-2); }
+[data-theme="hours"] .hr-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); margin: var(--space-md) 0 0; }
+[data-theme="hours"] .hr-figures dt { font-size: var(--text-sm); color: var(--color-ink-2); }
+[data-theme="hours"] .hr-figures__n { display: block; font-size: var(--text-3xl); line-height: 1; color: var(--color-ink); font-variant-numeric: lining-nums tabular-nums; }
+[data-theme="hours"] .hr-figures dd { margin: var(--space-xs) 0 0; font-size: var(--text-sm); color: var(--color-muted); }
+
+[data-theme="hours"] .hr-work__head { display: grid; gap: var(--space-xs); margin-bottom: var(--space-xl); }
+[data-theme="hours"] .hr-work__head h2, [data-theme="hours"] .hr-decision h2, [data-theme="hours"] .hr-career h2, [data-theme="hours"] .hr-contact h2 { font-size: var(--text-section); line-height: 1.08; text-wrap: balance; }
+[data-theme="hours"] .hr-work__head p { color: var(--color-muted); }
+[data-theme="hours"] .hr-cases { display: grid; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--color-rule); }
+[data-theme="hours"] .hr-case { display: contents; }
+[data-theme="hours"] .hr-case__h { max-width: none; font-size: var(--text-title); }
+[data-theme="hours"] .hr-case__btn { display: flex; width: 100%; min-height: 64px; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding: var(--space-md) 0; border: 0; border-top: 1px solid var(--color-rule); background: transparent; color: var(--color-ink-2); font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
+[data-theme="hours"] .hr-case__btn[aria-expanded="true"] { color: var(--color-ink); box-shadow: inset 0 1px 0 var(--color-ink); }
+[data-theme="hours"] .hr-case__name { display: inline-block; transition: transform var(--dur-short) var(--ease-out); }
+[data-theme="hours"] .hr-case__status { flex: none; font-size: var(--text-xs); color: var(--color-muted); }
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="hours"] .hr-case__btn:hover .hr-case__name { transform: translateX(6px); }
+  [data-theme="hours"] .hr-case__btn:hover { color: var(--color-ink); }
+}
+[data-theme="hours"] .hr-case__body { display: grid; gap: var(--space-md); align-content: start; padding: var(--space-xs) 0 var(--space-xl); animation: hr-pane 200ms var(--ease-out) both; }
+[data-theme="hours"] .hr-case__why { font-size: var(--text-lead); line-height: 1.35; max-width: 34ch; }
+[data-theme="hours"] .hr-case__why strong { font-weight: 700; }
+[data-theme="hours"] .hr-case__text { color: var(--color-ink-2); max-width: 58ch; }
+[data-theme="hours"] .hr-facts { display: grid; gap: var(--space-xs); margin: 0; font-size: var(--text-sm); }
+[data-theme="hours"] .hr-facts div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--space-md); }
+[data-theme="hours"] .hr-facts dt { color: var(--color-muted); }
+[data-theme="hours"] .hr-facts dd { margin: 0; }
+@media (min-width: 1024px) {
+  [data-theme="hours"] .hr-cases { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: repeat(var(--n), auto); column-gap: var(--space-2xl); align-items: start; border-bottom: 0; }
+  [data-theme="hours"] .hr-case__h { grid-column: 1; }
+  [data-theme="hours"] .hr-case__h:last-of-type .hr-case__btn { border-bottom: 1px solid var(--color-rule); }
+  [data-theme="hours"] .hr-case__body { grid-column: 2; grid-row: 1 / -1; position: sticky; top: var(--space-lg); padding: var(--space-md) 0 0; }
+}
+
+[data-theme="hours"] .hr-decision { display: grid; gap: var(--space-xl); }
+[data-theme="hours"] .hr-decision__lead { display: grid; gap: var(--space-lg); align-content: start; }
+[data-theme="hours"] .hr-quote { max-width: 30ch; font-size: var(--text-lead); line-height: 1.4; color: var(--color-ink-2); }
+[data-theme="hours"] .hr-record { display: grid; gap: var(--space-lg); margin: 0; }
+[data-theme="hours"] .hr-record dt { font-size: var(--text-sm); color: var(--color-muted); }
+[data-theme="hours"] .hr-record dd { margin: var(--space-2xs) 0 0; max-width: 60ch; }
+[data-theme="hours"] .hr-more { margin-top: var(--space-lg); }
+[data-theme="hours"] .hr-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+[data-theme="hours"] .hr-more[open] summary { margin-bottom: var(--space-md); }
+
+[data-theme="hours"] .hr-career { display: grid; gap: var(--space-xl); }
+[data-theme="hours"] .hr-roles { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg) var(--gap-columns); list-style: none; }
+[data-theme="hours"] .hr-roles li { display: grid; gap: var(--space-2xs); align-content: start; }
+[data-theme="hours"] .hr-roles h3 { font-size: var(--text-title); }
+[data-theme="hours"] .hr-roles__when { font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: lining-nums; }
+[data-theme="hours"] .hr-roles__org { color: var(--color-ink-2); }
+
+[data-theme="hours"] .hr-contact { display: grid; gap: var(--space-xl); }
+[data-theme="hours"] .hr-contact__lead { display: grid; gap: var(--space-md); align-content: start; }
+[data-theme="hours"] .hr-contact__lead > p { color: var(--color-ink-2); }
+[data-theme="hours"] .hr-contact__list { display: grid; gap: var(--space-xs); list-style: none; margin-bottom: var(--space-xl); }
+[data-theme="hours"] .hr-contact__list li { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-md); }
+[data-theme="hours"] .hr-contact__list .ic-label { min-width: 7rem; color: var(--color-muted); }
+[data-theme="hours"] .hr-contact__list a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+[data-theme="hours"] .sc-ask-note { color: var(--color-muted); }
+
+@media (min-width: 1024px) {
+  [data-theme="hours"] .hr-own, [data-theme="hours"] .hr-decision, [data-theme="hours"] .hr-contact { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-2xl); padding-top: var(--section-gap); }
+  [data-theme="hours"] .hr-work, [data-theme="hours"] .hr-career { padding-top: var(--section-gap); }
+  [data-theme="hours"] .hr-roles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+[data-theme="hours"] .hr-footer { padding: calc(var(--section-gap-l) + var(--space-xl)) 0 var(--space-lg); }
+[data-theme="hours"] .hr-big { padding-inline: var(--gutter); font-family: var(--font-display); font-size: 27vw; line-height: 0.78; letter-spacing: -0.03em; white-space: nowrap; }
+[data-theme="hours"] .hr-footer__line { display: flex; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-lg); padding-inline: var(--gutter); font-size: var(--text-sm); color: var(--color-muted); }
+
+@media (max-width: 767px) {
+  [data-theme="hours"] .hr-links { display: none; }
+  [data-theme="hours"] .hr-bar { grid-template-columns: auto 1fr; }
+  [data-theme="hours"] .hr-bar__end { gap: var(--space-sm); }
+}
+@media (max-width: 380px) {
+  [data-theme="hours"] .sc-askjump { display: none; }
+}
+
+/* Motion. The one reveal: the plate develops once. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="hours"] .hr-plate__art { animation: hr-develop 1200ms var(--ease-out) both; }
+  /* The daypart wipe (HoursHero.tsx sets the centre on the clock line). */
+  [data-theme="hours"].hr-wiping::view-transition-old(root) { animation: none; }
+  [data-theme="hours"].hr-wiping::view-transition-new(root) { animation: hr-wipe 1100ms var(--ease-out) both; }
+}
+@keyframes hr-develop {
+  from { opacity: 0; transform: scale(1.03); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hr-pane {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes hr-wipe {
+  from { clip-path: circle(0 at var(--hr-wipe-at, 50% 0)); }
+  to { clip-path: circle(var(--hr-wipe-r, 150vmax) at var(--hr-wipe-at, 50% 0)); }
+}

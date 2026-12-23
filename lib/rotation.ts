@@ -1,4 +1,5 @@
 import { THEME_SLUGS, isThemeSlug, type ThemeSlug } from "@/lib/themes";
+import { daypartScript } from "@/lib/daypart";
 
 /* ─────────────────────────────────────────────────────────────────────────────
    WHICH THEME A VISITOR SEES.
@@ -65,8 +66,35 @@ export function resolveTheme(): ThemeSlug {
 const READY_MS = 2000;
 
 /* A second click during a swap starts a new transition, and the browser skips
-   the first. Only the newest one may clear the class below. */
-let active: ViewTransition | null = null;
+   the first. Only the newest one may clear its class below. */
+let active: { transition: ViewTransition; className: string } | null = null;
+
+/** Runs `update` inside the page's one View Transition, with `className` on
+ *  <html> while it plays, so CSS can pick the motion: the clip reveal between
+ *  themes (app/globals.css), or a theme's own move such as Hours' daypart wipe.
+ *  The motion itself lives in CSS. Without View Transitions, `update` runs at
+ *  once. `cleanup` runs when the transition ends, or at once. */
+export function withViewTransition(className: string, update: (skip: () => void) => void | Promise<void>, cleanup?: () => void): void {
+  const root = document.documentElement;
+  if (typeof document.startViewTransition !== "function") {
+    void update(() => {});
+    cleanup?.();
+    return;
+  }
+  if (active && active.className !== className) root.classList.remove(active.className);
+  root.classList.add(className);
+  const transition = document.startViewTransition(() => update(() => transition.skipTransition()));
+  active = { transition, className };
+  /* A skipped transition rejects `ready`. That is an expected end, not an error. */
+  transition.ready.catch(() => {});
+  const end = () => {
+    if (active?.transition !== transition) return;
+    active = null;
+    root.classList.remove(className);
+    cleanup?.();
+  };
+  transition.finished.then(end, end);
+}
 
 function waitForReady(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -100,32 +128,19 @@ export function nextTheme(): void {
     root.dataset.theme = next;
     window.dispatchEvent(new Event("themechange"));
   };
-  if (typeof document.startViewTransition !== "function") {
-    swap();
-    return;
-  }
-  /* The theme's own transitions stay off while the pictures move
-     (ui-guidelines section 6). */
-  root.classList.add("theme-switching");
   root.style.setProperty("--vt-old-y", `${window.scrollY}px`);
   root.style.setProperty("--vt-old-paper", getComputedStyle(document.body).backgroundColor);
-  const transition = document.startViewTransition(async () => {
+  /* The theme's own transitions stay off while the pictures move
+     (ui-guidelines section 6). */
+  withViewTransition("theme-switching", async (skip) => {
     const ready = waitForReady();
     swap();
     /* A late chunk would animate the empty placeholder: swap at once instead. */
-    if (!(await ready)) transition.skipTransition();
-  });
-  active = transition;
-  /* A skipped transition rejects `ready`. That is an expected end, not an error. */
-  transition.ready.catch(() => {});
-  const end = () => {
-    if (active !== transition) return;
-    active = null;
-    root.classList.remove("theme-switching");
+    if (!(await ready)) skip();
+  }, () => {
     root.style.removeProperty("--vt-old-y");
     root.style.removeProperty("--vt-old-paper");
-  };
-  transition.finished.then(end, end);
+  });
 }
 
 export function rotationScript(): string {
@@ -134,5 +149,5 @@ export function rotationScript(): string {
     `if(!t&&location.pathname.indexOf("/resume")===0)t="resume";` +
     `if(!t){try{var v=localStorage.getItem(k);if(v&&s.indexOf(v)>-1)t=v;}catch(e){}}` +
     `if(!t)t=s[Math.floor(Date.now()/w)%s.length];` +
-    `document.documentElement.setAttribute("data-theme",t);}catch(e){}})();`;
+    `document.documentElement.setAttribute("data-theme",t);${daypartScript()}}catch(e){}})();`;
 }

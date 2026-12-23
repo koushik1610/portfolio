@@ -1,7 +1,8 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    THEME REGISTRY. Rebuilt 2026-10-31 under Hallmark (github.com/nutlope/hallmark).
 
-   Three themes: orb, reveal (added 2026-12-12) and lab (added 2026-12-13). On 2026-12-13 the owner
+   Four themes: orb, reveal (added 2026-12-12), lab (added 2026-12-13) and hours
+   (added 2026-12-17, follows the visitor's clock). On 2026-12-13 the owner
    retired detect, nudge, board, waterline, lock, unmask, line, wall, rack and
    flow; they and every earlier theme are in git history. Their old
    /theme/<slug>/ URLs redirect home (RETIRED_SLUGS below). A theme's colours
@@ -14,7 +15,7 @@
    repeat a mode.
 ───────────────────────────────────────────────────────────────────────────── */
 
-export const THEME_SLUGS = ["orb", "reveal", "lab"] as const;
+export const THEME_SLUGS = ["orb", "reveal", "lab", "hours"] as const;
 
 export type ThemeSlug = (typeof THEME_SLUGS)[number];
 
@@ -30,6 +31,7 @@ export const themes: ReadonlyArray<Theme> = [
   { slug: "orb", name: "Orb", genre: "editorial" },
   { slug: "reveal", name: "Reveal", genre: "editorial" },
   { slug: "lab", name: "Lab", genre: "atmospheric" },
+  { slug: "hours", name: "Hours", genre: "editorial" },
 ];
 
 export const isThemeSlug = (s: string): s is ThemeSlug =>
