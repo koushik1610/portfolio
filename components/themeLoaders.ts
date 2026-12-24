@@ -11,6 +11,7 @@ const IMPORTS: Record<ThemeSlug, () => Promise<ThemeModule>> = {
   reveal: () => import("./layouts/reveal/RevealHero"),
   lab: () => import("./layouts/lab/LabHero"),
   hours: () => import("./layouts/hours/HoursHero"),
+  card: () => import("./layouts/card/CardHero"),
 };
 
 /* Next adds a theme's stylesheet once and never asks for it again. The import
