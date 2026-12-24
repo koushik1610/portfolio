@@ -1,7 +1,7 @@
 # Asset sources
 
 Free tools and asset sites for koushik.io themes, with what each licence allows.
-Checked 2026-12-12. Rows marked 2026-12-16 or 2026-12-17 were checked on that date. Terms change. Read a source's current terms before you copy from it.
+Checked 2026-12-12. Rows marked 2026-12-16, 2026-12-17 or 2026-12-23 were checked on that date. Terms change. Read a source's current terms before you copy from it.
 
 This file sits beside `docs/ui-guidelines.md` and `.hallmark/BUILD-SPEC.md`. Those files still bind.
 
@@ -21,7 +21,7 @@ This file sits beside `docs/ui-guidelines.md` and `.hallmark/BUILD-SPEC.md`. Tho
 
 ## 1. Reference galleries
 
-Use these for ideas only. Every entry is someone else's live site.
+Use these for ideas only. Every entry is someone else's work.
 
 | Source | What it is | Notes |
 |---|---|---|
@@ -33,6 +33,12 @@ Use these for ideas only. Every entry is someone else's live site.
 | [Codrops](https://tympanus.net/codrops/) | WebGL, GSAP and CSS tutorials with demos | Demos are MIT. See section 2 |
 | [MotionSites](https://motionsites.ai/) | Prompts and code for about 100 animated heroes | A few designs are free (for example AXON). Paid from $49. The licence allows a published site, but forbids sharing the prompt or source code. Use as reference only. Never commit its prompt text or code |
 | [aswin-panengal/sky-portfolio](https://github.com/aswin-panengal/sky-portfolio) | A character on a chair falls through the sky. Checked 2026-12-17 | No licence (all rights reserved). Reference only. Copy no file, image or code |
+| [Forge UI](https://github.com/AmanShakya0018/forgeui) | React components with motion | Checked 2026-12-23. Custom licence: use is allowed, redistribution is not. The Pro tier is $99. Reference only, because this repo is public |
+| [Uilora](https://uilora.com/) | UI components, behind a sign-in | Checked 2026-12-23. Custom licence: open-source projects must give credit. Reference only |
+| [Osmo](https://www.osmo.supply/) | Paid library of web animations and components | Checked 2026-12-23. Paid, from EUR 20 a month. Licence not read. Reference only |
+| [Annnimate](https://annnimate.com/) | Paid library of web animations, with 22 free components | Checked 2026-12-23. Paid, EUR 29 a month. Licence not read. Reference only |
+| [Details](https://details.so/) | Free gallery of interface details | Checked 2026-12-23. The Pro tier is $9 a month. Licence not read. Reference only |
+| [Kayzee XP](https://github.com/lefotugrapher/kayzee-xp) | Portfolio set in a 3D bedroom with a Windows XP style desktop | Checked 2026-12-23. No licence file, so all rights are reserved. The post captions invite reuse, but that is not a licence. Reference only until a licence is published |
 
 ## 2. Code we may copy
 
@@ -57,6 +63,17 @@ Use these for ideas only. Every entry is someone else's live site.
 | [Space UI](https://github.com/usespaceui/ui) ([spaceui.one](https://spaceui.one/)), free components | MIT | Checked 2026-12-17. Use only the components in the MIT repo. The paid Pro tier is in section 8 |
 | [Skecher UI](https://github.com/CoDesign-Spa27/skecher-ui) ([skecher-ui.com](https://skecher-ui.com/)) | No licence file, so all rights are reserved | Checked 2026-12-17. Reference only |
 | [Planes](https://useplanes.com/) | Not found. A directory says a small free set and a $99 Pro licence | Checked 2026-12-17, not confirmed: the site did not answer. Reference only |
+| [Tegaki](https://github.com/gkurt/tegaki) | MIT | Checked 2026-12-23. Handwriting animation for any font. Copy and change. Keep the notice |
+| [ascii.rest](https://github.com/bas3line/ascii) | MIT | Checked 2026-12-23. Animated ASCII pieces. Copy and change. Keep the notice. ASCII images are on the slop list in `docs/ui-guidelines.md` section 1, so a theme needs a stated reason to use one |
+| [Spectral.js](https://github.com/rvanwijnen/spectral.js) | MIT | Checked 2026-12-23. Mixes colours the way paint mixes. Copy and change. Keep the notice |
+| [GLSL Studies](https://github.com/gokayfem/glsl-studies) | MIT | Checked 2026-12-23. 1,000 WebGL2 shaders. Copy and change. Keep the notice |
+| [Cloud Lab](https://github.com/lovisdotio/cloud-lab) | MIT | Checked 2026-12-23. Volumetric clouds in WebGL2. Copy and change. Keep the notice |
+| [Liquid Glass](https://github.com/bilalgursen/liquid-glass) | MIT | Checked 2026-12-23. React buttons, switches and sliders drawn as glass lenses. Copy and change. Keep the notice |
+| [Looseleaf](https://github.com/kevintngo/looseleaf) | MIT | Checked 2026-12-23. shadcn/ui components in a hand-drawn style. Copy and change. Keep the notice |
+| [Vengeance UI](https://github.com/Ashutoshx11/VengeanceUI) | MIT | Checked 2026-12-23. Animated landing page components. Copy and change. Keep the notice |
+| [Smooothy](https://github.com/vallafederico/smooothy) | MIT | Checked 2026-12-23. Slider. Copy and change. Keep the notice |
+| [Canvas UI](https://github.com/DavidHDev/canvas-ui) | MIT with Commons Clause | Checked 2026-12-23. WebGL effects over live HTML. Use in the site and keep the notice. Do not sell, sublicense or redistribute the components themselves, alone, in a bundle or as a ported version. This repo is public, so commit only a component that the site uses |
+| [Animate UI](https://github.com/imskyleen/animate-ui) | MIT with Commons Clause | Checked 2026-12-23. Animated React components. Use in the site and keep the notice. Do not sell or redistribute the components themselves in their original form, alone or in a bundle. This repo is public, so commit only a component that the site uses |
 
 ## 3. Animation and rendering libraries
 
@@ -77,6 +94,7 @@ Use these for ideas only. Every entry is someone else's live site.
 | [SplitType](https://github.com/lukePeavey/SplitType) | ISC | Splits text into lines, words and letters |
 | [Rive runtime](https://rive.app/) | MIT | The runtime is free. The free editor plan is limited. Check export terms before use |
 | [lottie-web](https://github.com/airbnb/lottie-web), [dotLottie](https://github.com/LottieFiles/dotlottie-web) | MIT | Players only. See section 6 for the animations |
+| [css-doodle](https://github.com/css-doodle/css-doodle) | MPL-2.0 | Checked 2026-12-23. Web component that draws patterns with CSS. Use it as an npm package. If we change one of its source files, that file stays MPL-2.0 and we must publish its source. It would be a new dependency, so the owner must allow it first |
 
 ## 4. Fonts
 
