@@ -188,6 +188,17 @@
   width: min(100%, 440px);
   aspect-ratio: 3 / 4;
   perspective: 1200px;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+[data-theme="card"] .cd-deck[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+[data-theme="card"] .cd-deck:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 8px;
 }
 
 [data-theme="card"] .cd-card {
@@ -204,6 +215,12 @@
   transform-origin: 50% 60%;
   user-select: none;
   backface-visibility: hidden;
+  transition: transform var(--dur-card) var(--ease-out), opacity var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+
+[data-theme="card"] .cd-deck[data-dragging="true"] .cd-card[data-depth="0"],
+[data-theme="card"] .cd-deck[data-dragging="true"] .cd-card[data-depth="1"] {
+  transition: none;
 }
 
 /* Static fan positions by stack depth */
@@ -230,11 +247,46 @@
   transform: rotate(-4.5deg) translate3d(-14px, 14px, -72px);
 }
 
+[data-theme="card"] .cd-card[data-depth="throwing"] {
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+}
+
+[data-theme="card"] .cd-card[data-throw="left"] {
+  transform: translate3d(-115%, -20px, -40px) rotate(-18deg);
+}
+
+[data-theme="card"] .cd-card[data-throw="right"] {
+  transform: translate3d(115%, -20px, -40px) rotate(18deg);
+}
+
 [data-theme="card"] .cd-card[data-depth="back"] {
   z-index: 1;
   opacity: 0;
   pointer-events: none;
   transform: rotate(8deg) translate3d(40px, 20px, -96px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="card"] .cd-card {
+    transition: opacity 180ms ease-out;
+  }
+
+  [data-theme="card"] .cd-card[data-depth="0"] {
+    transform: none;
+    opacity: 1;
+  }
+
+  [data-theme="card"] .cd-card[data-depth="1"],
+  [data-theme="card"] .cd-card[data-depth="2"],
+  [data-theme="card"] .cd-card[data-depth="3"],
+  [data-theme="card"] .cd-card[data-depth="back"],
+  [data-theme="card"] .cd-card[data-depth="throwing"] {
+    transform: none;
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 [data-theme="card"] .cd-card__head {

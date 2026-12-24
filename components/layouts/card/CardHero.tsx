@@ -1,5 +1,5 @@
 import "./styles.css";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import {
   IDENTITY,
   PORTRAITS,
@@ -18,6 +18,7 @@ import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_s
 import { BigName } from "@/components/layouts/_shared/BigName";
 import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
+import { clampTilt, shouldFlick, wrapIndex } from "./deck";
 
 /* Card: printed specimen cards on a warm-neutral archival surface.
    Front card is the owner portrait, condensed name, and one-line lede;
@@ -38,13 +39,137 @@ const DECK_ITEMS: ReadonlyArray<DeckItem> = [
   ...CASES.map((project) => ({ kind: "project" as const, id: project.id, project })),
 ];
 
+interface DragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  lastX: number;
+  lastTime: number;
+  vx: number;
+  locked: "x" | "y" | null;
+}
+
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return reduced;
+}
+
 export default function CardHero() {
   const [topIndex, setTopIndex] = useState(0);
+  const [dragDx, setDragDx] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [throwing, setThrowing] = useState<{ index: number; dir: 1 | -1 } | null>(null);
+  const dragRef = useRef<DragState | null>(null);
+  const throwTimerRef = useRef<number>(0);
+  const reducedMotion = useReducedMotion();
   const total = DECK_ITEMS.length;
 
-  const step = (delta: number) => {
-    setTopIndex((i) => (i + delta + total) % total);
+  useEffect(() => () => window.clearTimeout(throwTimerRef.current), []);
+
+  const flick = useCallback(
+    (delta: 1 | -1, dirOverride?: 1 | -1) => {
+      window.clearTimeout(throwTimerRef.current);
+      setIsDragging(false);
+      setDragDx(0);
+      dragRef.current = null;
+
+      if (reducedMotion) {
+        setThrowing(null);
+        setTopIndex((i) => wrapIndex(i + delta, total));
+        return;
+      }
+
+      const outgoing = topIndex;
+      const dir: 1 | -1 = dirOverride ?? (delta > 0 ? -1 : 1);
+      setThrowing({ index: outgoing, dir });
+      setTopIndex((i) => wrapIndex(i + delta, total));
+      throwTimerRef.current = window.setTimeout(() => {
+        setThrowing((cur) => (cur?.index === outgoing ? null : cur));
+      }, 340);
+    },
+    [reducedMotion, topIndex, total]
+  );
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    window.clearTimeout(throwTimerRef.current);
+    setThrowing(null);
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastTime: performance.now(),
+      vx: 0,
+      locked: null,
+    };
   };
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+
+    if (!d.locked) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        d.locked = "y";
+        return;
+      }
+      d.locked = "x";
+      e.currentTarget.setPointerCapture(e.pointerId);
+      if (!reducedMotion) setIsDragging(true);
+    }
+
+    if (d.locked !== "x") return;
+    const now = performance.now();
+    const dt = Math.max(1, now - d.lastTime);
+    d.vx = (e.clientX - d.lastX) / dt;
+    d.lastX = e.clientX;
+    d.lastTime = now;
+    if (!reducedMotion) setDragDx(dx);
+  };
+
+  const endDrag = (e: PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    const wasHorizontal = d.locked === "x";
+    const vx = d.vx;
+    dragRef.current = null;
+    setIsDragging(false);
+    setDragDx(0);
+
+    if (!wasHorizontal) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    if (shouldFlick(dx, vx)) {
+      const dir: 1 | -1 = dx < 0 || vx < 0 ? -1 : 1;
+      flick(1, dir);
+    }
+  };
+
+  const onDeckKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      flick(1, -1);
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      flick(-1, 1);
+    }
+  };
+
+  const dragProgress = Math.min(1, Math.abs(dragDx) / 160);
 
   return (
     <div className="cd-root">
@@ -70,12 +195,42 @@ export default function CardHero() {
 
       <main {...skipTarget("card-main")}>
         <section className="cd-hero" aria-labelledby="cd-name">
-          <div className="cd-deck-wrap">
-            <div className="cd-deck" role="region" aria-roledescription="card deck" aria-label="Profile and project cards">
+          <div className="cd-deck-wrap" onKeyDown={onDeckKeyDown}>
+            <div
+              className="cd-deck"
+              role="region"
+              aria-roledescription="card deck"
+              aria-label="Profile and project cards. Use left and right arrow keys to cycle."
+              tabIndex={0}
+              data-dragging={isDragging ? "true" : undefined}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+            >
               {DECK_ITEMS.map((item, idx) => {
                 const offset = (idx - topIndex + total) % total;
-                const depth = offset <= 3 ? String(offset) : "back";
+                const isThrowing = throwing?.index === idx;
+                const depth = isThrowing ? "throwing" : offset <= 3 ? String(offset) : "back";
                 const isFront = offset === 0;
+
+                let inlineStyle: CSSProperties | undefined;
+                if (isFront && isDragging && !reducedMotion) {
+                  const tilt = clampTilt(dragDx);
+                  const lift = -Math.min(18, Math.abs(dragDx) * 0.08);
+                  inlineStyle = {
+                    transform: `translate3d(${dragDx}px, ${lift}px, 24px) rotate(${-1.5 + tilt}deg)`,
+                  };
+                } else if (offset === 1 && isDragging && !reducedMotion) {
+                  const mix = 1 - dragProgress;
+                  inlineStyle = {
+                    transform: `rotate(${3.2 * mix - 1.5 * dragProgress}deg) translate3d(${18 * mix}px, ${8 * mix}px, ${-24 * mix}px)`,
+                  };
+                } else if (isThrowing && throwing) {
+                  inlineStyle = {
+                    "--cd-throw-dir": throwing.dir,
+                  } as CSSProperties;
+                }
 
                 if (item.kind === "owner") {
                   return (
@@ -83,7 +238,9 @@ export default function CardHero() {
                       key={item.id}
                       className="cd-card"
                       data-depth={depth}
+                      data-throw={isThrowing ? (throwing.dir < 0 ? "left" : "right") : undefined}
                       aria-hidden={!isFront}
+                      style={inlineStyle}
                     >
                       <div className="cd-card__head">
                         <span className="cd-card__mark">CARD 01/{String(total).padStart(2, "0")}</span>
@@ -98,6 +255,7 @@ export default function CardHero() {
                           alt={PORTRAITS.photo.alt}
                           fetchPriority="high"
                           decoding="async"
+                          draggable={false}
                         />
                       </div>
                       <div className="cd-card__foot">
@@ -116,7 +274,9 @@ export default function CardHero() {
                     key={item.id}
                     className="cd-card"
                     data-depth={depth}
+                    data-throw={isThrowing ? (throwing.dir < 0 ? "left" : "right") : undefined}
                     aria-hidden={!isFront}
+                    style={inlineStyle}
                   >
                     <div className="cd-card__head">
                       <span className="cd-card__mark">
@@ -132,6 +292,7 @@ export default function CardHero() {
                         height={600}
                         alt={p.shortName ?? p.name}
                         decoding="async"
+                        draggable={false}
                       />
                     </div>
                     <div className="cd-card__foot">
@@ -154,7 +315,7 @@ export default function CardHero() {
               <button
                 type="button"
                 className="cd-deck__btn"
-                onClick={() => step(-1)}
+                onClick={() => flick(-1, 1)}
                 aria-label="Previous card"
               >
                 Prev
@@ -165,7 +326,7 @@ export default function CardHero() {
               <button
                 type="button"
                 className="cd-deck__btn"
-                onClick={() => step(1)}
+                onClick={() => flick(1, -1)}
                 aria-label="Next card"
               >
                 Next
