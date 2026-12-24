@@ -287,6 +287,23 @@ Each item says where it applies on koushik.io today, or says "not used". The liv
 | Carousel depth | Side cards shrink and blur | Not used. Applies if a theme adds a project carousel |
 | Delete collapse | The list closes the gap after a row is removed | Applies to the Lab study list. When an area filter hides studies, the list should close the gap instead of jumping |
 
+### Loading states, 2026-12-23 set
+
+Source: saved post [DhROXkSNxSZ](https://www.instagram.com/p/DhROXkSNxSZ/), read 2026-12-23. Checked against the code on `main` at `bab1de6`, where the live themes are Orb, Reveal, Lab and Hours.
+
+| Item | What it is | Where on koushik.io |
+|---|---|---|
+| Prefetch on hover | The next page starts to load when the pointer reaches its link | Not on `main` yet. [PR 25](https://github.com/koushik1610/portfolio/pull/25) (branch `fix/preload-next-theme`, open on 2026-12-23) adds it to the Next theme button, on pointer enter and on keyboard focus |
+| Optimistic UI | The screen shows the result before the server confirms it | Not used. The site sends nothing to a server. Copy email says "Copied" only after the clipboard accepts the address |
+| Blur-up images | A small blurred copy holds the place until the full image arrives | Not used. The project images in Reveal and Lab load over a flat ground colour. The Orb film shows a sharp still (`orb-poster.jpg`) until it can play |
+| Reserved space | The layout keeps room for content that has not arrived | In place. The placeholder in `components/Hero.tsx` holds `100dvh` while a theme loads. Every `<img>` sets `width` and `height`. The project images in Reveal and Lab and the Hours drawing sit in boxes with a fixed `aspect-ratio` |
+| No white flash | The page paints in its own colours from the first frame | In place. The `<head>` script from `rotationScript()` in `lib/rotation.ts` sets `data-theme` before first paint, and `app/layout.tsx` loads every theme's colour tokens up front |
+| Streaming results | Results appear one by one as they arrive | Not used. The site is a static export with no results to stream |
+| Honest progress | A progress bar shows the real amount done | Not used. The site has no progress bar and no action long enough to need one |
+| Preload the next batch | The next group of items loads before the visitor reaches the end of the list | Not used. No list loads in batches. Hours does load and decode its next drawing before the wipe to a new part of the day (`preload` in `components/layouts/hours/HoursHero.tsx`) |
+| Auto-retry countdown | A failed load says when it will try again, and then tries | Not used. When a theme's code does not arrive, `lib/reload.ts` reloads the page with no countdown, at most once in 30 seconds. If that does not help, `components/Hero.tsx` shows the basic text page |
+| Leave and get notified | A long job lets the visitor leave and tells them when it ends | Not used. The site runs no long jobs |
+
 ## Launch checklist (2026-12-16)
 
 Source: saved reel [Dfzujxzo2QZ](https://www.instagram.com/p/Dfzujxzo2QZ/), caption only. Checked against koushik.io on 2026-12-17, live site and `main` at `b061e02`.
