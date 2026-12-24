@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { nextTheme, resolveTheme } from "@/lib/rotation";
-import { THEME_SLUGS, themeBySlug } from "@/lib/themes";
+import { nextSlug, nextTheme } from "@/lib/rotation";
+import { themeBySlug, type ThemeSlug } from "@/lib/themes";
+import { preloadTheme } from "@/components/themeLoaders";
 import { EMAIL } from "@/lib/profile";
 import { SiteIcon } from "@/components/icons/SiteIcon";
 
@@ -16,25 +17,34 @@ import { SiteIcon } from "@/components/icons/SiteIcon";
    and contact section and restyles the classes in its own scope.
 ───────────────────────────────────────────────────────────────────────────── */
 
-/** "Next theme: Ink". A text button for the theme's nav. */
+/** "Next theme: Ink". A text button for the theme's nav. Pointer enter and focus
+ *  load the next theme's chunk, so the clip reveal has less to wait for. */
 export function NextThemeButton({ className }: { className?: string }) {
-  const [label, setLabel] = useState<string | null>(null);
+  const [next, setNext] = useState<ThemeSlug | null>(null);
 
   useEffect(() => {
-    const update = () => {
-      const current = resolveTheme();
-      const next = THEME_SLUGS[(THEME_SLUGS.indexOf(current) + 1) % THEME_SLUGS.length];
-      setLabel(themeBySlug(next).name);
-    };
+    const update = () => setNext(nextSlug());
     update();
     window.addEventListener("themechange", update);
     return () => window.removeEventListener("themechange", update);
   }, []);
 
+  const preload = () => {
+    if (next) preloadTheme(next);
+  };
+
   return (
-    <button type="button" className={className ? `sc-next ${className}` : "sc-next"} onClick={nextTheme}>
+    <button
+      type="button"
+      className={className ? `sc-next ${className}` : "sc-next"}
+      onPointerEnter={preload}
+      onFocus={preload}
+      onClick={() => {
+        if (next) nextTheme(next);
+      }}
+    >
       <SiteIcon name="refresh" className="sc-next__icon" />
-      Next theme{label ? `: ${label}` : ""}
+      Next theme{next ? `: ${themeBySlug(next).name}` : ""}
     </button>
   );
 }

@@ -109,15 +109,19 @@ function waitForReady(): Promise<boolean> {
   });
 }
 
-/** Advance to the next theme and tell the page. On a /theme/<slug>/ route the
+/** The theme after the current one. The Next theme button reads it once per
+ *  theme, then uses that slug for its label, its preload and its click. */
+export function nextSlug(): ThemeSlug {
+  return THEME_SLUGS[(THEME_SLUGS.indexOf(resolveTheme()) + 1) % THEME_SLUGS.length];
+}
+
+/** Switch to `next` and tell the page. On a /theme/<slug>/ route the
  *  URL would keep forcing the old theme, so that case navigates home instead.
  *
  *  Where the browser has View Transitions, the swap runs inside one: the old
  *  page moves up and the new page opens out of a small box (the clip reveal,
  *  app/globals.css). Without them, the page swaps at once. */
-export function nextTheme(): void {
-  const current = resolveTheme();
-  const next = THEME_SLUGS[(THEME_SLUGS.indexOf(current) + 1) % THEME_SLUGS.length];
+export function nextTheme(next: ThemeSlug): void {
   store(next);
   if (forcedSlug()) {
     window.location.assign("/");
