@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import dynamic from "next/dynamic";
 import { resolveTheme } from "@/lib/rotation";
 import { reloadOnce } from "@/lib/reload";
+import { loadTheme } from "@/components/themeLoaders";
 import type { ThemeSlug } from "@/lib/themes";
 import { IDENTITY, EMAIL_HREF } from "@/lib/profile";
 import { SR_SUMMARY } from "@/lib/stats";
@@ -40,13 +41,11 @@ const Placeholder = () => (
 const missing = (): Promise<{ default: ComponentType }> | { default: ComponentType } =>
   reloadOnce() ? new Promise<never>(() => {}) : { default: Basics };
 
-/* A Record, not a switch: a slug added to THEME_SLUGS without a component here
-   is a compile error. */
 const HEROES: Record<ThemeSlug, ComponentType> = {
-  orb: dynamic(() => import("./layouts/orb/OrbHero").catch(missing), { ssr: false, loading: Placeholder }),
-  reveal: dynamic(() => import("./layouts/reveal/RevealHero").catch(missing), { ssr: false, loading: Placeholder }),
-  lab: dynamic(() => import("./layouts/lab/LabHero").catch(missing), { ssr: false, loading: Placeholder }),
-  hours: dynamic(() => import("./layouts/hours/HoursHero").catch(missing), { ssr: false, loading: Placeholder }),
+  orb: dynamic(() => loadTheme("orb").catch(missing), { ssr: false, loading: Placeholder }),
+  reveal: dynamic(() => loadTheme("reveal").catch(missing), { ssr: false, loading: Placeholder }),
+  lab: dynamic(() => loadTheme("lab").catch(missing), { ssr: false, loading: Placeholder }),
+  hours: dynamic(() => loadTheme("hours").catch(missing), { ssr: false, loading: Placeholder }),
 };
 
 export default function Hero() {
