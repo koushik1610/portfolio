@@ -18,7 +18,7 @@ import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_s
 import { BigName } from "@/components/layouts/_shared/BigName";
 import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
-import { clampTilt, lockAxis, shouldFlick, wrapIndex } from "./deck";
+import { clampTilt, lockAxis, shouldFlick, throwDirection, wrapIndex } from "./deck";
 
 /* Card: printed specimen cards on a warm-neutral archival surface.
    Front card is the owner portrait, condensed name, and one-line lede;
@@ -152,8 +152,7 @@ export default function CardHero() {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
     if (shouldFlick(dx, vx)) {
-      const dir: 1 | -1 = dx < 0 || vx < 0 ? -1 : 1;
-      flick(1, dir);
+      flick(1, throwDirection(dx, vx));
     }
   };
 
@@ -234,7 +233,6 @@ export default function CardHero() {
                       className="cd-card"
                       data-depth={depth}
                       data-throw={isThrowing ? (throwing.dir < 0 ? "left" : "right") : undefined}
-                      aria-hidden={!isFront}
                       style={inlineStyle}
                     >
                       <div className="cd-card__head">
