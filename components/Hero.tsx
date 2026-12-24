@@ -46,6 +46,7 @@ const HEROES: Record<ThemeSlug, ComponentType> = {
   reveal: dynamic(() => loadTheme("reveal").catch(missing), { ssr: false, loading: Placeholder }),
   lab: dynamic(() => loadTheme("lab").catch(missing), { ssr: false, loading: Placeholder }),
   hours: dynamic(() => loadTheme("hours").catch(missing), { ssr: false, loading: Placeholder }),
+  card: dynamic(() => loadTheme("card").catch(missing), { ssr: false, loading: Placeholder }),
 };
 
 export default function Hero() {

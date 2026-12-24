@@ -1,0 +1,68 @@
+/* card tokens: warm-neutral archival surface (#e8e4dc) with uncoated card stock (#f7f5f0), carbon ink (#161513), and one spot colour: cobalt printmaker's blue (#1b4d89). Condensed display face (Familjen Grotesk), IBM Plex Sans body, IBM Plex Mono for registration marks only. */
+:root[data-theme="card"] {
+  color-scheme: light;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* 4 font sizes across the entire theme (hero-review step 4) */
+  --text-display: clamp(2.375rem, 1.6rem + 3.2vw, 4rem);
+  --text-section: clamp(1.75rem, 1.35rem + 1.6vw, 2.625rem);
+  --text-title: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --text-body: 1rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 140ms;
+  --dur-short: 240ms;
+  --dur-card: 380ms;
+
+  --container: 1240px;
+  --gutter: 48px;
+  --gap-columns: 40px;
+  --section-gap-s: 96px;
+  --section-gap: 144px;
+  --section-gap-l: 180px;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  --color-paper: #e8e4dc;
+  --color-paper-2: #ded9cf;
+  --color-card: #f7f5f0;
+  --color-card-2: #efece4;
+  --color-ink: #161513;
+  --color-ink-2: #35322e;
+  --color-muted: #59544d;
+  --color-rule: rgb(22 21 19 / 0.14);
+  --color-rule-strong: rgb(22 21 19 / 0.45);
+  --color-edge: rgb(22 21 19 / 0.22);
+  --color-shadow: rgb(22 21 19 / 0.12);
+  --color-shadow-deep: rgb(22 21 19 / 0.22);
+  --color-accent: #1b4d89;
+  --color-accent-ink: #f7f5f0;
+  --color-focus: #1b4d89;
+
+  --font-display: var(--nf-familjen), "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--nf-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--nf-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-card: 2px;
+  --radius-pill: 2px;
+  --rule-hair: 1px;
+  --tracking-display: -0.025em;
+  --display-weight: 700;
+}

@@ -11,6 +11,7 @@ import "@/components/layouts/orb/tokens.css";
 import "@/components/layouts/reveal/tokens.css";
 import "@/components/layouts/lab/tokens.css";
 import "@/components/layouts/hours/tokens.css";
+import "@/components/layouts/card/tokens.css";
 import "./resume/tokens.css";
 import "./globals.css";
 
