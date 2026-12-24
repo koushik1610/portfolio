@@ -69,7 +69,7 @@ The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlo
 * [![Next][Next.js]][Next-url]
 * [![TypeScript][TypeScript]][TypeScript-url]
 
-Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal runs its sequence with GSAP and smooth scroll with Lenis, both in its own chunk, and honours reduced motion. Lab draws its particle specimen with three.js in one draw call, stops it when off screen, and shows one still frame under reduced motion.
+Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal runs its scroll stage with GSAP and smooth scroll with Lenis, both in its own chunk, and honours reduced motion. Lab draws its particle specimen with three.js in one draw call, stops it when off screen, and shows one still frame under reduced motion.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -80,7 +80,7 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 | Theme | Hallmark material | What carries it | Ground |
 |---|---|---|---|
 | `orb` | Own, from before Hallmark | A film of drifting light behind translucent sheets, serif type, no accent | Grey |
-| `reveal` | Custom | Their name builds letter by letter on black, a slit opens into a full-bleed photograph with the name set between them and the background, and the planes part on scroll | Black |
+| `reveal` | Custom | A full-bleed photograph with their name set between them and the background on the first frame, and the planes part on scroll | Black |
 | `lab` | Custom | A particle specimen turns behind the name on a dark ground, short mono notes sit at the right, and the projects below are filed as studies with area filters | Near-black |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

@@ -8,12 +8,11 @@ import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 import { startReveal } from "./motion";
 
-/* Reveal: the name builds letter by letter on a black screen, then a slit
-   opens into the full-bleed photograph, with the name set between the
-   background and the person. On scroll the planes part at different speeds.
-   References: Telha Clarke (the frame that grows, quiet type) and CoMinVi
-   (the name built letter by letter); studied, not copied.
-   This file is the page; motion.ts is the sequence. */
+/* Reveal: the full-bleed photograph with the name set between the background
+   and the person. The first frame is complete: there is no preloader or
+   curtain. On scroll the planes part at different speeds.
+   Reference: Telha Clarke (the frame that grows, quiet type); studied, not
+   copied. This file is the page; motion.ts is the scroll stage. */
 
 const DECISION = decisionById("d-03");
 const BASELINE = projectById("baseline");
@@ -40,7 +39,7 @@ export default function RevealHero() {
   return (
     <div className="rv-root" ref={root}>
       <SkipLink targetId="reveal-main" />
-      <header className="rv-bar" data-rv="bar">
+      <header className="rv-bar">
         <a className="rv-mark" href="#reveal-main">KK<span className="visually-hidden"> {IDENTITY.name}</span></a>
         <nav className="rv-links" aria-label="Sections">
           <a href="#rv-work">Work</a>
@@ -65,36 +64,33 @@ export default function RevealHero() {
           {/* Three planes, back to front: the photograph, the name, and the
               person cut from the same photograph. Each plane moves at its own
               speed, so the name sits inside the picture rather than on it. */}
-          <div className="rv-plane rv-plane--back" data-rv="frame">
-            <div className="rv-plane__in" data-rv="frame-in">
+          <div className="rv-plane rv-plane--back">
+            <div className="rv-plane__in">
               <div className="rv-plate" data-rv="plate">
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
-                <img src={PHOTO.src} alt={PHOTO.alt} width={PHOTO.width} height={PHOTO.height} fetchPriority="high" decoding="async" data-rv="photo" />
+                <img src={PHOTO.src} alt={PHOTO.alt} width={PHOTO.width} height={PHOTO.height} fetchPriority="high" decoding="async" />
               </div>
             </div>
           </div>
-          <h1 className="rv-name" data-rv="name">
+          <h1 className="rv-name">
             <span className="rv-line rv-line--first" data-rv="line">{FIRST}</span>{" "}
             <span className="rv-line rv-line--last" data-rv="line">{LAST}</span>
           </h1>
-          <div className="rv-plane rv-plane--front" data-rv="frame" aria-hidden="true">
-            <div className="rv-plane__in" data-rv="frame-in">
+          <div className="rv-plane rv-plane--front" aria-hidden="true">
+            <div className="rv-plane__in">
               <div className="rv-plate" data-rv="subject">
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
-                <img src={SUBJECT.src} alt="" width={SUBJECT.width} height={SUBJECT.height} fetchPriority="high" decoding="async" data-rv="photo" />
+                <img src={SUBJECT.src} alt="" width={SUBJECT.width} height={SUBJECT.height} fetchPriority="high" decoding="async" />
               </div>
               <div className="rv-veil" />
             </div>
           </div>
           <div className="rv-hud" data-rv="hud">
-            {/* The entrance moves this wrapper, not the switch: the switch has its
-                own CSS transition on transform, and GSAP misreads a transform
-                that is in transition. */}
-            <div className="rv-hud__lead" data-rv="say">
+            <div className="rv-hud__lead">
               <p className="rv-lede">{IDENTITY.lede}</p>
               <button type="button" className="rv-grade" aria-pressed={mono} onClick={() => setMono((m) => !m)}>Black and white</button>
             </div>
-            <p className="rv-proof" data-rv="say">
+            <p className="rv-proof">
               <span className="rv-proof__fig">{PROOF.value} {PROOF.label}</span>
               <span>{PROOF.context}</span>
             </p>

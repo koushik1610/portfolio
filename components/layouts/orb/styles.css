@@ -1,7 +1,8 @@
 /* Hallmark · shape: Orb (restored 2026-12-10 at the owner's request exactly as it was before 2026-10-31) · genre: editorial · theme: custom · job: hire
  * This theme predates docs/ui-guidelines.md and keeps its own look on purpose: Instrument Serif and the full-page film are the owner's choice. What changed: facts come from lib/profile.ts, the two greys are dark enough to read, and the entrance is CSS. 2026-12-13 details pass: labels are sentence case and untracked, the eyebrows, the tagline, the italic words and the row numbers are gone, presses scale, hover waits for a real pointer.
- * 2026-12-18 hero pass (hero list and Unslop audit): body face IBM Plex Sans, four type sizes, name spread to the lower left with the actions at the lower right on a calm scrim, a short curtain before the name rises, a film or still switch, no header button and no registered mark, solid sheets, tinted neutrals, plain-text status on the work rows.
- * motion: a paper curtain lifts off the hero, then the words rise once; the film loops behind the hero until the visitor picks the still; reduced motion gets the still, no curtain and no movement */
+ * 2026-12-18 hero pass (hero list and Unslop audit): body face IBM Plex Sans, four type sizes, name spread to the lower left with the actions at the lower right on a calm scrim, a film or still switch, no header button and no registered mark, solid sheets, tinted neutrals, plain-text status on the work rows.
+ * 2026-12-24 (owner decision 33, no preloaders): the paper curtain is removed; the film and words are in place on load and the words rise once.
+ * motion: the words rise on load with no preloader; the film loops behind the hero until the visitor picks the still; reduced motion gets the still and no movement */
 
 @keyframes ath-fade-rise {
   from { opacity: 0; transform: translateY(14px); }
@@ -16,17 +17,13 @@
 /* Calm space for the words: the lower part of the hero fades to paper, so no
    light streak of the film runs behind the name, the sentence or the actions. */
 [data-theme="orb"] .ath-hero::before { content: ""; position: absolute; inset: 35% 0 0; z-index: 1; background: linear-gradient(to top in oklch, var(--color-scrim) 45%, transparent); pointer-events: none; }
-/* The curtain: one sheet of paper that lifts off the hero on load, so the
-   page does not pop in under the film. It is gone after 0.9s and never blocks a click. */
-[data-theme="orb"] .ath-hero::after { content: ""; position: absolute; inset: 0; z-index: 20; background: var(--color-paper); transform: translateY(-101%); animation: ath-curtain 0.7s var(--ease-in-out) 0.15s backwards; pointer-events: none; }
-@keyframes ath-curtain { from { transform: translateY(0); } }
 [data-theme="orb"] .ath-video-wrap { position: absolute; inset: 0; z-index: 0; }
 [data-theme="orb"] .ath-video { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; }
 [data-theme="orb"] .ath-video-overlay { position: absolute; inset: 0; background: var(--color-veil); }
 [data-theme="orb"] .ath-hero-content { position: relative; z-index: 10; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter) var(--space-3xl); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-lg) var(--space-xl); }
 [data-theme="orb"] .ath-headline { grid-column: 1 / -1; }
-[data-theme="orb"] .ath-headline { font-family: var(--font-display); font-size: var(--text-display); font-weight: 400; line-height: 1.08; letter-spacing: -0.025em; color: var(--color-ink); animation: ath-fade-rise 0.6s var(--ease-out) 0.7s both; }
-[data-theme="orb"] .ath-hero-desc { font-size: var(--text-body); line-height: 1.75; color: var(--color-ink-2); max-width: 580px; animation: ath-fade-rise 0.6s var(--ease-out) 0.94s both; }
+[data-theme="orb"] .ath-headline { font-family: var(--font-display); font-size: var(--text-display); font-weight: 400; line-height: 1.08; letter-spacing: -0.025em; color: var(--color-ink); animation: ath-fade-rise 0.6s var(--ease-out) 0.15s both; }
+[data-theme="orb"] .ath-hero-desc { font-size: var(--text-body); line-height: 1.75; color: var(--color-ink-2); max-width: 580px; animation: ath-fade-rise 0.6s var(--ease-out) 0.39s both; }
 [data-theme="orb"] .ath-bio-section { background: var(--color-paper); padding: 8rem 3rem; max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 7rem; align-items: start; }
 [data-theme="orb"] .ath-bio-quote { font-family: var(--font-display); font-size: var(--text-section); line-height: 1.25; color: var(--color-ink); font-weight: 400; }
 [data-theme="orb"] .ath-bio-text { font-size: var(--text-body); line-height: 1.8; color: var(--color-ink-2); margin-bottom: var(--space-lg); }
@@ -106,12 +103,12 @@
 [data-theme="orb"] ::selection { background: var(--color-ink); color: var(--color-paper); }
 [data-theme="orb"] .ath-video { max-width: none; }
 [data-theme="orb"] .ath-w { display: inline-block; overflow: hidden; padding-bottom: 0.16em; margin-bottom: -0.16em; vertical-align: top; }
-[data-theme="orb"] .ath-w > span { display: inline-block; animation: ath-word 0.7s var(--ease-out) calc(0.7s + var(--i) * 0.07s) both; }
+[data-theme="orb"] .ath-w > span { display: inline-block; animation: ath-word 0.7s var(--ease-out) calc(0.15s + var(--i) * 0.07s) both; }
 @keyframes ath-word { from { transform: translateY(110%); } }
 [data-theme="orb"] .ath-nav-end { display: flex; align-items: center; gap: var(--space-lg); }
 [data-theme="orb"] .sc-next, [data-theme="orb"] .sc-askjump { font-size: var(--text-body); text-decoration: none; white-space: nowrap; }
 [data-theme="orb"] .ath-hero-desc { color: var(--color-ink-2); }
-[data-theme="orb"] .th-cta-row { justify-content: flex-end; animation: ath-fade-rise 0.6s var(--ease-out) 1.02s both; }
+[data-theme="orb"] .th-cta-row { justify-content: flex-end; animation: ath-fade-rise 0.6s var(--ease-out) 0.47s both; }
 [data-theme="orb"] .th-btn { min-height: 46px; padding: 0 2.25rem; border: 1px solid var(--color-ink); border-radius: 0; font-size: var(--text-body); font-weight: 500; }
 [data-theme="orb"] .th-btn--primary { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
 [data-theme="orb"] .th-btn:focus-visible, [data-theme="orb"] summary:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
@@ -175,6 +172,5 @@
   [data-theme="orb"] .ath-film-switch { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: auto; left: var(--space-lg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="orb"] .ath-hero::after { animation: none; }
   [data-theme="orb"] .ath-film-switch { transition: none; }
 }
