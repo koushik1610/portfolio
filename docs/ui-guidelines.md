@@ -103,6 +103,7 @@ Here: most of the list is commercial. Only open-licence faces ship, self-hosted 
 
 ## 6. Motion
 
+- **No preloaders.** No theme covers the first screen with a curtain, splash or loading screen, and none holds the hero copy behind a delayed letter build. The first frame shows the hero; any entrance reveals what is already in place (owner decision 33, 2026-12-24).
 - **Entrances:** ease-out, from `scale(0.97)` and `opacity: 0`, never from `scale(0)`.
 - **Press:** `button:active { scale: 0.97 }` with `transition: scale 150ms ease-out`.
 - **Dropdowns and popovers:** 150 to 250ms, starting at `scale(0.95)`, growing from the thing you pressed (origin-aware).
