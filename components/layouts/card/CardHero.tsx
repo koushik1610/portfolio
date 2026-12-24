@@ -238,7 +238,7 @@ export default function CardHero() {
                       style={inlineStyle}
                     >
                       <div className="cd-card__head">
-                        <span className="cd-card__mark">CARD 01/{String(total).padStart(2, "0")}</span>
+                        <span className="cd-card__mark">Card 1 / {total}</span>
                         <span>{IDENTITY.employer}</span>
                       </div>
                       <div className="cd-card__media">
@@ -275,7 +275,7 @@ export default function CardHero() {
                   >
                     <div className="cd-card__head">
                       <span className="cd-card__mark">
-                        CARD {String(idx + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
+                        Card {idx + 1} / {total}
                       </span>
                       <span>{STATUS_LABEL[p.status]}</span>
                     </div>
@@ -317,6 +317,10 @@ export default function CardHero() {
               </button>
               <span className="cd-deck__count cd-num" aria-live="polite">
                 {topIndex + 1} / {total}
+                <span className="visually-hidden">
+                  {" "}
+                  ({DECK_ITEMS[topIndex].kind === "owner" ? IDENTITY.name : DECK_ITEMS[topIndex].project.name})
+                </span>
               </span>
               <button
                 type="button"
@@ -341,7 +345,7 @@ export default function CardHero() {
 
         <section className="cd-own" aria-labelledby="cd-own-h">
           <div className="cd-own__card">
-            <h2 id="cd-own-h">{BASELINE.name}</h2>
+            <h2 id="cd-own-h">AWS security baseline</h2>
             <p className="cd-own__copy">{BASELINE.prose.medium}</p>
             <dl className="cd-figures">
               {FIGURES.map((s) => (
@@ -387,7 +391,6 @@ export default function CardHero() {
                   <p className="cd-index__why">
                     <strong>{c.why.wrong}</strong> {c.why.mattered}
                   </p>
-                  <p className="cd-index__text">{c.prose.medium}</p>
                 </div>
                 {c.caveat ? <p className="cd-index__foot">{c.caveat}</p> : <div />}
               </li>

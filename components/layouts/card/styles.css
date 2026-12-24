@@ -1,9 +1,10 @@
 /* Hallmark · shape: Card (printed deck of cards on a warm-neutral surface; front card carries the owner's portrait, condensed name and lede, with project cards fanned behind it; drag or flick sends the top card to the back, with arrow-key and button controls; below, an index of cards for the work, baseline figures, one decision record, career and contact) · genre: editorial · theme: custom · redesign: full · job: hire · idea: "printed specimen cards you can pick up and flick" · vibe: "uncoated card stock, carbon ink and one cobalt spot colour"
- * paper: #e8e4dc warm archival surface, #f7f5f0 card stock · accent: #1b4d89 cobalt spot ink · display: Familjen Grotesk 700 · body: IBM Plex Sans · mono: IBM Plex Mono (registration marks only) · hero: tilted printed owner card with fanned project cards behind it, deck controls and primary CTA · nav: edge-aligned, plain links · footer: first name set large, static, then colophon · imagery: owner photo (/profile.jpeg) and project plates (/work/<id>.webp) · signature: tactile card deck with drag-tilt, flick-to-back, and printed registration detail
- * axes: light/condensed-grotesk · posture: tactile · contrast: pass (ink on paper 13.7, ink on card 16.5, muted on card 7.0, accent on card 7.9) · fold: pass · v1.0.0
+ * paper: #e8e4dc warm archival surface, #f7f5f0 card stock · accent: #1b4d89 cobalt spot ink · display: Familjen Grotesk 700 · body: IBM Plex Sans · mono: IBM Plex Mono (registration marks only) · hero: tilted printed owner card with fanned project cards behind it, deck controls and primary CTA · nav: edge-aligned, plain links · footer: first name set large, static, then colophon · imagery: owner photo (/profile.jpeg) and project plates (/work/<id>.webp) · signature: tactile card deck with drag-tilt, flick-to-back, paper edge, and single spot ink
+ * axes: light/condensed-grotesk · posture: tactile · contrast: pass (ink on paper 13.7, ink on card 16.5, muted on card 7.0, accent on card 7.9) · fold: pass · v1.1.0
  * motion: pointer drag tilts and translates the active card; flick sends it to the back of the fan; arrow keys and buttons cycle cards; reduced motion disables tilt/throw and crossfades card changes
  * keyboard: skip link, Koushik, Work, Decision, Career, Contact, Ask an AI, Next theme, Previous card, Next card, card project links, Email me, Résumé, decision disclosure, contact links, Copy email, Ask links
  * references: MotionSites Racing Portfolio (card deck idea only; no code, prompt text or asset taken) */
+/* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
 
 [data-theme="card"] {
   caret-color: var(--color-accent);
@@ -47,6 +48,7 @@
 [data-theme="card"] .cd-root h3 {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
+  font-synthesis: none;
   overflow-wrap: break-word;
   min-width: 0;
 }
@@ -76,10 +78,11 @@
   border: 1px solid var(--color-rule-strong);
   border-radius: var(--radius-pill);
   color: var(--color-ink);
-  background: var(--color-card);
+  background: transparent;
   font-family: var(--font-body);
   font-size: var(--text-body);
   font-weight: 500;
+  text-box: trim-both cap alphabetic;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -184,9 +187,9 @@
 }
 
 [data-theme="card"] .cd-deck {
-  --cd-r0: -1.5deg;
-  --cd-r1: 3.2deg;
-  --cd-x1: 18px;
+  --cd-r0: -2deg;
+  --cd-r1: 3.5deg;
+  --cd-x1: 26px;
   --cd-y1: 8px;
   position: relative;
   width: min(100%, 440px);
@@ -213,13 +216,13 @@
   background: var(--color-card);
   border: 1px solid var(--color-edge);
   border-radius: var(--radius-card);
-  box-shadow: 0 2px 6px var(--color-shadow), 0 14px 32px var(--color-shadow-deep);
+  box-shadow: inset 0 1px 0 var(--color-highlight), 0 1px 0 var(--color-edge), 3px 4px 0 var(--color-shadow);
   padding: var(--space-md);
   gap: var(--space-sm);
   transform-origin: 50% 60%;
   user-select: none;
   backface-visibility: hidden;
-  transition: transform var(--dur-card) var(--ease-out), opacity var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+  transition: transform var(--dur-card) var(--ease-out), background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
 }
 
 [data-theme="card"] .cd-deck[data-dragging="true"] .cd-card[data-depth="0"],
@@ -228,6 +231,7 @@
 }
 
 [data-theme="card"] .cd-deck[data-dragging="true"] .cd-card[data-depth="0"] {
+  box-shadow: inset 0 1px 0 var(--color-highlight), 0 2px 0 var(--color-edge), 8px 10px 0 var(--color-shadow);
   transform: translate3d(var(--cd-drag-x, 0px), var(--cd-drag-lift, 0px), 24px) rotate(calc(var(--cd-r0) + var(--cd-drag-tilt, 0deg)));
 }
 
@@ -239,6 +243,7 @@
 /* Static fan positions by stack depth */
 [data-theme="card"] .cd-card[data-depth="0"] {
   z-index: 5;
+  border-top: 2px solid var(--color-accent);
   transform: rotate(var(--cd-r0)) translate3d(0, 0, 0);
 }
 
@@ -251,44 +256,53 @@
 [data-theme="card"] .cd-card[data-depth="2"] {
   z-index: 3;
   background: var(--color-card-2);
-  transform: rotate(6.4deg) translate3d(34px, 16px, -48px);
+  transform: rotate(7.2deg) translate3d(48px, 18px, -48px);
 }
 
 [data-theme="card"] .cd-card[data-depth="3"] {
   z-index: 2;
   background: var(--color-card-2);
-  transform: rotate(-4.5deg) translate3d(-14px, 14px, -72px);
+  transform: rotate(-5.5deg) translate3d(-22px, 14px, -72px);
 }
 
 [data-theme="card"] .cd-card[data-depth="throwing"] {
   z-index: 6;
   pointer-events: none;
-  opacity: 0;
 }
 
 [data-theme="card"] .cd-card[data-throw="left"] {
-  transform: translate3d(-115%, -20px, -40px) rotate(-18deg);
+  animation: cd-throw-left 320ms var(--ease-out) forwards;
 }
 
 [data-theme="card"] .cd-card[data-throw="right"] {
-  transform: translate3d(115%, -20px, -40px) rotate(18deg);
+  animation: cd-throw-right 320ms var(--ease-out) forwards;
+}
+
+@keyframes cd-throw-left {
+  from { opacity: 1; transform: rotate(var(--cd-r0)) translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(-115%, -20px, -40px) rotate(-18deg); }
+}
+
+@keyframes cd-throw-right {
+  from { opacity: 1; transform: rotate(var(--cd-r0)) translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(115%, -20px, -40px) rotate(18deg); }
 }
 
 [data-theme="card"] .cd-card[data-depth="back"] {
   z-index: 1;
-  opacity: 0;
+  background: var(--color-card-2);
   pointer-events: none;
-  transform: rotate(8deg) translate3d(40px, 20px, -96px);
+  transform: rotate(var(--cd-r0)) translate3d(0, 0, -96px);
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-theme="card"] .cd-card {
-    transition: opacity 180ms ease-out;
+    transition: none;
   }
 
   [data-theme="card"] .cd-card[data-depth="0"] {
     transform: none;
-    opacity: 1;
+    animation: cd-fade 180ms ease-out;
   }
 
   [data-theme="card"] .cd-card[data-depth="1"],
@@ -296,10 +310,16 @@
   [data-theme="card"] .cd-card[data-depth="3"],
   [data-theme="card"] .cd-card[data-depth="back"],
   [data-theme="card"] .cd-card[data-depth="throwing"] {
+    z-index: 1;
     transform: none;
-    opacity: 0;
     pointer-events: none;
+    animation: none;
   }
+}
+
+@keyframes cd-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 [data-theme="card"] .cd-card__head {
@@ -307,16 +327,22 @@
   justify-content: space-between;
   align-items: baseline;
   gap: var(--space-sm);
-  padding-bottom: var(--space-xs);
+  padding: var(--space-2xs) 0 var(--space-xs);
   border-bottom: 1px solid var(--color-rule);
   font-family: var(--font-mono);
   font-size: var(--text-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-box: trim-both cap alphabetic;
   color: var(--color-muted);
 }
 
 [data-theme="card"] .cd-card__mark {
-  color: var(--color-accent);
+  color: var(--color-muted);
   font-weight: 500;
+}
+
+[data-theme="card"] .cd-card[data-depth="0"] .cd-card__mark {
+  color: var(--color-accent);
 }
 
 [data-theme="card"] .cd-card__media {
@@ -380,16 +406,23 @@
   padding: 0 var(--space-md);
   border: 1px solid var(--color-rule-strong);
   border-radius: var(--radius-pill);
-  background: var(--color-card);
+  background: transparent;
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-body);
+  text-box: trim-both cap alphabetic;
   cursor: pointer;
-  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  transition: transform var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
 
 [data-theme="card"] .cd-deck__btn:active {
   transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="card"] .cd-deck__btn:hover {
+    border-color: var(--color-ink);
+  }
 }
 
 [data-theme="card"] .cd-deck__count {
@@ -430,7 +463,7 @@
 [data-theme="card"] .cd-decision,
 [data-theme="card"] .cd-career,
 [data-theme="card"] .cd-contact {
-  padding: var(--section-gap-s) max(var(--gutter), calc((100% - var(--container)) / 2)) 0;
+  padding: var(--section-gap) max(var(--gutter), calc((100% - var(--container)) / 2)) 0;
 }
 
 [data-theme="card"] .cd-own {
@@ -445,6 +478,7 @@
   background: var(--color-card);
   border: 1px solid var(--color-edge);
   border-radius: var(--radius-card);
+  box-shadow: inset 0 1px 0 var(--color-highlight), 2px 3px 0 var(--color-shadow);
 }
 
 [data-theme="card"] .cd-own__card h2,
@@ -481,7 +515,7 @@
   display: block;
   font-size: var(--text-display);
   line-height: 1;
-  color: var(--color-accent);
+  color: var(--color-ink);
   font-variant-numeric: lining-nums tabular-nums;
   margin-bottom: var(--space-2xs);
 }
@@ -504,11 +538,49 @@
 
 [data-theme="card"] .cd-index {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-lg);
   list-style: none;
   padding: 0;
   margin: 0;
+}
+
+@media (min-width: 721px) {
+  [data-theme="card"] .cd-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-theme="card"] .cd-index__card:first-child {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--space-lg);
+  }
+
+  [data-theme="card"] .cd-index__card:first-child .cd-index__meta {
+    grid-column: 1 / -1;
+  }
+
+  [data-theme="card"] .cd-index__card:first-child .cd-index__img {
+    grid-column: 1;
+    grid-row: 2 / 4;
+  }
+
+  [data-theme="card"] .cd-index__card:first-child .cd-index__body {
+    grid-column: 2;
+    align-self: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-theme="card"] .cd-index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  [data-theme="card"] .cd-index__card:first-child .cd-index__body h3 {
+    font-size: var(--text-section);
+    line-height: 1.08;
+  }
 }
 
 [data-theme="card"] .cd-index__card {
@@ -519,20 +591,30 @@
   background: var(--color-card);
   border: 1px solid var(--color-edge);
   border-radius: var(--radius-card);
+  box-shadow: inset 0 1px 0 var(--color-highlight), 2px 3px 0 var(--color-shadow);
 }
 
 [data-theme="card"] .cd-index__meta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: var(--space-sm);
-  padding-bottom: var(--space-xs);
+  gap: var(--space-2xs) var(--space-sm);
+  padding: var(--space-2xs) 0 var(--space-xs);
   border-bottom: 1px solid var(--color-rule);
+  font-family: var(--font-mono);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-box: trim-both cap alphabetic;
   color: var(--color-muted);
 }
 
+[data-theme="card"] .cd-index__meta > .cd-num {
+  text-align: right;
+  margin-left: auto;
+}
+
 [data-theme="card"] .cd-index__status {
-  color: var(--color-accent);
+  color: var(--color-ink);
   font-weight: 500;
 }
 
@@ -556,11 +638,11 @@
 }
 
 [data-theme="card"] .cd-index__why {
-  color: var(--color-ink);
+  color: var(--color-ink-2);
 }
 
-[data-theme="card"] .cd-index__text {
-  color: var(--color-ink-2);
+[data-theme="card"] .cd-index__why strong {
+  color: var(--color-ink);
 }
 
 [data-theme="card"] .cd-index__foot {
@@ -589,9 +671,8 @@
 }
 
 [data-theme="card"] .cd-quote {
-  padding: var(--space-md);
-  background: var(--color-card);
-  border: 1px solid var(--color-rule);
+  padding-left: var(--space-md);
+  border-left: 1px solid var(--color-rule-strong);
   color: var(--color-ink-2);
   font-style: italic;
 }
@@ -612,7 +693,7 @@
 [data-theme="card"] .cd-record dt {
   font-family: var(--font-display);
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-ink);
 }
 
 [data-theme="card"] .cd-record dd {
@@ -630,7 +711,9 @@
   display: inline-flex;
   align-items: center;
   font-weight: 500;
-  color: var(--color-accent);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 [data-theme="card"] .cd-more[open] .cd-record {
@@ -645,8 +728,8 @@
 
 [data-theme="card"] .cd-roles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-lg);
   list-style: none;
   padding: 0;
   margin: 0;
@@ -656,15 +739,13 @@
   display: grid;
   gap: var(--space-xs);
   align-content: start;
-  padding: var(--space-md);
-  background: var(--color-card);
-  border: 1px solid var(--color-edge);
-  border-radius: var(--radius-card);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-rule-strong);
 }
 
 [data-theme="card"] .cd-roles__when {
   color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 [data-theme="card"] .cd-roles h3 {
@@ -697,10 +778,11 @@
 
 [data-theme="card"] .cd-contact__list {
   display: grid;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   list-style: none;
   padding: 0;
-  margin: 0 0 var(--space-lg);
+  margin: 0 0 var(--space-xl);
+  border-top: 1px solid var(--color-rule);
 }
 
 [data-theme="card"] .cd-contact__list li {
@@ -708,14 +790,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  background: var(--color-card);
-  border: 1px solid var(--color-rule);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-rule);
 }
 
 /* Footer */
 [data-theme="card"] .cd-footer {
-  padding: var(--section-gap) 0 var(--space-lg);
+  padding: calc(var(--section-gap-l) + var(--space-xl)) 0 var(--space-lg);
 }
 
 [data-theme="card"] .cd-big {

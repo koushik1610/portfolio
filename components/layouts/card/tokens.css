@@ -43,14 +43,15 @@
   --color-paper: #e8e4dc;
   --color-paper-2: #ded9cf;
   --color-card: #f7f5f0;
-  --color-card-2: #efece4;
+  --color-card-2: #efeae0;
+  --color-highlight: rgb(255 255 255 / 0.65);
   --color-ink: #161513;
   --color-ink-2: #35322e;
   --color-muted: #59544d;
   --color-rule: rgb(22 21 19 / 0.14);
   --color-rule-strong: rgb(22 21 19 / 0.45);
-  --color-edge: rgb(22 21 19 / 0.22);
-  --color-shadow: rgb(22 21 19 / 0.12);
+  --color-edge: rgb(22 21 19 / 0.26);
+  --color-shadow: rgb(22 21 19 / 0.14);
   --color-shadow-deep: rgb(22 21 19 / 0.22);
   --color-accent: #1b4d89;
   --color-accent-ink: #f7f5f0;
