@@ -32,7 +32,9 @@ const puppeteer = (await import(pathToFileURL(createRequire(join(tools, "noop.js
 const chrome = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", process.env.CHROME_PATH].find((p) => p && existsSync(p));
 if (!chrome) { console.error("smoke: no Chrome found (set CHROME_PATH)"); process.exit(2); }
 
-const browser = await puppeteer.launch({ executablePath: chrome, headless: true });
+/* Chrome sometimes starts GoogleUpdater, which inherits stderr and outlives Chrome.
+   Without `pipe`, Puppeteer reads that stderr, and Node cannot exit until the updater does. */
+const browser = await puppeteer.launch({ executablePath: chrome, headless: true, pipe: true });
 const failures = [];
 try {
   for (const slug of slugs) {
