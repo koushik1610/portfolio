@@ -11,3 +11,9 @@ export function clampTilt(dx: number): number {
 export function shouldFlick(dx: number, vx: number): boolean {
   return Math.abs(dx) > 72 || Math.abs(vx) > 0.35;
 }
+
+/** Decide whether a pointer gesture should drag horizontally ("x") or yield to vertical page scroll ("y"). */
+export function lockAxis(dx: number, dy: number): "x" | "y" | null {
+  if (Math.hypot(dx, dy) < 8) return null;
+  return Math.abs(dx) > Math.abs(dy) * 1.15 ? "x" : "y";
+}

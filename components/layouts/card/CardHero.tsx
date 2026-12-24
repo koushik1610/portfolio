@@ -18,7 +18,7 @@ import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_s
 import { BigName } from "@/components/layouts/_shared/BigName";
 import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
-import { clampTilt, shouldFlick, wrapIndex } from "./deck";
+import { clampTilt, lockAxis, shouldFlick, wrapIndex } from "./deck";
 
 /* Card: printed specimen cards on a warm-neutral archival surface.
    Front card is the owner portrait, condensed name, and one-line lede;
@@ -120,12 +120,10 @@ export default function CardHero() {
     const dy = e.clientY - d.startY;
 
     if (!d.locked) {
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      if (Math.abs(dy) > Math.abs(dx)) {
-        d.locked = "y";
-        return;
-      }
-      d.locked = "x";
+      const axis = lockAxis(dx, dy);
+      if (!axis) return;
+      d.locked = axis;
+      if (axis === "y") return;
       e.currentTarget.setPointerCapture(e.pointerId);
       if (!reducedMotion) setIsDragging(true);
     }
@@ -170,6 +168,15 @@ export default function CardHero() {
   };
 
   const dragProgress = Math.min(1, Math.abs(dragDx) / 160);
+  const deckDragStyle =
+    isDragging && !reducedMotion
+      ? ({
+          "--cd-drag-x": `${dragDx}px`,
+          "--cd-drag-lift": `${-Math.min(18, Math.abs(dragDx) * 0.08)}px`,
+          "--cd-drag-tilt": `${clampTilt(dragDx)}deg`,
+          "--cd-drag-mix": dragProgress,
+        } as CSSProperties)
+      : undefined;
 
   return (
     <div className="cd-root">
@@ -203,6 +210,7 @@ export default function CardHero() {
               aria-label="Profile and project cards. Use left and right arrow keys to cycle."
               tabIndex={0}
               data-dragging={isDragging ? "true" : undefined}
+              style={deckDragStyle}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={endDrag}
@@ -214,23 +222,10 @@ export default function CardHero() {
                 const depth = isThrowing ? "throwing" : offset <= 3 ? String(offset) : "back";
                 const isFront = offset === 0;
 
-                let inlineStyle: CSSProperties | undefined;
-                if (isFront && isDragging && !reducedMotion) {
-                  const tilt = clampTilt(dragDx);
-                  const lift = -Math.min(18, Math.abs(dragDx) * 0.08);
-                  inlineStyle = {
-                    transform: `translate3d(${dragDx}px, ${lift}px, 24px) rotate(${-1.5 + tilt}deg)`,
-                  };
-                } else if (offset === 1 && isDragging && !reducedMotion) {
-                  const mix = 1 - dragProgress;
-                  inlineStyle = {
-                    transform: `rotate(${3.2 * mix - 1.5 * dragProgress}deg) translate3d(${18 * mix}px, ${8 * mix}px, ${-24 * mix}px)`,
-                  };
-                } else if (isThrowing && throwing) {
-                  inlineStyle = {
-                    "--cd-throw-dir": throwing.dir,
-                  } as CSSProperties;
-                }
+                const inlineStyle: CSSProperties | undefined =
+                  isThrowing && throwing
+                    ? ({ "--cd-throw-dir": throwing.dir } as CSSProperties)
+                    : undefined;
 
                 if (item.kind === "owner") {
                   return (
