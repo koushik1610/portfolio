@@ -52,7 +52,7 @@
 
 A personal site that shows one of seven themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who they are and at what level, the AWS baseline they own, the work with its honest build status, at least one decision record with the option they rejected, their career, and a way to reach them.
 
-The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). On 2026-12-13 the owner kept orb, an older theme brought back, and reveal, added the day before, and retired the rest. Lab was added the same day, Hours on 2026-12-17, and Card, Horizon and Marble after it. The retired themes are in git history, and their old `/theme/<slug>/` links send the visitor home. Every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived.
+The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). On 2026-12-13 the owner kept orb, an older theme brought back, and reveal, added the day before, and retired the rest. Lab was added the same day, Hours on 2026-12-23, and Card, Horizon and Marble after it. The retired themes are in git history, and their old `/theme/<slug>/` links send the visitor home. Every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived.
 
 ### Design rules
 
@@ -98,8 +98,8 @@ lib/themes.ts                     the slugs, names, and Hallmark genres
 lib/daypart.ts                    the part of the day that Hours follows
 lib/rotation.ts                   which theme a visitor sees, and the pre-paint <head> script
 lib/fonts.ts                      every face, self-hosted
-components/Hero.tsx               renders the active theme
-components/themeLoaders.ts        slug to theme component (a Record, so a missing theme fails the build)
+components/Hero.tsx               slug to rendered theme (a Record, so a missing theme fails the build)
+components/themeLoaders.ts        slug to theme chunk (a Record too)
 components/HurryPanel.tsx         the "In a hurry?" short version
 components/SiteControls.tsx       "Next theme", "Copy email" and "Ask an AI about me"
 components/icons/                 icon paths from itshover (Apache-2.0), animated with CSS
@@ -163,7 +163,7 @@ node ~/.claude/skills/hallmark/scripts/sloplint.mjs components/layouts/reveal --
 **Adding a theme:**
 1. Add the slug to `THEME_SLUGS` and an entry to `themes` in `lib/themes.ts`.
 2. Create `components/layouts/<slug>/` with `<Name>Hero.tsx`, `styles.css`, and `tokens.css` (start from `theme.mjs scaffold <slug>` and scope the token block).
-3. Add the component to `IMPORTS` in `components/themeLoaders.ts`, a face to `lib/fonts.ts` if needed, and the token import to `app/layout.tsx`.
+3. Add the slug to `IMPORTS` in `components/themeLoaders.ts` and to `HEROES` in `components/Hero.tsx`, a face to `lib/fonts.ts` if needed, and the token import to `app/layout.tsx`.
 4. `npm run check`, `npm run build`, then sloplint the route.
 
 **AI-readable profile:** [`/llms.txt`](https://koushik.io/llms.txt) is a plain-text profile generated from the same master. The "Ask an AI about me" links open each tool with a prompt pointing at it.
