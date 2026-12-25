@@ -17,7 +17,8 @@
 /* Calm space for the words: the lower part of the hero fades to paper, so no
    light streak of the film runs behind the name, the sentence or the actions. */
 [data-theme="orb"] .ath-hero::before { content: ""; position: absolute; inset: 35% 0 0; z-index: 1; background: linear-gradient(to top in oklch, var(--color-scrim) 45%, transparent); pointer-events: none; }
-[data-theme="orb"] .ath-video-wrap { position: absolute; inset: 0; z-index: 0; }
+/* WebKit drops a video's poster when the source fails, so the still sits behind it too. */
+[data-theme="orb"] .ath-video-wrap { position: absolute; inset: 0; z-index: 0; background: url("/videos/orb-poster.jpg") center / cover no-repeat; }
 [data-theme="orb"] .ath-video { width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block; }
 [data-theme="orb"] .ath-video-overlay { position: absolute; inset: 0; background: var(--color-veil); }
 [data-theme="orb"] .ath-hero-content { position: relative; z-index: 10; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter) var(--space-3xl); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-lg) var(--space-xl); }
