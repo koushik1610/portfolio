@@ -243,7 +243,7 @@ Check each theme before it ships:
 
 Sources: saved reels [Dg_YniKNg2k](https://www.instagram.com/p/Dg_YniKNg2k/) (micro-transitions), [Dg28cMaInLG](https://www.instagram.com/p/Dg28cMaInLG/) (details), [Dg_ZLhWy0RE](https://www.instagram.com/p/Dg_ZLhWy0RE/) (component names) and [DhB18uut7Kn](https://www.instagram.com/p/DhB18uut7Kn/) (ten more transitions). Captions only, read 2026-12-16 and 2026-12-17.
 
-Each item says where it applies on koushik.io today, or says "not used". The live themes are Orb, Reveal and Lab. Section 6 still sets the timing and the curves.
+Each item says where it applies on koushik.io today, or says "not used". The live themes are Orb, Reveal, Lab, Hours and Card. Section 6 still sets the timing and the curves.
 
 ### Details
 
@@ -294,7 +294,7 @@ Source: saved post [DhROXkSNxSZ](https://www.instagram.com/p/DhROXkSNxSZ/), read
 
 | Item | What it is | Where on koushik.io |
 |---|---|---|
-| Prefetch on hover | The next page starts to load when the pointer reaches its link | Not on `main` yet. [PR 25](https://github.com/koushik1610/portfolio/pull/25) (branch `fix/preload-next-theme`, open on 2026-12-23) adds it to the Next theme button, on pointer enter and on keyboard focus |
+| Prefetch on hover | The next page starts to load when the pointer reaches its link | In place since [PR 25](https://github.com/koushik1610/portfolio/pull/25). The Next theme button preloads the next theme on pointer enter and on keyboard focus (`components/SiteControls.tsx`) |
 | Optimistic UI | The screen shows the result before the server confirms it | Not used. The site sends nothing to a server. Copy email says "Copied" only after the clipboard accepts the address |
 | Blur-up images | A small blurred copy holds the place until the full image arrives | Not used. The project images in Reveal and Lab load over a flat ground colour. The Orb film shows a sharp still (`orb-poster.jpg`) until it can play |
 | Reserved space | The layout keeps room for content that has not arrived | In place. The placeholder in `components/Hero.tsx` holds `100dvh` while a theme loads. Every `<img>` sets `width` and `height`. The project images in Reveal and Lab and the Hours drawing sit in boxes with a fixed `aspect-ratio` |
