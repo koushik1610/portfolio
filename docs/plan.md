@@ -34,7 +34,7 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon and the AI experiment
 
 ## Next steps
 
-1. Ranks 1, 3, 5 and 8 below are done (PR 32, 34, 35, 36). Rank 6 is next. Rank 2 waits for the landscape photo.
+1. Ranks 1, 3, 5, 6 and 8 below are done (PR 32, 34, 35, 38, 36). Rank 7 is a proposal that needs a yes. Rank 2 waits for the landscape photo.
 2. A theme goes live after albert reviews and merges its PR. It does not wait for the owner (decided 2026-12-24).
 3. Work down the list, one theme or piece at a time.
 
@@ -50,7 +50,7 @@ Size: S is one short session, M is one long session, L is several.
 | 3 | "In a hurry?" panel for recruiters (done, PR 34) | [Kayzee XP](https://github.com/lefotugrapher/kayzee-xp), lefotugrapher | No licence file, reference only | One panel with a summary, CV, email and top projects, with Currently and Previously columns | Nothing | S |
 | 4 | Case study that grows from a thumbnail | [brandonyasin.com](https://brandonyasin.com/), Brandon Yasin, shown in [this reel](https://www.instagram.com/reel/Df1jx5CDCvl/) | Reference only | A project thumbnail grows into its case study | The three gaps in the case study draft | L |
 | 5 | Second page transition (done, PR 35) | [Kopp's seven page transitions](https://www.instagram.com/reel/Dg0tPH4Il5C/), Kopp | Reference only | The colour stack between themes, in each theme's own tokens | Nothing | S |
-| 6 | Hours footer that changes with the hour | [Footer scene post](https://www.instagram.com/p/DhI2iydxwXg/), creator not recorded | Reference only, own art | The footer sky follows the visitor's clock | Nothing | M |
+| 6 | Hours footer that changes with the hour (done, PR 38) | [Footer scene post](https://www.instagram.com/p/DhI2iydxwXg/), creator not recorded | Reference only, own art | The footer sky follows the visitor's clock | Nothing | M |
 | 7 | AI security experiment | [garak](https://github.com/NVIDIA/garak), NVIDIA | Apache-2.0 | Test a local model against prompt injection, then publish method, results and failures | A yes. It is a proposal only | L |
 | 8 | Design slop check of every live page (done, PR 36) | [no-ai-design-slop](https://github.com/MengTo/Skills), MengTo | MIT | A second checklist pass next to sloplint | Nothing | S |
 | 9 | Handwritten name on Hours | [Tegaki](https://github.com/gkurt/tegaki), gkurt | MIT | Hours writes its name by hand | A request for it | S |
