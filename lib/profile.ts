@@ -234,15 +234,15 @@ export const PROJECTS: ReadonlyArray<Project> = [
     prose: assertProse("PROJECTS.toxic-combinations", {
       short: "Findings that are harmless apart and a way in together.",
       medium:
-        "Two low-severity findings can add up to one attack. My engine finds 15 such combinations on AWS. It is measured and validated, and rollout is pending.",
+        "Two low-severity findings can add up to one attack. My engine finds 20+ such combinations on AWS. It is measured and validated, and rollout is pending.",
       full:
-        "A server with one weak setting is a small problem. So is a role with too much access. Put them on the same machine and they are a way in. I built an engine that looks for 15 of these combinations on AWS, drawn from DataDog's public pathfinding.cloud catalog, and shows them as one attack path. It is measured and validated, and rollout is pending.",
+        "A server with one weak setting is a small problem. So is a role with too much access. Put them on the same machine and they are a way in. I built an engine that looks for 20+ of these combinations on AWS, with documented paths from DataDog's public pathfinding.cloud catalog included, and shows them as one attack path. It is measured and validated, and rollout is pending.",
     }),
     stat: STATS.awsToxicCombinations,
     statLabel: "AWS combinations",
     stack: ["AWS", "IAM", "Attack paths"],
     status: "partial",
-    caveat: "Measured and validated. The attack paths come from DataDog's public catalog.",
+    caveat: "Measured and validated. Documented paths from DataDog's public catalog are included.",
   },
   {
     id: "iam-review", // Y9
