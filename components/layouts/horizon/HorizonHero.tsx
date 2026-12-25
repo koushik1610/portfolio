@@ -11,6 +11,18 @@ import { rimAngle } from "./route";
    it in one circular reveal. All motion is CSS. */
 
 const ROUTE = [...CAREER].reverse();
+const SPAN = 48;
+
+/* A point on the circle of the route box (viewBox 1000 square). */
+const onRim = (deg: number, r: number) => {
+  const a = (deg * Math.PI) / 180;
+  return `${(500 + r * Math.sin(a)).toFixed(1)} ${(500 - r * Math.cos(a)).toFixed(1)}`;
+};
+const ARCS = ROUTE.slice(1).map((role, i) => {
+  const from = rimAngle(i, ROUTE.length, SPAN);
+  const to = rimAngle(i + 1, ROUTE.length, SPAN);
+  return { id: role.id, d: `M ${onRim(from, 500)} Q ${onRim((from + to) / 2, 534)} ${onRim(to, 500)}` };
+});
 const DECISION = decisionById("d-12");
 
 export default function HorizonHero() {
@@ -55,13 +67,18 @@ export default function HorizonHero() {
               <span className="hz-meridian hz-meridian--2" />
               <span className="hz-meridian hz-meridian--3" />
             </div>
+            <svg className="hz-arcs" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+              {ARCS.map((arc) => (
+                <path key={arc.id} d={arc.d} />
+              ))}
+            </svg>
             <ol className="hz-route" aria-label="Career, oldest first">
               {ROUTE.map((role, i) => (
                 <li
                   key={role.id}
                   className="hz-stop"
                   data-current={role.current ? "true" : undefined}
-                  style={{ "--a": `${rimAngle(i, ROUTE.length, 48)}deg` } as CSSProperties}
+                  style={{ "--a": `${rimAngle(i, ROUTE.length, SPAN)}deg` } as CSSProperties}
                 >
                   <span className="hz-stop__dot" aria-hidden="true" />
                   <span className="hz-stop__label">
