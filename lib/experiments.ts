@@ -36,9 +36,9 @@ export const EXPERIMENTS: ReadonlyArray<Experiment> = [
     repo: `${GH}/ascend`,
     does: "A job search pipeline that runs inside Claude Code. From a LinkedIn export and a résumé it builds a ranked job queue, tailored résumés and interview prep. A linter blocks invented numbers.",
     evidence: {
-      text: "The CI run on main from November 9, 2026 passed. Its log marks more than 600 checks as passing.",
+      text: "The CI run on main from December 24, 2026 passed. Its log marks more than 600 checks as passing.",
       sources: [
-        { label: "CI run", href: `${GH}/ascend/actions/runs/42564345730` },
+        { label: "CI run", href: `${GH}/ascend/actions/runs/51724945789` },
         { label: "Smoke tests", href: `${GH}/ascend/blob/main/tests/smoke.py` },
       ],
     },
@@ -85,7 +85,7 @@ export const EXPERIMENTS: ReadonlyArray<Experiment> = [
       ],
     },
     limit: {
-      text: "My AI review council scored all eleven themes then live at about 90, and they still looked unpolished. The score is now only a floor, and nothing ships without my own yes. The theme check and the render test run by hand, not in CI.",
+      text: "My AI review council scored all eleven themes then live at about 90, and they still looked unpolished. The score is now only a floor. The theme check and the render test run by hand, not in CI.",
       sources: [{ label: "Workflow notes", href: `${GH}/portfolio/blob/main/docs/theme-workflow.md` }],
     },
     speed: { text: "The build job in that deploy run took 1 minute 21 seconds. Time to build a theme: not measured." },
