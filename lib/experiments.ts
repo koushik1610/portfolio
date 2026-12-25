@@ -1,3 +1,5 @@
+import { THEME_SLUGS } from "@/lib/themes";
+
 /* The builds on /experiments/. Public repositories only, and only what has run.
    Every figure was read from the linked source on CHECKED. Re-check the link
    before you change a sentence, and write "Not measured" where no result
@@ -75,7 +77,7 @@ export const EXPERIMENTS: ReadonlyArray<Experiment> = [
     id: "portfolio",
     name: "This site",
     repo: `${GH}/portfolio`,
-    does: "A static portfolio with five themes, built with AI coding agents. Scripts check the themes for leaking styles, known signs of generated design and pages that render blank.",
+    does: `A static portfolio with ${THEME_SLUGS.length} themes, built with AI coding agents. Scripts check the themes for leaking styles, known signs of generated design and pages that render blank.`,
     evidence: {
       text: "Every push to main runs the unit tests and the static build before it deploys. The run for December 24, 2026 passed.",
       sources: [
