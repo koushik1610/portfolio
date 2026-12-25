@@ -121,7 +121,7 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--space-md);
-  padding: var(--space-sm) var(--gutter);
+  padding: var(--space-sm) max(var(--gutter), calc((100% - var(--container)) / 2));
   border-bottom: 1px solid var(--color-rule);
   font-size: var(--text-sm);
 }
@@ -164,9 +164,7 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   column-gap: var(--space-2xl);
   row-gap: var(--space-lg);
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: var(--space-xl) var(--gutter) 0;
+  padding: var(--space-xl) max(var(--gutter), calc((100% - var(--container)) / 2)) 0;
 }
 
 [data-theme="horizon"] .hz-name {
