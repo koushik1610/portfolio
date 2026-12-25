@@ -1,0 +1,557 @@
+/* Hallmark · shape: Horizon (a night sky over a planet whose rim carries the four roles; daylight then opens out of the horizon in one circular reveal onto a ledger of work with large figures, the career, and contact) · genre: atmospheric · theme: custom · redesign: full · job: hire · idea: "the career is a route along the horizon" · vibe: "orbital night into cool daylight"
+ * paper: #070b16 night, #eef1f6 day · accent: #ffb454 amber at night, #1f3fbf cobalt by day · display: Geist 750 · body: Geist · hero: name, lede and method over a planet rim with four labelled stops · nav: edge-aligned, plain links · footer: contact and colophon · imagery: none, the planet is drawn in CSS · signature: the labelled rim and the circular reveal
+ * axes: dark-to-light/heavy-grotesk · posture: calm · contrast: pass · fold: pass · v1.1.0
+ * motion: one scroll-linked circular reveal (transform and opacity); without scroll timelines or with reduced motion the daylight dome is static
+ * keyboard: skip link, Yahoo, Work, Career, Contact, Ask an AI, Experiments, Next theme, Email me, Résumé, contact links, Copy email, Ask links
+ * references: unitedcarriers.com by United Carriers (labelled horizon arc and circular reveal as ideas only; no code, text or asset taken) */
+/* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
+
+[data-theme="horizon"] {
+  caret-color: var(--color-accent);
+  scrollbar-color: var(--color-muted) var(--color-paper);
+}
+
+[data-theme="horizon"] main:focus-visible {
+  outline: none;
+}
+
+[data-theme="horizon"] ::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+[data-theme="horizon"] .hz-root {
+  overflow-x: clip;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+
+[data-theme="horizon"] .hz-root a:not(.th-btn):not(.th-skip) {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+[data-theme="horizon"] .hz-root a:focus-visible,
+[data-theme="horizon"] .hz-root button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+[data-theme="horizon"] .hz-root h1,
+[data-theme="horizon"] .hz-root h2,
+[data-theme="horizon"] .hz-root h3 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-synthesis: none;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+[data-theme="horizon"] .hz-root p {
+  text-wrap: pretty;
+}
+
+/* Controls */
+[data-theme="horizon"] .th-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+[data-theme="horizon"] .th-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+[data-theme="horizon"] .th-btn--primary {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+[data-theme="horizon"] .th-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="horizon"] .th-btn:hover {
+    border-color: var(--color-ink);
+  }
+
+  [data-theme="horizon"] .th-btn--primary:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+}
+
+[data-theme="horizon"] .sc-next,
+[data-theme="horizon"] .sc-askjump,
+[data-theme="horizon"] .sc-exp,
+[data-theme="horizon"] .sc-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* Top bar */
+[data-theme="horizon"] .hz-bar {
+  position: relative;
+  z-index: var(--z-raised);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--gutter);
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-sm);
+}
+
+[data-theme="horizon"] .hz-mark,
+[data-theme="horizon"] .hz-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+[data-theme="horizon"] .hz-mark {
+  font-size: var(--text-title);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
+}
+
+[data-theme="horizon"] .hz-links,
+[data-theme="horizon"] .hz-bar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+/* Night sky */
+[data-theme="horizon"] .hz-sky {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100svh - 70px);
+}
+
+[data-theme="horizon"] .hz-intro {
+  position: relative;
+  z-index: var(--z-base);
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: var(--space-2xl);
+  row-gap: var(--space-lg);
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: clamp(32px, 6vh, 72px) var(--gutter) 0;
+}
+
+[data-theme="horizon"] .hz-name {
+  grid-column: 1 / -1;
+  font-size: var(--text-title);
+  color: var(--color-muted);
+}
+
+[data-theme="horizon"] .hz-lede {
+  grid-row: span 2;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+[data-theme="horizon"] .hz-method {
+  align-self: end;
+  color: var(--color-muted);
+  font-size: var(--text-title);
+  line-height: 1.45;
+}
+
+/* The planet. --d is its diameter; only the top of it is in view. */
+[data-theme="horizon"] .hz-world {
+  --d: max(150vw, 1100px);
+  position: relative;
+  height: clamp(300px, 40vh, 420px);
+  margin-top: var(--space-2xl);
+}
+
+[data-theme="horizon"] .hz-planet,
+[data-theme="horizon"] .hz-route {
+  position: absolute;
+  top: var(--space-lg);
+  left: calc(50% - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+}
+
+[data-theme="horizon"] .hz-planet {
+  overflow: hidden;
+  border-top: 2px solid var(--color-rim);
+  background:
+    radial-gradient(circle, var(--color-grid) 1px, transparent 1.5px) 0 0 / 14px 14px,
+    var(--color-planet);
+  box-shadow: inset 0 18px 60px -12px var(--color-grid);
+}
+
+[data-theme="horizon"] .hz-planet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 4%, var(--color-planet-deep) 26%);
+}
+
+[data-theme="horizon"] .hz-meridian {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border: 1px solid var(--color-grid);
+  border-radius: 50%;
+}
+
+[data-theme="horizon"] .hz-meridian--1 { left: 38%; right: 38%; }
+[data-theme="horizon"] .hz-meridian--2 { left: 24%; right: 24%; }
+[data-theme="horizon"] .hz-meridian--3 { left: 9%; right: 9%; }
+
+/* Each stop is a full-size layer turned to its angle, so the dot lands on the
+   rim at any diameter; the label turns back to stay level. */
+[data-theme="horizon"] .hz-route {
+  list-style: none;
+  pointer-events: none;
+}
+
+[data-theme="horizon"] .hz-stop {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--a));
+}
+
+[data-theme="horizon"] .hz-stop__dot {
+  position: absolute;
+  top: -6px;
+  left: calc(50% - 5px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-rim);
+  border-radius: 50%;
+  background: var(--color-paper);
+}
+
+[data-theme="horizon"] .hz-stop__label {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  display: grid;
+  width: min(15vw, 220px);
+  transform: translateX(-50%) rotate(calc(var(--a) * -1));
+  text-align: center;
+  line-height: 1.3;
+}
+
+[data-theme="horizon"] .hz-stop__year {
+  font-size: var(--text-title);
+  font-weight: var(--display-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="horizon"] .hz-stop__org {
+  font-size: var(--text-sm);
+}
+
+[data-theme="horizon"] .hz-stop__title {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+[data-theme="horizon"] .hz-stop[data-current] .hz-stop__dot {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+[data-theme="horizon"] .hz-stop[data-current] .hz-stop__year {
+  color: var(--color-accent);
+}
+
+/* Day. The shared controls read --color-ink, so re-point it here. */
+[data-theme="horizon"] .hz-day {
+  --color-paper: var(--color-day);
+  --color-ink: var(--color-day-ink);
+  --color-muted: var(--color-day-muted);
+  --color-rule: var(--color-day-rule);
+  --color-accent: var(--color-day-accent);
+  --color-accent-ink: var(--color-day);
+  --color-focus: var(--color-day-accent);
+  color-scheme: light;
+  color: var(--color-ink);
+}
+
+/* The circular reveal: a disc far wider than the page, seen from its top. */
+[data-theme="horizon"] .hz-dawn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-height: max(60vh, 420px);
+  padding: var(--space-3xl) var(--gutter) var(--space-xl);
+  view-timeline: --hz-dawn block;
+}
+
+[data-theme="horizon"] .hz-dawn__disc {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 125vmax);
+  width: 250vmax;
+  height: 250vmax;
+  border-radius: 50%;
+  background: var(--color-paper);
+  transform-origin: 50% 0;
+}
+
+[data-theme="horizon"] .hz-hook {
+  position: relative;
+  max-width: 20ch;
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+}
+
+[data-theme="horizon"] .hz-section {
+  background: var(--color-paper);
+  padding: var(--section-gap) max(var(--gutter), calc((100% - var(--container)) / 2)) 0;
+}
+
+[data-theme="horizon"] .hz-section h2 {
+  max-width: 24ch;
+  margin-bottom: var(--space-xl);
+  font-size: var(--text-section);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.05;
+}
+
+[data-theme="horizon"] .hz-ledger,
+[data-theme="horizon"] .hz-roles,
+[data-theme="horizon"] .hz-contacts {
+  list-style: none;
+}
+
+[data-theme="horizon"] .hz-row,
+[data-theme="horizon"] .hz-role {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-xl);
+  padding: var(--space-xl) 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+[data-theme="horizon"] .hz-row__figure {
+  display: grid;
+  align-content: start;
+}
+
+[data-theme="horizon"] .hz-row__value {
+  font-family: var(--font-display);
+  font-size: var(--text-figure);
+  font-weight: var(--display-weight);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--tracking-display);
+  line-height: 0.9;
+}
+
+[data-theme="horizon"] .hz-row__label,
+[data-theme="horizon"] .hz-row__meta,
+[data-theme="horizon"] .hz-role__period,
+[data-theme="horizon"] .hz-role__org,
+[data-theme="horizon"] .hz-colophon {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+[data-theme="horizon"] .hz-row__label {
+  margin-top: var(--space-xs);
+}
+
+[data-theme="horizon"] .hz-row__body,
+[data-theme="horizon"] .hz-role > div {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+  max-width: 62ch;
+}
+
+[data-theme="horizon"] .hz-row h3,
+[data-theme="horizon"] .hz-role h3 {
+  font-size: var(--text-title);
+  line-height: 1.25;
+}
+
+[data-theme="horizon"] .hz-record > div {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-xl);
+  padding: var(--space-lg) 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+[data-theme="horizon"] .hz-record dt {
+  font-weight: var(--display-weight);
+}
+
+[data-theme="horizon"] .hz-record dd {
+  max-width: 62ch;
+}
+
+[data-theme="horizon"] .hz-contact {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-lg);
+  padding-bottom: var(--space-2xl);
+}
+
+[data-theme="horizon"] .hz-contact h2 {
+  margin: 0;
+}
+
+[data-theme="horizon"] .hz-contacts a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+
+[data-theme="horizon"] .hz-colophon {
+  padding-top: var(--space-2xl);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-theme="horizon"] .hz-dawn__disc {
+      animation: hz-open linear both;
+      animation-timeline: --hz-dawn;
+      animation-range: entry 0% cover 55%;
+    }
+
+    [data-theme="horizon"] .hz-hook {
+      animation: hz-fade linear both;
+      animation-timeline: --hz-dawn;
+      animation-range: entry 40% cover 50%;
+    }
+  }
+}
+
+@keyframes hz-open {
+  from { transform: translateY(12vh) scale(0.45); }
+  to { transform: none; }
+}
+
+@keyframes hz-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 1000px) {
+  [data-theme="horizon"] .hz-links {
+    display: none;
+  }
+
+  [data-theme="horizon"] .hz-bar {
+    grid-template-columns: auto 1fr;
+  }
+
+  [data-theme="horizon"] .hz-bar__end {
+    justify-content: flex-end;
+  }
+}
+
+/* Narrow screens: the rim stays, and the stops become a list on the planet. */
+@media (max-width: 800px) {
+  [data-theme="horizon"] .hz-intro,
+  [data-theme="horizon"] .hz-row,
+  [data-theme="horizon"] .hz-role,
+  [data-theme="horizon"] .hz-record > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+
+  [data-theme="horizon"] .hz-lede {
+    grid-row: auto;
+  }
+
+  [data-theme="horizon"] .hz-world {
+    --d: 240vw;
+    height: auto;
+    overflow: hidden;
+    padding: var(--space-3xl) var(--gutter) var(--space-lg);
+  }
+
+  [data-theme="horizon"] .hz-route {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+  }
+
+  [data-theme="horizon"] .hz-stop {
+    position: relative;
+    inset: auto;
+    padding: 0 0 var(--space-lg) var(--space-lg);
+    border-left: 1px solid var(--color-rule);
+    transform: none;
+  }
+
+  [data-theme="horizon"] .hz-stop__dot {
+    top: 4px;
+    left: -6px;
+  }
+
+  [data-theme="horizon"] .hz-stop__label {
+    position: static;
+    width: auto;
+    transform: none;
+    text-align: left;
+  }
+}
+
+@media (max-width: 720px) {
+  [data-theme="horizon"] .hz-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  [data-theme="horizon"] .hz-bar__end {
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  [data-theme="horizon"] .hz-mark {
+    display: none;
+  }
+}
