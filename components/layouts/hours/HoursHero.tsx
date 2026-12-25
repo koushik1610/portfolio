@@ -8,6 +8,7 @@ import { withViewTransition } from "@/lib/rotation";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
 import { BigName } from "@/components/layouts/_shared/BigName";
+import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
@@ -178,6 +179,7 @@ export default function HoursHero() {
         <div className="hr-bar__end">
           <a className="sc-askjump" href="#hr-ask">Ask an AI</a>
           <ExperimentsLink />
+          <HurryPanel />
           <NextThemeButton />
         </div>
       </header>

@@ -16,6 +16,7 @@ import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
 import { BigName } from "@/components/layouts/_shared/BigName";
+import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 import { clampTilt, lockAxis, shouldFlick, throwDirection, wrapIndex } from "./deck";
@@ -196,6 +197,7 @@ export default function CardHero() {
             Ask an AI
           </a>
           <ExperimentsLink />
+          <HurryPanel />
           <NextThemeButton />
         </div>
       </header>

@@ -107,6 +107,7 @@ for (const slug of slugs) {
     if (!/<CtaRow/.test(tsx)) errors.push(`${slug}: no <CtaRow />`);
     if (!/<SrSummary/.test(tsx)) errors.push(`${slug}: no <SrSummary />`);
     if (!/<NextThemeButton/.test(tsx)) errors.push(`${slug}: no <NextThemeButton />`);
+    if (!/<HurryPanel/.test(tsx)) errors.push(`${slug}: no <HurryPanel />`);
     if (!/<AskAI/.test(tsx)) errors.push(`${slug}: no <AskAI />`);
     if (/—/.test(tsx + css)) errors.push(`${slug}: contains an em dash`);
   }

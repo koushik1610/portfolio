@@ -4,6 +4,7 @@ import { IDENTITY, EMAIL_HREF, PORTRAITS, PROJECTS, PROJECT_WHY, CAREER, CONTACT
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
+import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 import { startReveal } from "./motion";
@@ -51,6 +52,7 @@ export default function RevealHero() {
           <a className="rv-bar__email" href={EMAIL_HREF}>Email me</a>
           <a className="sc-askjump" href="#rv-ask">Ask an AI</a>
           <ExperimentsLink />
+          <HurryPanel />
           <NextThemeButton />
         </div>
       </header>
