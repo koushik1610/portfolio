@@ -1,0 +1,61 @@
+/* horizon tokens: a deep night-navy sky (#070b16) with a planet's rim, then a cool daylight ground (#eef1f6). Amber (#ffb454) marks the current role at night, cobalt (#1f3fbf) is the daylight accent. Geist for every role, heavy and tight for display. */
+:root[data-theme="horizon"] {
+  color-scheme: dark;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --text-display: clamp(2.5rem, 1rem + 4.2vw, 4.5rem);
+  --text-section: clamp(1.875rem, 1.2rem + 2.6vw, 3.5rem);
+  --text-figure: clamp(3.5rem, 2rem + 6vw, 7.5rem);
+  --text-title: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 140ms;
+  --dur-short: 240ms;
+
+  --container: 1240px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --section-gap: clamp(72px, 10vw, 144px);
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-modal: 400;
+
+  --color-paper: #070b16;
+  --color-planet: #0d1630;
+  --color-planet-deep: rgb(10 17 38 / 0.85);
+  --color-rim: #9fb4ff;
+  --color-grid: rgb(159 180 255 / 0.22);
+  --color-atmosphere: rgb(104 138 255 / 0.55);
+  --color-ink: #eef1f8;
+  --color-muted: #a9b2c8;
+  --color-rule: rgb(238 241 248 / 0.18);
+  --color-accent: #ffb454;
+  --color-accent-ink: #070b16;
+  --color-focus: #ffb454;
+
+  --color-day: #eef1f6;
+  --color-day-ink: #0b1022;
+  --color-day-muted: #4a536b;
+  --color-day-rule: rgb(11 16 34 / 0.18);
+  --color-day-accent: #1f3fbf;
+
+  --font-display: var(--nf-geist), "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--nf-geist), "Geist", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 0;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --tracking-display: -0.035em;
+  --display-weight: 750;
+}
