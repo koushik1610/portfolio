@@ -34,7 +34,7 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon and the AI experiment
 
 ## Next steps
 
-1. Ranks 1, 3, 5, 6 and 8 below are done (PR 32, 34, 35, 38, 36). Rank 7 is a proposal that needs a yes. Rank 2 waits for the landscape photo.
+1. Ranks 1, 3, 5, 6, 8 and 10 below are done (PR 32, 34, 35, 38, 36, and the Marble PR). Marble's layout reference is [stripe.com](https://stripe.com/), Stripe, reference only. Rank 7 is a proposal that needs a yes. Rank 2 waits for the landscape photo.
 2. A theme goes live after albert reviews and merges its PR. It does not wait for the owner (decided 2026-12-24).
 3. Work down the list, one theme or piece at a time.
 
@@ -54,7 +54,7 @@ Size: S is one short session, M is one long session, L is several.
 | 7 | AI security experiment | [garak](https://github.com/NVIDIA/garak), NVIDIA | Apache-2.0 | Test a local model against prompt injection, then publish method, results and failures | A yes. It is a proposal only | L |
 | 8 | Design slop check of every live page (done, PR 36) | [no-ai-design-slop](https://github.com/MengTo/Skills), MengTo | MIT | A second checklist pass next to sloplint | Nothing | S |
 | 9 | Handwritten name on Hours | [Tegaki](https://github.com/gkurt/tegaki), gkurt | MIT | Hours writes its name by hand | A request for it | S |
-| 10 | Shader ground for a theme | [GLSL Studies](https://github.com/gokayfem/glsl-studies), gokayfem | MIT | One slow shader ground, stopped off screen and under reduced motion | Nothing | M |
+| 10 | Shader ground for a theme (done, Marble) | [GLSL Studies](https://github.com/gokayfem/glsl-studies), gokayfem | MIT | One slow shader ground, stopped off screen and under reduced motion | Nothing | M |
 
 ## Bench
 

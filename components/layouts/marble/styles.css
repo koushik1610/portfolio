@@ -128,7 +128,7 @@
   inset: 0;
   z-index: -1;
   clip-path: polygon(32.0% 0.0%, 35.7% 4.3%, 39.4% 8.4%, 43.1% 12.5%, 46.8% 16.7%, 50.4% 20.8%, 54.0% 25.0%, 57.5% 29.4%, 60.9% 34.0%, 64.2% 38.8%, 67.4% 43.8%, 70.5% 49.2%, 73.3% 55.0%, 76.0% 61.1%, 78.5% 67.8%, 80.8% 75.0%, 82.8% 82.7%, 84.5% 91.0%, 86.0% 100.0%, 100.0% 100.0%, 100.0% 0.0%);
-  background: linear-gradient(118deg, var(--mb-pigment-5) 40%, var(--mb-pigment-4) 55%, var(--mb-pigment-3) 68%, var(--mb-pigment-1) 80%, var(--mb-pigment-2));
+  background: linear-gradient(118deg, var(--mb-pigment-3) 45%, var(--mb-pigment-1) 70%, var(--mb-pigment-2));
 }
 
 [data-theme="marble"] .mb-canvas {
@@ -437,5 +437,11 @@
 
   [data-theme="marble"] .mb-tile:first-child {
     gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="marble"] .th-btn {
+    transition: none;
   }
 }
