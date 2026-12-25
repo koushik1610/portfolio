@@ -13,6 +13,7 @@ import "@/components/layouts/lab/tokens.css";
 import "@/components/layouts/hours/tokens.css";
 import "@/components/layouts/card/tokens.css";
 import "@/components/layouts/horizon/tokens.css";
+import "@/components/layouts/marble/tokens.css";
 import "./resume/tokens.css";
 import "./globals.css";
 
