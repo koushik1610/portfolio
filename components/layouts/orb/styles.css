@@ -12,7 +12,7 @@
 [data-theme="orb"] .ath-nav { position: absolute; top: 0; left: 0; right: 0; max-width: 1440px; margin: 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 2rem 3rem; }
 [data-theme="orb"] .ath-logo { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-display); font-size: var(--text-title); font-weight: 400; color: var(--color-ink); text-decoration: none; letter-spacing: -0.02em; line-height: 1; }
 [data-theme="orb"] .ath-nav-links { display: flex; gap: var(--space-xl); align-items: center; }
-[data-theme="orb"] .ath-nav-link { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-body); font-weight: 400; text-decoration: none; color: var(--color-link); letter-spacing: 0.01em; }
+[data-theme="orb"] .ath-nav-link { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-body); font-weight: 400; text-decoration: none; color: var(--color-ink); letter-spacing: 0.01em; }
 [data-theme="orb"] .ath-hero { position: relative; width: 100%; height: 100svh; min-height: 620px; display: flex; align-items: flex-end; overflow: hidden; background: transparent; }
 /* Calm space for the words: the lower part of the hero fades to paper, so no
    light streak of the film runs behind the name, the sentence or the actions. */
@@ -140,7 +140,7 @@
 /* Hover, only where there is a real pointer: a tap on a phone never leaves a
    row lit or a button filled. */
 @media (hover: hover) and (pointer: fine) {
-  [data-theme="orb"] .ath-nav-link:hover, [data-theme="orb"] .ath-mobile-nav-link:hover { color: var(--color-ink); }
+  [data-theme="orb"] .ath-nav-link:hover, [data-theme="orb"] .ath-mobile-nav-link:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.3em; }
   [data-theme="orb"] .sc-next:hover, [data-theme="orb"] .sc-askjump:hover { color: var(--color-ink); text-decoration: underline; }
   [data-theme="orb"] .th-btn:hover { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-paper); }
   [data-theme="orb"] .th-btn--primary:hover { background: var(--color-ink-hover); }
