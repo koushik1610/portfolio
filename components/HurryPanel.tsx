@@ -36,14 +36,29 @@ export function HurryPanel() {
   const opener = useRef<HTMLButtonElement>(null);
   const titleId = useId();
 
+  const open = () => {
+    const root = document.documentElement;
+    const width = root.clientWidth;
+    dialog.current?.showModal();
+    /* The stylesheet locks the page, which drops an always-visible scrollbar.
+       Hold its width open so nothing shifts sideways. Measured, because WebKit
+       claims scrollbar-gutter and does not apply it. */
+    root.style.paddingRight = `${root.clientWidth - width}px`;
+  };
+
+  const onClose = () => {
+    document.documentElement.style.paddingRight = "";
+    opener.current?.focus();
+  };
+
   return (
     <>
-      <button ref={opener} type="button" className="hu-open" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      <button ref={opener} type="button" className="hu-open" aria-haspopup="dialog" onClick={open}>
         {HURRY.control}
       </button>
       {/* Safari does not focus a clicked button, so the browser has nothing to
           return focus to: onClose puts it back. */}
-      <dialog ref={dialog} className="hu-panel" aria-labelledby={titleId} data-lenis-prevent onClose={() => opener.current?.focus()}>
+      <dialog ref={dialog} className="hu-panel" aria-labelledby={titleId} data-lenis-prevent onClose={onClose}>
         <div className="hu-head">
           <h2 id={titleId} className="hu-title">{IDENTITY.name}</h2>
           <form method="dialog">

@@ -8,10 +8,15 @@ import { useEffect, useRef, useState } from "react";
 export function Film() {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  /* A film that cannot load leaves nothing to play, so the switch goes. */
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
+    /* WebKit and Firefox can give up on the source before the video is in the
+       page, where no handler hears it. */
+    if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) { setFailed(true); return; }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { video.pause(); return; }
     let anim: Animation | undefined;
     const show = () => { anim = video.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease-out" }); };
@@ -31,14 +36,16 @@ export function Film() {
   return (
     <>
       <div className="ath-video-wrap" aria-hidden="true">
-        <video ref={ref} className="ath-video" muted loop playsInline preload="metadata" poster="/videos/orb-poster.jpg" tabIndex={-1}>
-          <source src="/videos/orb-hero.mp4" type="video/mp4" />
+        <video ref={ref} className="ath-video" muted loop playsInline preload="metadata" poster="/videos/orb-poster.jpg" tabIndex={-1} onError={() => setFailed(true)}>
+          <source src="/videos/orb-hero.mp4" type="video/mp4" onError={() => setFailed(true)} />
         </video>
         <div className="ath-video-overlay" />
       </div>
-      <button type="button" className="ath-film-switch" onClick={toggle}>
-        {playing ? "Pause film" : "Play film"}
-      </button>
+      {failed ? null : (
+        <button type="button" className="ath-film-switch" onClick={toggle}>
+          {playing ? "Pause film" : "Play film"}
+        </button>
+      )}
     </>
   );
 }

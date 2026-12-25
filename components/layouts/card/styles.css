@@ -203,9 +203,15 @@
   cursor: grabbing;
 }
 
+/* The fanned cards reach past the deck's box, so the ring goes on the front
+   card, where nothing covers it. */
 [data-theme="card"] .cd-deck:focus-visible {
+  outline: none;
+}
+
+[data-theme="card"] .cd-deck:focus-visible .cd-card[data-depth="0"] {
   outline: 2px solid var(--color-focus);
-  outline-offset: 8px;
+  outline-offset: 3px;
 }
 
 [data-theme="card"] .cd-card {
