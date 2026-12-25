@@ -5,6 +5,7 @@ import { IDENTITY, PROJECTS, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionBy
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
+import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 
 /* Orb, restored 2026-12-10 from 0fd182b^. Same page, same look; the facts now
@@ -38,6 +39,7 @@ export default function OrbHero() {
         <div className="ath-nav-end">
           <a className="sc-askjump" href="#orb-ask">Ask an AI</a>
           <ExperimentsLink />
+          <HurryPanel />
           <NextThemeButton />
         </div>
       </header>

@@ -105,6 +105,16 @@ export const IDENTITY = {
   hook: "AI can draft the work. A person or a written rule makes the decision.",
 } as const;
 
+/* The labels of the "In a hurry?" panel (components/HurryPanel.tsx). */
+export const HURRY = {
+  control: "In a hurry?",
+  close: "Close",
+  resume: "Résumé",
+  projects: "Top projects",
+  now: "Currently",
+  before: "Previously",
+} as const;
+
 /* ── Contact ─────────────────────────────────────────────────────────────── */
 
 export interface ContactLink {

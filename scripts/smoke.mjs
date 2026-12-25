@@ -62,6 +62,38 @@ try {
     }
   }
 
+  /* The "In a hurry?" panel at 320px: the bar must still fit, the panel opens,
+     Escape and Close both shut it, and focus returns to the control. */
+  for (const slug of slugs) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 320, height: 640 });
+    await page.goto(`${base}/theme/${slug}/`, { waitUntil: "networkidle0", timeout: 30000 });
+    await page.waitForSelector(".hu-open", { timeout: 10000 });
+    const where = `${slug} hurry panel @320`;
+    const bar = await page.evaluate(() => {
+      const b = document.querySelector(".hu-open").getBoundingClientRect();
+      const n = document.querySelector(".sc-next").getBoundingClientRect();
+      return { left: b.left, right: Math.max(b.right, n.right), width: document.documentElement.clientWidth };
+    });
+    if (bar.left < 0 || bar.right > bar.width + 1) failures.push(`${where}: top bar controls run off screen (${Math.round(bar.left)} to ${Math.round(bar.right)})`);
+    for (const how of ["Escape", "Close"]) {
+      await page.focus(".hu-open");
+      await page.keyboard.press("Enter");
+      const open = await page.evaluate(() => {
+        const d = document.querySelector("dialog.hu-panel");
+        return { open: d.open, overflow: d.scrollWidth - d.clientWidth };
+      });
+      if (!open.open) failures.push(`${where}: did not open`);
+      if (open.overflow > 1) failures.push(`${where}: ${open.overflow}px horizontal scroll in the panel`);
+      if (how === "Escape") await page.keyboard.press("Escape");
+      else await page.click(".hu-close");
+      const after = await page.evaluate(() => ({ open: document.querySelector("dialog.hu-panel").open, focus: document.activeElement?.className }));
+      if (after.open) failures.push(`${where}: ${how} did not close it`);
+      if (after.focus !== "hu-open") failures.push(`${where}: focus after ${how} is on "${after.focus}"`);
+    }
+    await page.close();
+  }
+
   /* "Next theme" on a /theme/<slug>/ page loads the home page, and focus must
      still land on the new <h1>. */
   {

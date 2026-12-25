@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { IDENTITY, PROJECTS, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById } from "@/lib/profile";
 import { STATUS_LABEL, period, periodParts } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
+import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 import { rimAngle } from "./route";
@@ -44,6 +45,7 @@ export default function HorizonHero() {
             Ask an AI
           </a>
           <ExperimentsLink />
+          <HurryPanel />
           <NextThemeButton />
         </div>
       </header>
