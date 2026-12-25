@@ -43,8 +43,10 @@ export default function HorizonHero() {
               {IDENTITY.name}
             </h1>
             <p className="hz-lede">{IDENTITY.lede}</p>
-            <p className="hz-method">{IDENTITY.method}</p>
-            <CtaRow />
+            <div className="hz-aside">
+              <p className="hz-method">{IDENTITY.method}</p>
+              <CtaRow />
+            </div>
           </div>
 
           <div className="hz-world">
@@ -76,11 +78,10 @@ export default function HorizonHero() {
         <div className="hz-day">
           <div className="hz-dawn">
             <span className="hz-dawn__disc" aria-hidden="true" />
-            <p className="hz-hook">{IDENTITY.hook}</p>
+            <h2 className="hz-hook">{IDENTITY.hook}</h2>
           </div>
 
-          <section id="hz-work" className="hz-section" aria-labelledby="hz-work-h">
-            <h2 id="hz-work-h">Work</h2>
+          <section id="hz-work" className="hz-section" aria-label="Work">
             <ul className="hz-ledger">
               {PROJECTS.map((p) => (
                 <li key={p.id} className="hz-row">

@@ -49,6 +49,7 @@
   font-synthesis: none;
   overflow-wrap: break-word;
   min-width: 0;
+  text-wrap: balance;
 }
 
 [data-theme="horizon"] .hz-root p {
@@ -157,12 +158,12 @@
   position: relative;
   z-index: var(--z-base);
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   column-gap: var(--space-2xl);
   row-gap: var(--space-lg);
   max-width: var(--container);
   margin: 0 auto;
-  padding: clamp(32px, 6vh, 72px) var(--gutter) 0;
+  padding: var(--space-xl) var(--gutter) 0;
 }
 
 [data-theme="horizon"] .hz-name {
@@ -172,7 +173,6 @@
 }
 
 [data-theme="horizon"] .hz-lede {
-  grid-row: span 2;
   font-family: var(--font-display);
   font-size: var(--text-display);
   font-weight: var(--display-weight);
@@ -181,8 +181,13 @@
   text-wrap: balance;
 }
 
+[data-theme="horizon"] .hz-aside {
+  display: grid;
+  align-content: end;
+  gap: var(--space-lg);
+}
+
 [data-theme="horizon"] .hz-method {
-  align-self: end;
   color: var(--color-muted);
   font-size: var(--text-title);
   line-height: 1.45;
@@ -192,8 +197,8 @@
 [data-theme="horizon"] .hz-world {
   --d: max(150vw, 1100px);
   position: relative;
-  height: clamp(300px, 40vh, 420px);
-  margin-top: var(--space-2xl);
+  height: clamp(260px, 34vh, 360px);
+  margin-top: var(--space-xl);
 }
 
 [data-theme="horizon"] .hz-planet,
@@ -331,6 +336,7 @@
 [data-theme="horizon"] .hz-hook {
   position: relative;
   max-width: 20ch;
+  margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-section);
   font-weight: var(--display-weight);
@@ -341,6 +347,7 @@
 }
 
 [data-theme="horizon"] .hz-section {
+  color: var(--color-ink);
   background: var(--color-paper);
   padding: var(--section-gap) max(var(--gutter), calc((100% - var(--container)) / 2)) 0;
 }
@@ -456,23 +463,12 @@
       animation-timeline: --hz-dawn;
       animation-range: entry 0% cover 55%;
     }
-
-    [data-theme="horizon"] .hz-hook {
-      animation: hz-fade linear both;
-      animation-timeline: --hz-dawn;
-      animation-range: entry 40% cover 50%;
-    }
   }
 }
 
 @keyframes hz-open {
   from { transform: translateY(12vh) scale(0.45); }
   to { transform: none; }
-}
-
-@keyframes hz-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 @media (max-width: 1000px) {
@@ -497,10 +493,6 @@
   [data-theme="horizon"] .hz-record > div {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-md);
-  }
-
-  [data-theme="horizon"] .hz-lede {
-    grid-row: auto;
   }
 
   [data-theme="horizon"] .hz-world {
