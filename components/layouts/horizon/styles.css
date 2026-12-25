@@ -150,6 +150,8 @@
 /* Night sky */
 [data-theme="horizon"] .hz-sky {
   position: relative;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   min-height: calc(100svh - 70px);
 }
@@ -158,6 +160,7 @@
   position: relative;
   z-index: var(--z-base);
   display: grid;
+  width: 100%;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   column-gap: var(--space-2xl);
   row-gap: var(--space-lg);
@@ -195,9 +198,9 @@
 
 /* The planet. --d is its diameter; only the top of it is in view. */
 [data-theme="horizon"] .hz-world {
-  --d: max(150vw, 1100px);
+  --d: max(150vw, 1100px, 120vh);
   position: relative;
-  height: clamp(260px, 34vh, 360px);
+  flex: 1 0 clamp(260px, 34vh, 360px);
   margin-top: var(--space-xl);
 }
 
@@ -229,7 +232,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent 4%, var(--color-planet-deep) 26%);
+  background: linear-gradient(to bottom, transparent 4%, var(--color-planet-deep) 48%);
 }
 
 [data-theme="horizon"] .hz-meridian {
@@ -518,7 +521,7 @@
 
   [data-theme="horizon"] .hz-world {
     --d: 240vw;
-    height: auto;
+    flex-basis: auto;
     overflow: hidden;
     padding: var(--space-3xl) var(--gutter) var(--space-lg);
   }

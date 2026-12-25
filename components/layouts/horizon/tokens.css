@@ -33,7 +33,7 @@
 
   --color-paper: #070b16;
   --color-planet: #0d1630;
-  --color-planet-deep: #070b16;
+  --color-planet-deep: rgb(10 17 38 / 0.85);
   --color-rim: #9fb4ff;
   --color-grid: rgb(159 180 255 / 0.22);
   --color-atmosphere: rgb(104 138 255 / 0.55);
