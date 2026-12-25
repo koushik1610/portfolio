@@ -201,3 +201,12 @@
   [data-theme="lab"] .th-btn, [data-theme="lab"] .lb-tag, [data-theme="lab"] .lb-links a, [data-theme="lab"] .lb-motion button { transition: none; }
   [data-theme="lab"] .lb-specimen canvas { transition: none; }
 }
+
+/* The bar carries one more link since /experiments/, so it closes up. */
+@media (max-width: 1100px) {
+  [data-theme="lab"] .lb-links, [data-theme="lab"] .lb-bar__end { gap: var(--space-xs); }
+}
+@media (max-width: 400px) {
+  [data-theme="lab"] .lb-mark { display: none; }
+  [data-theme="lab"] .lb-bar__end { grid-column: 1 / -1; }
+}

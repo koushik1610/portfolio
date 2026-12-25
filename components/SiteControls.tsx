@@ -44,8 +44,19 @@ export function NextThemeButton({ className }: { className?: string }) {
       }}
     >
       <SiteIcon name="refresh" className="sc-next__icon" />
-      Next theme{next ? `: ${themeBySlug(next).name}` : ""}
+      {/* Narrow screens show "Next" alone (app/globals.css); the name stays whole. */}
+      Next<span className="sc-next__rest"> theme{next ? `: ${themeBySlug(next).name}` : ""}</span>
     </button>
+  );
+}
+
+/** The link to /experiments/ in each theme's top bar. A full load, so the
+ *  theme script in <head> pins that page's own sheet. */
+export function ExperimentsLink() {
+  return (
+    <a className="sc-exp" href="/experiments/">
+      Experiments
+    </a>
   );
 }
 

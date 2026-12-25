@@ -8,7 +8,7 @@ import { withViewTransition } from "@/lib/rotation";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
 import { BigName } from "@/components/layouts/_shared/BigName";
-import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
+import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
 /* Hours: the page follows the visitor's clock from light to dark. The owner's
@@ -177,6 +177,7 @@ export default function HoursHero() {
         </nav>
         <div className="hr-bar__end">
           <a className="sc-askjump" href="#hr-ask">Ask an AI</a>
+          <ExperimentsLink />
           <NextThemeButton />
         </div>
       </header>

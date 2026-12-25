@@ -66,6 +66,7 @@ Principal Technical Security Engineer, Yahoo, Cloud Security (Oct 2026 to presen
 
 - [Portfolio](https://koushik.io/): the home page
 - [Résumé](https://koushik.io/resume/): the full résumé as one HTML page
+- [AI experiments](https://koushik.io/experiments/): three public AI builds with evidence, limits, speed and cost
 - [GitHub](https://github.com/koushik1610)
 - [LinkedIn](https://www.linkedin.com/in/koushikkotamraju/)
 - [Email](mailto:koushik.kotamraju1610@gmail.com): koushik.kotamraju1610@gmail.com

@@ -23,6 +23,10 @@ import { daypartScript } from "@/lib/daypart";
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const STORAGE_KEY = "koushik_theme";
 
+/* Routes with one neutral sheet of their own, outside the rotation. Each name
+   is both the first path segment and the data-theme value. */
+const PINNED = ["resume", "experiments"] as const;
+
 function weekSlug(): ThemeSlug {
   return THEME_SLUGS[Math.floor(Date.now() / WEEK_MS) % THEME_SLUGS.length];
 }
@@ -47,6 +51,11 @@ function store(slug: ThemeSlug): void {
 function forcedSlug(): ThemeSlug | null {
   const m = window.location.pathname.match(/^\/theme\/([^/]+)/);
   return m && isThemeSlug(m[1]) ? m[1] : null;
+}
+
+export function pinnedTheme(pathname: string): string | null {
+  const segment = pathname.split("/")[1];
+  return (PINNED as ReadonlyArray<string>).includes(segment) ? segment : null;
 }
 
 export function resolveTheme(): ThemeSlug {
@@ -150,7 +159,7 @@ export function nextTheme(next: ThemeSlug): void {
 export function rotationScript(): string {
   return `(function(){try{var s=${JSON.stringify(THEME_SLUGS)},k=${JSON.stringify(STORAGE_KEY)},w=${WEEK_MS},t=null;` +
     `var m=location.pathname.match(/^\\/theme\\/([^/]+)/);if(m&&s.indexOf(m[1])>-1)t=m[1];` +
-    `if(!t&&location.pathname.indexOf("/resume")===0)t="resume";` +
+    `var p=location.pathname.split("/")[1];if(!t&&${JSON.stringify(PINNED)}.indexOf(p)>-1)t=p;` +
     `if(!t){try{var v=localStorage.getItem(k);if(v&&s.indexOf(v)>-1)t=v;}catch(e){}}` +
     `if(!t)t=s[Math.floor(Date.now()/w)%s.length];` +
     `document.documentElement.setAttribute("data-theme",t);${daypartScript()}}catch(e){}})();`;

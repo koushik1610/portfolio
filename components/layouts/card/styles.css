@@ -894,3 +894,8 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* Section links and four bar controls share one line from 721px. */
+@media (min-width: 721px) and (max-width: 899px) {
+  [data-theme="card"] .cd-links { gap: var(--space-md); margin-left: var(--space-xs); }
+}

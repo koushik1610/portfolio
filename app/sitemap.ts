@@ -9,5 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: "https://koushik.io/", changeFrequency: "monthly", priority: 1 },
     { url: "https://koushik.io/resume/", changeFrequency: "monthly", priority: 0.8 },
+    { url: "https://koushik.io/experiments/", changeFrequency: "monthly", priority: 0.6 },
   ];
 }

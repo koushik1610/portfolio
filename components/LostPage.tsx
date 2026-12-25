@@ -33,6 +33,7 @@ export function LostPage() {
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- see above */}
         <a href="/">Go to the home page</a>
         <a href="/resume/">Read my résumé</a>
+        <a href="/experiments/">See my experiments</a>
         <a href={EMAIL_HREF}>Email me</a>
       </nav>
     </main>

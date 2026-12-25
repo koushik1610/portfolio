@@ -1,7 +1,7 @@
 "use client";
 import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
-import { resolveTheme } from "@/lib/rotation";
+import { pinnedTheme, resolveTheme } from "@/lib/rotation";
 
 /* The <head> script from rotationScript() sets data-theme before first paint.
    This keeps it right after hydration, after every rotation, and after every
@@ -13,9 +13,7 @@ export default function ThemeApplier() {
   const pathname = usePathname();
   useLayoutEffect(() => {
     const apply = () => {
-      document.documentElement.dataset.theme = window.location.pathname.startsWith("/resume")
-        ? "resume"
-        : resolveTheme();
+      document.documentElement.dataset.theme = pinnedTheme(window.location.pathname) ?? resolveTheme();
     };
     apply();
     window.addEventListener("themechange", apply);
