@@ -62,6 +62,24 @@ try {
     }
   }
 
+  /* "Next theme" on a /theme/<slug>/ page loads the home page, and focus must
+     still land on the new <h1>. */
+  {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1280, height: 800 });
+    await page.goto(`${base}/theme/${slugs[0]}/`, { waitUntil: "networkidle0", timeout: 30000 });
+    await page.waitForFunction(() => document.querySelector(".sc-next")?.textContent.includes(":"), { timeout: 10000 });
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: "networkidle0", timeout: 30000 }),
+      page.click(".sc-next"),
+    ]);
+    const focused = await page
+      .waitForFunction(() => document.activeElement?.matches("main h1"), { timeout: 5000 })
+      .then(() => true, () => false);
+    if (!focused) failures.push(`Next theme from /theme/${slugs[0]}/: focus is not on the h1`);
+    await page.close();
+  }
+
   /* A deploy renames every chunk, so a page opened before it asks for files that
      are gone. "once": the page must reload itself and show the next theme.
      "always": with the files missing for good, it must still show the name and

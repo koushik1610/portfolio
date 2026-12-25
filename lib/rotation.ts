@@ -124,6 +124,21 @@ export function nextSlug(): ThemeSlug {
   return THEME_SLUGS[(THEME_SLUGS.indexOf(resolveTheme()) + 1) % THEME_SLUGS.length];
 }
 
+/* A full load forgets that the visitor pressed "Next theme", so this carries
+   it to the next page, where Hero.tsx moves focus to the <h1>. */
+const FOCUS_KEY = "theme-focus";
+
+/** True once after nextTheme() left a /theme/<slug>/ page. */
+export function takeFocusRequest(): boolean {
+  try {
+    const asked = sessionStorage.getItem(FOCUS_KEY) !== null;
+    sessionStorage.removeItem(FOCUS_KEY);
+    return asked;
+  } catch {
+    return false;
+  }
+}
+
 /** Switch to `next` and tell the page. On a /theme/<slug>/ route the
  *  URL would keep forcing the old theme, so that case navigates home instead.
  *
@@ -133,6 +148,11 @@ export function nextSlug(): ThemeSlug {
 export function nextTheme(next: ThemeSlug): void {
   store(next);
   if (forcedSlug()) {
+    try {
+      sessionStorage.setItem(FOCUS_KEY, "1");
+    } catch {
+      /* Blocked storage: the page still changes, without the focus move. */
+    }
     window.location.assign("/");
     return;
   }
