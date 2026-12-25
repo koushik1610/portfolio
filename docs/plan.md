@@ -25,12 +25,16 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon and the AI experiment
 | 20+ AWS toxic combinations count | Live (PR 29) |
 | AI experiments page | Live (PR 30) |
 | Horizon: the career on a planet rim, with one circular reveal | Live (PR 32) |
+| Focus on the new heading after "Next theme" on a theme page | Live (PR 33) |
+| "In a hurry?" panel on every theme | Live (PR 34) |
+| Colour stack as the second move between themes | Live (PR 35) |
+| Three fixes from a design checklist pass | Live (PR 36) |
 | A landscape photo of the owner, 2400 px or wider | On hold |
 | One proper case study | On hold |
 
 ## Next steps
 
-1. Rank 1 below (Horizon) is built in PR 32. Rank 2 is next.
+1. Ranks 1, 3, 5 and 8 below are done (PR 32, 34, 35, 36). Rank 6 is next. Rank 2 waits for the landscape photo.
 2. A theme goes live after albert reviews and merges its PR. It does not wait for the owner (decided 2026-12-24).
 3. Work down the list, one theme or piece at a time.
 
@@ -41,14 +45,14 @@ Size: S is one short session, M is one long session, L is several.
 
 | Rank | Work | Reference and creator | Licence | The one idea we take | Owner supplies | Size |
 |---|---|---|---|---|---|---|
-| 1 | Horizon theme (built, PR 32) | [unitedcarriers.com](https://unitedcarriers.com/), United Carriers, shown in [Kopp's seven heroes](https://www.instagram.com/reel/DggL9gwqxbW/) | Reference only | A huge horizon arc that carries labelled places, then a circular reveal. Ours carries the career | Nothing | M |
+| 1 | Horizon theme (done, PR 32) | [unitedcarriers.com](https://unitedcarriers.com/), United Carriers, shown in [Kopp's seven heroes](https://www.instagram.com/reel/DggL9gwqxbW/) | Reference only | A huge horizon arc that carries labelled places, then a circular reveal. Ours carries the career | Nothing | M |
 | 2 | Shrinking hero theme | [lassie.co](https://www.lassie.co/), Lassie, shown in the same Kopp reel | Reference only | A full-screen hero that shrinks into a framed plate as the page scrolls | A landscape photo, 2400 px or wider | M |
-| 3 | "In a hurry?" panel for recruiters | [Kayzee XP](https://github.com/lefotugrapher/kayzee-xp), lefotugrapher | No licence file, reference only | One panel with a summary, CV, email and top projects, with Currently and Previously columns | Nothing | S |
+| 3 | "In a hurry?" panel for recruiters (done, PR 34) | [Kayzee XP](https://github.com/lefotugrapher/kayzee-xp), lefotugrapher | No licence file, reference only | One panel with a summary, CV, email and top projects, with Currently and Previously columns | Nothing | S |
 | 4 | Case study that grows from a thumbnail | [brandonyasin.com](https://brandonyasin.com/), Brandon Yasin, shown in [this reel](https://www.instagram.com/reel/Df1jx5CDCvl/) | Reference only | A project thumbnail grows into its case study | The three gaps in the case study draft | L |
-| 5 | Second page transition | [Kopp's seven page transitions](https://www.instagram.com/reel/Dg0tPH4Il5C/), Kopp | Reference only | The colour stack between themes, in each theme's own tokens | Nothing | S |
+| 5 | Second page transition (done, PR 35) | [Kopp's seven page transitions](https://www.instagram.com/reel/Dg0tPH4Il5C/), Kopp | Reference only | The colour stack between themes, in each theme's own tokens | Nothing | S |
 | 6 | Hours footer that changes with the hour | [Footer scene post](https://www.instagram.com/p/DhI2iydxwXg/), creator not recorded | Reference only, own art | The footer sky follows the visitor's clock | Nothing | M |
 | 7 | AI security experiment | [garak](https://github.com/NVIDIA/garak), NVIDIA | Apache-2.0 | Test a local model against prompt injection, then publish method, results and failures | A yes. It is a proposal only | L |
-| 8 | Design slop check of every live page | [no-ai-design-slop](https://github.com/MengTo/Skills), MengTo | MIT | A second checklist pass next to sloplint | Nothing | S |
+| 8 | Design slop check of every live page (done, PR 36) | [no-ai-design-slop](https://github.com/MengTo/Skills), MengTo | MIT | A second checklist pass next to sloplint | Nothing | S |
 | 9 | Handwritten name on Hours | [Tegaki](https://github.com/gkurt/tegaki), gkurt | MIT | Hours writes its name by hand | A request for it | S |
 | 10 | Shader ground for a theme | [GLSL Studies](https://github.com/gokayfem/glsl-studies), gokayfem | MIT | One slow shader ground, stopped off screen and under reduced motion | Nothing | M |
 
