@@ -4,7 +4,7 @@ Updated 2026-12-25. The owner's working copy is a private page; this file is the
 
 ## Status on 2026-12-25
 
-Live on koushik.io: Orb, Reveal, Lab, Hours, Card and the AI experiments page.
+Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon and the AI experiments page.
 
 | Work | State |
 |---|---|
@@ -24,12 +24,13 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card and the AI experiments page.
 | Card: tilted printed card with fanned project cards | Live (PR 28) |
 | 20+ AWS toxic combinations count | Live (PR 29) |
 | AI experiments page | Live (PR 30) |
+| Horizon: the career on a planet rim, with one circular reveal | Live (PR 32) |
 | A landscape photo of the owner, 2400 px or wider | On hold |
 | One proper case study | On hold |
 
 ## Next steps
 
-1. Build rank 1 below (Horizon) and open its PR.
+1. Rank 1 below (Horizon) is built in PR 32. Rank 2 is next.
 2. A theme goes live after albert reviews and merges its PR. It does not wait for the owner (decided 2026-12-24).
 3. Work down the list, one theme or piece at a time.
 
@@ -40,7 +41,7 @@ Size: S is one short session, M is one long session, L is several.
 
 | Rank | Work | Reference and creator | Licence | The one idea we take | Owner supplies | Size |
 |---|---|---|---|---|---|---|
-| 1 | Horizon theme | [unitedcarriers.com](https://unitedcarriers.com/), United Carriers, shown in [Kopp's seven heroes](https://www.instagram.com/reel/DggL9gwqxbW/) | Reference only | A huge horizon arc that carries labelled places, then a circular reveal. Ours carries the career | Nothing | M |
+| 1 | Horizon theme (built, PR 32) | [unitedcarriers.com](https://unitedcarriers.com/), United Carriers, shown in [Kopp's seven heroes](https://www.instagram.com/reel/DggL9gwqxbW/) | Reference only | A huge horizon arc that carries labelled places, then a circular reveal. Ours carries the career | Nothing | M |
 | 2 | Shrinking hero theme | [lassie.co](https://www.lassie.co/), Lassie, shown in the same Kopp reel | Reference only | A full-screen hero that shrinks into a framed plate as the page scrolls | A landscape photo, 2400 px or wider | M |
 | 3 | "In a hurry?" panel for recruiters | [Kayzee XP](https://github.com/lefotugrapher/kayzee-xp), lefotugrapher | No licence file, reference only | One panel with a summary, CV, email and top projects, with Currently and Previously columns | Nothing | S |
 | 4 | Case study that grows from a thumbnail | [brandonyasin.com](https://brandonyasin.com/), Brandon Yasin, shown in [this reel](https://www.instagram.com/reel/Df1jx5CDCvl/) | Reference only | A project thumbnail grows into its case study | The three gaps in the case study draft | L |
