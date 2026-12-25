@@ -1,5 +1,5 @@
 /* Hallmark · shape: Hours (the page follows the visitor's clock from light to dark; the hero sets the name large at the left and the owner's ink sketch for the current part of the day as a plate at the right, captioned with the visitor's time and the three parts of the day; below, the method and the baseline, the work as one index whose rows open into their case study in place, one decision record, the career and contact) · genre: editorial · theme: custom (owner supplied the drawing 2026-12-17, Hours exception, decision 14) · redesign: full · job: hire · idea: "a sketchbook page that dims with your clock" · vibe: "ink on warm paper by day, a lit sheet at night"
- * paper: #ede6d7 by day (the sketch's own paper), #d5ccb9 in the evening, #12110f at night · accent: the sketch's own two colours, the dark wash #2b2721 on the Email control by day and in the evening, the light centre of the sheet's paper #f1ece0 at night · display: EB Garamond 400 · body: EB Garamond · mono: none · hero: name and sentence at the left, the plate at the right, a caption line with the visitor's time, then the day in three small panels with the current one marked · nav: edge-aligned, overlaid, quiet · footer: the first name set large, static, then a colophon line · imagery: three panels cropped from the owner's ink sketch (desk, standing, falling), one shown per part of the day · signature: the plate that follows the clock, and the wipe that spreads from the clock line when the visitor's hour crosses into the next part
+ * paper: #ede6d7 by day (the sketch's own paper), #d5ccb9 in the evening, #12110f at night · accent: the sketch's own two colours, the dark wash #2b2721 on the Email control by day and in the evening, the light centre of the sheet's paper #f1ece0 at night · display: EB Garamond 400 · body: EB Garamond · mono: none · hero: name and sentence at the left, the plate at the right, a caption line with the visitor's time, then the day in three small panels with the current one marked · nav: edge-aligned, overlaid, quiet · footer: one brush-stroke horizon with an ink-wash sun or moon at the height of the visitor's hour, the first name set large, static, then a colophon line · imagery: three panels cropped from the owner's ink sketch (desk, standing, falling), one shown per part of the day · signature: the plate that follows the clock, and the wipe that spreads from the clock line when the visitor's hour crosses into the next part
  * axes: light-to-dark/serif · posture: restrained · contrast: pass (day ink 14.8, muted 5.7, Email label 12.0; evening ink 11.5, muted 6.1, Email control on page 9.3; night ink 15.1, muted 6.8, Email control on page 16.0) · fold: pass · v2.0.0
  * motion: one reveal, the plate develops once (opacity and scale, 1.2s ease-out); when the clock crosses 06:00, 17:00 or 21:00 the new ground spreads as a circle from the clock line inside the page's one View Transition (clip-path, the same owner waiver as the clip reveal between themes, motion in CSS); opening a case crossfades its pane in 200ms; hover moves only with a fine pointer; reduced motion: no reveal, the daypart change is the browser's short crossfade
  * keyboard: skip link, Koushik, Work, Decision, Career, Contact, Ask an AI, Next theme, Email me, Résumé, seven case buttons, the decision's disclosure, Email me, Résumé, three contact links, Copy email, four Ask links
@@ -152,7 +152,19 @@
   [data-theme="hours"] .hr-roles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-[data-theme="hours"] .hr-footer { padding: calc(var(--section-gap-l) + var(--space-xl)) 0 var(--space-lg); }
+[data-theme="hours"] .hr-footer { padding: var(--section-gap-s) 0 var(--space-lg); }
+/* The footer scene (HoursSky.tsx): filled ink shapes on the theme's ink, so
+   they dim and light with the tokens. One disc shows for each part of the day. */
+[data-theme="hours"] .hr-sky { display: block; width: 100%; height: clamp(180px, 20vw, 300px); margin-bottom: var(--space-xl); fill: var(--color-ink); }
+[data-theme="hours"] .hr-sky__wash { opacity: 0.16; }
+[data-theme="hours"] .hr-sky__rim { opacity: 0.86; }
+[data-theme="hours"] .hr-sky__hair { opacity: 0.55; }
+[data-theme="hours"] .hr-sky__gap { fill: var(--color-paper); opacity: 0.7; }
+[data-theme="hours"][data-daypart="night"] .hr-sky__wash { opacity: 0.24; }
+[data-theme="hours"][data-daypart="night"] .hr-sky__rim { opacity: 0.6; }
+[data-theme="hours"] .hr-sky__evening, [data-theme="hours"] .hr-sky__night { display: none; }
+[data-theme="hours"][data-daypart="evening"] .hr-sky__day, [data-theme="hours"][data-daypart="night"] .hr-sky__day { display: none; }
+[data-theme="hours"][data-daypart="evening"] .hr-sky__evening, [data-theme="hours"][data-daypart="night"] .hr-sky__night { display: inline; }
 [data-theme="hours"] .hr-big { padding-inline: var(--gutter); font-family: var(--font-display); font-size: 27vw; line-height: 0.78; letter-spacing: -0.03em; white-space: nowrap; }
 [data-theme="hours"] .hr-footer__line { display: flex; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-lg); padding-inline: var(--gutter); font-size: var(--text-sm); color: var(--color-muted); }
 
