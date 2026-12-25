@@ -19,6 +19,10 @@ export function Specimen() {
     let live = true;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setPlaying(!still);
+    /* three.js logs an error when it cannot get a context, so ask first. */
+    const probe = document.createElement("canvas").getContext("webgl2");
+    if (!probe) return;
+    probe.getExtension("WEBGL_lose_context")?.loseContext();
     const count = window.innerWidth < 640 ? 60000 : 150000;
     import("./sphere")
       .then(({ mountSphere }) => {

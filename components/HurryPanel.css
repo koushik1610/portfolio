@@ -21,6 +21,9 @@
 .hu-cols { display: grid; gap: 0 var(--space-lg); }
 @media (min-width: 560px) { .hu-cols { grid-template-columns: 1fr 1fr; } }
 
+/* The page behind the open panel does not scroll. */
+:root:has(.hu-panel[open]) { overflow: hidden; }
+
 /* Some bars have no room for one more control, so the group that holds it
    wraps onto a second line, still set to the right. */
 :root[data-theme] :has(> .hu-open) { flex-wrap: wrap; justify-content: flex-end; row-gap: 0; min-width: 0; }
