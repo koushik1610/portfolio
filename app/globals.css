@@ -161,7 +161,11 @@ button, input, select, textarea { font: inherit; }
   to { transform: none; clip-path: inset(0 0 calc(100% - 100vh) 0); }
 }
 
-/* Reduced motion: the browser's own crossfade, kept short. */
+/* The colour stack, the other move between themes (lib/rotation.ts). */
+.vt-sheet { position: fixed; inset: 0; z-index: 2147483647; }
+
+/* Reduced motion: the browser's own crossfade, kept short, for the view
+   transitions that still run (Hours' daypart change). */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
 }
