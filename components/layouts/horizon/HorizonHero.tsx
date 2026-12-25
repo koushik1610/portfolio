@@ -11,6 +11,7 @@ import { rimAngle } from "./route";
 /* Horizon: the career sits on the rim of a planet, and daylight opens out of
    it in one circular reveal. All motion is CSS. */
 
+const [FIRST, ...REST] = IDENTITY.name.split(" ");
 const ROUTE = [...CAREER].reverse();
 const SPAN = 48;
 
@@ -32,8 +33,8 @@ export default function HorizonHero() {
       <SkipLink targetId="horizon-main" />
       <header className="hz-bar">
         <a className="hz-mark" href="#horizon-main">
-          {IDENTITY.employer}
-          <span className="visually-hidden">, home</span>
+          {FIRST}
+          <span className="visually-hidden"> {REST.join(" ")}, home</span>
         </a>
         <nav className="hz-links" aria-label="Sections">
           <a href="#hz-work">Work</a>
