@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import dynamic from "next/dynamic";
-import { resolveTheme } from "@/lib/rotation";
+import { resolveTheme, takeFocusRequest } from "@/lib/rotation";
 import { reloadOnce } from "@/lib/reload";
 import { loadTheme } from "@/components/themeLoaders";
 import type { ThemeSlug } from "@/lib/themes";
@@ -57,6 +57,7 @@ export default function Hero() {
   const rotated = useRef(false);
 
   useEffect(() => {
+    if (takeFocusRequest()) rotated.current = true;
     setSlug(resolveTheme());
     const onChange = () => {
       rotated.current = true;
