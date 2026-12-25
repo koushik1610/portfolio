@@ -1,7 +1,10 @@
 /* /resume tokens. One neutral, print-first sheet for every theme (council ruling,
    2026-10-31): the recruiter attaches this page, so it must not change week to week.
-   Scale from the Hallmark scaffold; colours mixed in OKLCH for this page. */
-:root[data-theme="resume"] {
+   Scale from the Hallmark scaffold; colours mixed in OKLCH for this page.
+   /experiments/ shares the scale and sets its own colours and faces in
+   app/experiments/experiments.css. */
+:root[data-theme="resume"],
+:root[data-theme="experiments"] {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;

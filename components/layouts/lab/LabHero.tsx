@@ -5,7 +5,7 @@ import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABIL
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
-import { NextThemeButton, AskAI, CopyEmail } from "@/components/SiteControls";
+import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 import { Specimen } from "./Specimen";
 
@@ -64,6 +64,7 @@ export default function LabHero() {
           <a className="lb-contact-link" href={EMAIL_HREF}>Email me</a>
           <a className="lb-contact-link lb-contact-link--resume" href="/resume/">Résumé</a>
           <a className="sc-askjump" href="#lb-ask">Ask an AI</a>
+          <ExperimentsLink />
           <NextThemeButton />
         </div>
       </header>

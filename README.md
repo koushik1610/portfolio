@@ -99,6 +99,7 @@ components/icons/                 icon paths from itshover (Apache-2.0), animate
 components/layouts/<slug>/        <Name>Hero.tsx, styles.css, tokens.css
 app/globals.css                   the shared base every theme inherits
 app/resume/                       one neutral, print-first résumé for all themes
+app/experiments/                  public AI builds, their evidence and limits (records in lib/experiments.ts)
 ```
 
 Each theme's colours and faces live in its `tokens.css`, scoped to `:root[data-theme="<slug>"]`. All the token files load up front (about 2 KB each), so colours resolve the moment the head script sets `data-theme`, before the theme's own code arrives. Every rule in a theme's `styles.css` starts with its `[data-theme]` selector, because theme CSS stays loaded after a rotation.

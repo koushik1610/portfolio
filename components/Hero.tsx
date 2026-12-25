@@ -22,6 +22,9 @@ const Basics = () => (
     <p>
       <a href={EMAIL_HREF}>Email me</a>, or read the <a href="/resume/">résumé</a>.
     </p>
+    <p>
+      <a href="/experiments/">AI experiments</a>
+    </p>
   </main>
 );
 

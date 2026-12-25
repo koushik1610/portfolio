@@ -122,12 +122,11 @@ The `portfolio-design-council` runs as a floor: a composite of 90 or more with n
 3. Send the side-by-side sheets with the link.
 4. Stop the server only if you started it.
 
-## 10. Wait for the owner's yes
+## 10. Merge after review
 
 1. Open a PR from your own branch. Do not merge it.
-2. The theme goes to `main`, and so to koushik.io, only after the owner says yes.
-3. No answer means no.
-4. After the yes, add an entry to [What we learned](#what-we-learned) below.
+2. The theme goes to `main`, and so to koushik.io, after the PR is reviewed and merged.
+3. After the merge, add an entry to [What we learned](#what-we-learned) below.
 
 ## What we learned
 
@@ -140,3 +139,4 @@ Add one dated entry after each theme. Say what happened and what changed in the 
 - **2026-12-13.** The first Lab pass was sparser than AXON and opened on the name plus two buttons. The side-by-side caught both. The second pass made the specimen fill the screen with 150,000 points and moved the buttons into the bar.
 - **2026-12-13.** Orb needed copy cuts to reach 0 sloplint FAIL. It started at 25 FAIL. The fix removed the eyebrows, the tagline, italic words in headings and row numbers, and cut the words on one screen from 222 to 89.
 - **2026-12-13.** A retired theme's old URL must keep working. Next's `redirect()` exports an empty page that needs JavaScript. Each retired `/theme/<slug>/` now serves a static page with a meta refresh to `/`, so it works with JavaScript off.
+- **2026-12-24.** A theme no longer waits for the owner's yes. It goes live after its PR is reviewed and merged.
