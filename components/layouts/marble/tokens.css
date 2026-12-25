@@ -1,0 +1,63 @@
+/* marble tokens: cool white paper (#fbfcff) under a sheet of combed marbled colour. The six pigments are all light, so ink reads at 4.5:1 or better on every one of them. Ultramarine (#2337c6) is the one accent. Familjen Grotesk for every role. */
+:root[data-theme="marble"] {
+  color-scheme: light;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --text-display: clamp(3rem, 1rem + 7.4vw, 7.5rem);
+  --text-lead: clamp(1.375rem, 0.9rem + 1.7vw, 2.5rem);
+  --text-section: clamp(1.875rem, 1.2rem + 2.4vw, 3.25rem);
+  --text-figure: clamp(2.25rem, 1.4rem + 2.4vw, 3.5rem);
+  --text-title: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --text-md: 1.0625rem;
+  --text-body: 1.0625rem;
+  --text-sm: 0.9375rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 140ms;
+  --dur-short: 240ms;
+  --dur-long: 600ms;
+
+  --container: 1240px;
+  --gutter: clamp(20px, 6vw, 96px);
+  --section-gap: clamp(72px, 9vw, 128px);
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-modal: 400;
+
+  --color-paper: #fbfcff;
+  --color-paper-2: #eef1fb;
+  --color-ink: #0b1033;
+  --color-ink-soft: #262d55;
+  --color-muted: #4a5276;
+  --color-rule: rgb(11 16 51 / 0.14);
+  --color-accent: #2337c6;
+  --color-accent-ink: #fbfcff;
+  --color-focus: #2337c6;
+
+  /* Read by the shader (Marble.tsx) and by the still gradient behind it. Six-digit hex only. */
+  --mb-pigment-1: #ff9a80;
+  --mb-pigment-2: #ffd166;
+  --mb-pigment-3: #ffa9dd;
+  --mb-pigment-4: #c3b4ff;
+  --mb-pigment-5: #8fd0ff;
+  --mb-pigment-6: #fbfcff;
+
+  --font-display: var(--nf-familjen), "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--nf-familjen), "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 6px;
+  --radius-pill: 6px;
+  --rule-hair: 1px;
+  --tracking-display: -0.02em;
+  --display-weight: 700;
+}

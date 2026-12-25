@@ -31,7 +31,7 @@ const plexMono = localFont({
   ],
   variable: "--nf-plex-mono",
 });
-/* reveal. */
+/* reveal and marble. */
 const familjen = localFont({ display: "swap", preload: false, src: "../public/fonts/FamiljenGrotesk-var.woff2", weight: "400 700", variable: "--nf-familjen" });
 /* orb, in the faces it always had. */
 const instrumentSerif = localFont({
