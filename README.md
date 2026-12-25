@@ -14,7 +14,7 @@
 <h3 align="center">koushik.io</h3>
 
   <p align="center">
-    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Four themes (Orb, Reveal, Lab and Hours), each one a different design, all reading from one content layer.
+    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Seven themes (Orb, Reveal, Lab, Hours, Card, Horizon and Marble), each one a different design, all reading from one content layer.
     <br />
     <br />
     <a href="https://koushik.io"><strong>View the live site</strong></a>
@@ -50,16 +50,16 @@
 <!-- ABOUT THE PROJECT -->
 ## About the project
 
-A personal site that shows one of three themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who they are and at what level, the AWS baseline they own, the work with its honest build status, at least one decision record with the option they rejected, their career, and a way to reach them.
+A personal site that shows one of seven themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who they are and at what level, the AWS baseline they own, the work with its honest build status, at least one decision record with the option they rejected, their career, and a way to reach them.
 
-The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). On 2026-12-13 the owner kept orb, an older theme brought back, and reveal, added the day before, and retired the rest. Lab was added the same day. The retired themes are in git history, and their old `/theme/<slug>/` links send the visitor home. Every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived.
+The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). On 2026-12-13 the owner kept orb, an older theme brought back, and reveal, added the day before, and retired the rest. Lab was added the same day, Hours on 2026-12-17, and Card, Horizon and Marble after it. The retired themes are in git history, and their old `/theme/<slug>/` links send the visitor home. Every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived.
 
 ### Design rules
 
 - **One content layer.** Every sentence comes from `lib/profile.ts` and every number from `lib/stats.ts`. A theme never types a fact, so a correction lands everywhere at once.
 - **Show the judgment.** Each theme renders a decision record with the rejected alternative at equal weight.
 - **Honest status.** Research is labelled research and a half-built system says which half.
-- **The action never moves.** Email first, Résumé second, on the first screen of every theme.
+- **Email comes first.** Every theme puts Email on its first screen, ahead of the résumé.
 - **Accessible by construction.** One `<h1>`, a skip link, visible focus, 44px targets, computed contrast, reduced motion respected, and no content that waits on an animation.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -69,7 +69,7 @@ The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlo
 * [![Next][Next.js]][Next-url]
 * [![TypeScript][TypeScript]][TypeScript-url]
 
-Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal runs its scroll stage with GSAP and smooth scroll with Lenis, both in its own chunk, and honours reduced motion. Lab draws its particle specimen with three.js in one draw call, stops it when off screen, and shows one still frame under reduced motion.
+Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal runs its scroll stage with GSAP and smooth scroll with Lenis, both in its own chunk, and honours reduced motion. Lab draws its particle specimen with three.js in one draw call, stops it when off screen, and shows one still frame under reduced motion. Marble draws its ground with one WebGL2 shader, under the same two rules, and shows a still gradient without WebGL2.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -82,6 +82,10 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 | `orb` | Own, from before Hallmark | A film of drifting light behind translucent sheets, serif type, no accent | Grey |
 | `reveal` | Custom | A full-bleed photograph with their name set between them and the background on the first frame, and the planes part on scroll | Black |
 | `lab` | Custom | A particle specimen turns behind the name on a dark ground, short mono notes sit at the right, and the projects below are filed as studies with area filters | Near-black |
+| `hours` | Custom | The page follows the visitor's clock, with the owner's ink sketch for that part of the day beside the name | Warm paper, dim in the evening, dark at night |
+| `card` | Custom | A deck of printed cards to flick through, the portrait card in front | Warm neutral |
+| `horizon` | Custom | The career is a route along a planet's rim, and daylight opens out of the horizon on scroll | Night navy, then daylight |
+| `marble` | Custom | A slow sheet of marbled colour sweeps in from the top right behind a very large name | White |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -91,9 +95,12 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 lib/profile.ts, lib/stats.ts      every sentence and every number
 lib/resume.ts                     generated from the Ascend master by scripts/sync-resume.py
 lib/themes.ts                     the slugs, names, and Hallmark genres
+lib/daypart.ts                    the part of the day that Hours follows
 lib/rotation.ts                   which theme a visitor sees, and the pre-paint <head> script
 lib/fonts.ts                      every face, self-hosted
-components/Hero.tsx               slug to theme component (a Record, so a missing theme fails the build)
+components/Hero.tsx               renders the active theme
+components/themeLoaders.ts        slug to theme component (a Record, so a missing theme fails the build)
+components/HurryPanel.tsx         the "In a hurry?" short version
 components/SiteControls.tsx       "Next theme", "Copy email" and "Ask an AI about me"
 components/icons/                 icon paths from itshover (Apache-2.0), animated with CSS
 components/layouts/<slug>/        <Name>Hero.tsx, styles.css, tokens.css
@@ -104,7 +111,7 @@ app/experiments/                  public AI builds, their evidence and limits (r
 
 Each theme's colours and faces live in its `tokens.css`, scoped to `:root[data-theme="<slug>"]`. All the token files load up front (about 2 KB each), so colours resolve the moment the head script sets `data-theme`, before the theme's own code arrives. Every rule in a theme's `styles.css` starts with its `[data-theme]` selector, because theme CSS stays loaded after a rotation.
 
-`npm run check` runs `scripts/check-themes.mjs`, which fails on an unscoped selector, a colour or font literal outside `tokens.css`, a face that `lib/fonts.ts` does not register, a missing Hallmark stamp, or a theme missing the decision record, the action row, the controls, or the screen-reader summary. Then ESLint. `npm run smoke` loads every theme from the served export and checks for one h1 that reads the name, the Email me control and no horizontal scroll at 375px.
+`npm run check` runs `scripts/check-themes.mjs`, which fails on an unscoped selector, a colour or font literal outside `tokens.css`, a face that `lib/fonts.ts` does not register, a missing Hallmark stamp, or a theme missing the decision record, the action row, the controls, or the screen-reader summary. Then `scripts/tell-scan.sh` and ESLint. `npm test` runs the theme helper tests. `npm run smoke` loads every theme from the served export and checks for one h1 that reads the name, the Email me control and no horizontal scroll at 375px.
 
 The design rules every theme follows beyond Hallmark are in `docs/ui-guidelines.md`.
 
@@ -121,7 +128,7 @@ How we work:
 <!-- GETTING STARTED -->
 ## Getting started
 
-Node.js 18 or later.
+Node.js 22.6 or later.
 
 ```sh
 git clone https://github.com/koushik1610/portfolio.git
@@ -129,8 +136,11 @@ cd portfolio
 npm install
 npm run dev        # http://localhost:3000
 npm run check      # theme rules and lint
+npm test           # theme helper tests
 npm run build      # static export to out/
 ```
+
+`npm run smoke` needs `out/` served on port 4311 and `HALLMARK_PUPPETEER` set to a folder that holds puppeteer-core. The header of `scripts/smoke.mjs` shows the commands.
 
 To lint a theme with Hallmark, build, serve `out/`, and point sloplint at the theme's route:
 
@@ -153,7 +163,7 @@ node ~/.claude/skills/hallmark/scripts/sloplint.mjs components/layouts/reveal --
 **Adding a theme:**
 1. Add the slug to `THEME_SLUGS` and an entry to `themes` in `lib/themes.ts`.
 2. Create `components/layouts/<slug>/` with `<Name>Hero.tsx`, `styles.css`, and `tokens.css` (start from `theme.mjs scaffold <slug>` and scope the token block).
-3. Add the component to `HEROES` in `components/Hero.tsx`, a face to `lib/fonts.ts` if needed, and the token import to `app/layout.tsx`.
+3. Add the component to `IMPORTS` in `components/themeLoaders.ts`, a face to `lib/fonts.ts` if needed, and the token import to `app/layout.tsx`.
 4. `npm run check`, `npm run build`, then sloplint the route.
 
 **AI-readable profile:** [`/llms.txt`](https://koushik.io/llms.txt) is a plain-text profile generated from the same master. The "Ask an AI about me" links open each tool with a prompt pointing at it.
