@@ -1,33 +1,60 @@
 # Portfolio plan
 
-Updated 2026-12-13. The owner's working copy is a private page; this file is the record in the repo. Update both together.
+Updated 2026-12-25. The owner's working copy is a private page; this file is the record in the repo. Update both together.
 
-## Status on 2026-12-13
-| # | Work | State |
-|---|---|---|
-| 1 | New Reveal: full-bleed photo with scroll-driven planes | Live (PR 9) |
-| 2 | Clip reveal between themes, band fix | Live (PR 7, PR 8) |
-| 3 | A landscape photo of the owner, 2400 px or wider | On hold |
-| 4 | Premium-details pass on Orb, Reveal and shared parts, favicon.ico | PR 12, waiting for the owner |
-| 5 | Lab: dark research index with a particle specimen, from MotionSites AXON (free, reference only) | PR 11, waiting for the owner |
-| 6 | Hours: a cartoon of the owner traced from the owner's photo on an MIT SVG rig, falling from morning to night | Character first pass in progress, no PR until the owner approves it |
-| 7 | One proper case study | On hold |
-| 8 | Vet new design tools and write the workflow | This PR |
-| 9 | Retire Detect, Nudge, Board, Waterline, Lock, Unmask, Line, Wall, Rack and Flow | PR 10, waiting for the owner |
-| 10 | Bench (below) | Agreed |
+## Status on 2026-12-25
+
+Live on koushik.io: Orb, Reveal, Lab, Hours, Card and the AI experiments page.
+
+| Work | State |
+|---|---|
+| New Reveal: full-bleed photo with scroll-driven planes | Live (PR 9) |
+| Clip reveal between themes, band fix | Live (PR 7, PR 8) |
+| Theme workflow and tool verdicts | Merged (PR 13) |
+| Premium details on Orb, Reveal and shared parts, favicon.ico | Live (PR 12) |
+| Lab: dark research index with a particle specimen | Live (PR 11) |
+| Retire Detect, Nudge, Board, Waterline, Lock, Unmask, Line, Wall, Rack and Flow | Done (PR 10) |
+| Hours: the owner's sketch, following the visitor's clock | Live (PR 19) |
+| Hero list and Unslop fixes on Orb, Reveal and Lab | Live (PR 18, PR 20, PR 21, PR 23) |
+| Titles, social cards and SEO audit fixes | Live (PR 17, PR 22) |
+| Smoke test exit fix | Merged (PR 24) |
+| Next theme preload on pointer enter and focus | Live (PR 25) |
+| Loading states and 18 UI libraries in the design docs | Merged (PR 26) |
+| No theme preloaders | Live (PR 27) |
+| Card: tilted printed card with fanned project cards | Live (PR 28) |
+| 20+ AWS toxic combinations count | Live (PR 29) |
+| AI experiments page | Live (PR 30) |
+| A landscape photo of the owner, 2400 px or wider | On hold |
+| One proper case study | On hold |
 
 ## Next steps
-1. Owner reviews PRs 10, 11 and 12. Rebase Lab and the details pass on whichever merges first.
-2. Owner approves the Hours character. Then a PR for the character, then the Hours theme.
-3. Owner decides on installing Hairline and Unslop.
-4. A new top ten once the work above lands and the reels are processed.
+
+1. Build rank 1 below (Horizon) and open its PR.
+2. A theme goes live after albert reviews and merges its PR. It does not wait for the owner (decided 2026-12-24).
+3. Work down the list, one theme or piece at a time.
+
+## Top ten, ranked (2026-12-25)
+
+Size: S is one short session, M is one long session, L is several.
+"Reference only" means we study the public page or post and write our own code. We copy no code, text or art.
+
+| Rank | Work | Reference and creator | Licence | The one idea we take | Owner supplies | Size |
+|---|---|---|---|---|---|---|
+| 1 | Horizon theme | [unitedcarriers.com](https://unitedcarriers.com/), United Carriers, shown in [Kopp's seven heroes](https://www.instagram.com/reel/DggL9gwqxbW/) | Reference only | A huge horizon arc that carries labelled places, then a circular reveal. Ours carries the career | Nothing | M |
+| 2 | Shrinking hero theme | [lassie.co](https://www.lassie.co/), Lassie, shown in the same Kopp reel | Reference only | A full-screen hero that shrinks into a framed plate as the page scrolls | A landscape photo, 2400 px or wider | M |
+| 3 | "In a hurry?" panel for recruiters | [Kayzee XP](https://github.com/lefotugrapher/kayzee-xp), lefotugrapher | No licence file, reference only | One panel with a summary, CV, email and top projects, with Currently and Previously columns | Nothing | S |
+| 4 | Case study that grows from a thumbnail | [brandonyasin.com](https://brandonyasin.com/), Brandon Yasin, shown in [this reel](https://www.instagram.com/reel/Df1jx5CDCvl/) | Reference only | A project thumbnail grows into its case study | The three gaps in the case study draft | L |
+| 5 | Second page transition | [Kopp's seven page transitions](https://www.instagram.com/reel/Dg0tPH4Il5C/), Kopp | Reference only | The colour stack between themes, in each theme's own tokens | Nothing | S |
+| 6 | Hours footer that changes with the hour | [Footer scene post](https://www.instagram.com/p/DhI2iydxwXg/), creator not recorded | Reference only, own art | The footer sky follows the visitor's clock | Nothing | M |
+| 7 | AI security experiment | [garak](https://github.com/NVIDIA/garak), NVIDIA | Apache-2.0 | Test a local model against prompt injection, then publish method, results and failures | A yes. It is a proposal only | L |
+| 8 | Design slop check of every live page | [no-ai-design-slop](https://github.com/MengTo/Skills), MengTo | MIT | A second checklist pass next to sloplint | Nothing | S |
+| 9 | Handwritten name on Hours | [Tegaki](https://github.com/gkurt/tegaki), gkurt | MIT | Hours writes its name by hand | A request for it | S |
+| 10 | Shader ground for a theme | [GLSL Studies](https://github.com/gokayfem/glsl-studies), gokayfem | MIT | One slow shader ground, stopped off screen and under reduced motion | Nothing | M |
 
 ## Bench
-- Lassie's hero that shrinks as you scroll, United Carriers' circular reveal (Kopp, 7 heroes).
-- Headline motion ideas from Kawaii Design's 100 text animations (ideas only, no licence found).
-- Shader backgrounds, studied from public pages only.
+
+- Headline motion ideas from Kawaii Design's 100 text animations (site and licence not found).
 - From thedzianis "9 effects": wind sim, GPU grass, pixel wipe, motion blur trail, displacement hover, pixel section transition, pinned panel, letters that fill on scroll. Reference only.
-- From shashpicious.work "5 designer portfolios": one plain line on who you are, then Currently and Previously columns. A content idea for the next ten.
 
 ## Reels processed (Portfolio/UI, since 2026-12-12)
 | Reel | Creator | Takeaway | Used in |
