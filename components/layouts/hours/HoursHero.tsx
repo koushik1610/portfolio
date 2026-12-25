@@ -8,6 +8,7 @@ import { withViewTransition } from "@/lib/rotation";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
 import { BigName } from "@/components/layouts/_shared/BigName";
+import { HoursSky } from "./HoursSky";
 import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
@@ -274,6 +275,7 @@ export default function HoursHero() {
       </main>
 
       <footer className="hr-footer">
+        <HoursSky />
         <BigName name={FIRST} className="hr-big" />
         <div className="hr-footer__line"><p>{IDENTITY.name}</p><p>{CONTENT_REVISION.label}</p></div>
       </footer>
