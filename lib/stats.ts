@@ -44,7 +44,7 @@ export const STATS = {
   /* REFRESHED 2026-10-31 against Ascend master v7 (locked 2026-10-31). Removed:
      cloudAccounts "2,800+" (the master never states it), knowledgeNodes "1,700+"
      (the review corpus it describes is a never-ship item), and baselines "50+"
-     (on the master's never_ship list as unsourced). Added: the 15 AWS toxic combinations, the
+     (on the master's never_ship list as unsourced). Added: the AWS toxic-combination count, the
      CYR3CON team of up to 7, and the engineering / cloud-security year split. */
   awsDetectionScope: {
     value: "1,400+",
@@ -68,9 +68,11 @@ export const STATS = {
     context: "For an AI-agent runtime: identity, memory, tools and logging.",
   },
   awsToxicCombinations: {
-    value: "15",
+    /* 2026-12-24, owner: 20+ in total. Not all of them come from pathfinding.cloud,
+       so no sentence may say they do. */
+    value: "20+",
     label: "AWS toxic combinations",
-    context: "AWS findings that are low severity alone but form a privilege-escalation path together, defined from documented paths in DataDog's public pathfinding.cloud catalog.",
+    context: "AWS findings that are low severity alone but form a privilege-escalation path together, with documented paths from DataDog's public pathfinding.cloud catalog included.",
   },
   escalationPaths: {
     value: "65+",
@@ -151,7 +153,7 @@ export const SR_SUMMARY =
   `${S.experience.value} in engineering, ${S.cloudYears.value} of them in cloud security on AWS. ` +
   `He owns the AWS security baseline for every engineering team and maintains ${S.signatures.value} detections across ${S.awsDetectionScope.value} AWS accounts, with ${S.newDetections.value} new ones released in 2026. ` +
   `He builds security for AI agents: MCP tools that give coding agents ${S.mcpBaselines.value} AWS, GCP, Kubernetes, and Docker controls, used in 0 of 24 builds at first and 32 of 33 after 19 rounds of evaluation, and ${S.agentControls.value} controls for an AI-agent runtime. ` +
-  `He built a correlation engine for ${S.awsToxicCombinations.value} AWS toxic combinations drawn from DataDog's public pathfinding.cloud catalog (validated, rollout pending), an IAM policy review tool benchmarked against ${S.goatFindings.value} ground-truth findings he wrote first, and an attack-research pipeline with human review. ` +
+  `He built a correlation engine for ${S.awsToxicCombinations.value} AWS toxic combinations in total, with documented paths from DataDog's public pathfinding.cloud catalog included (validated, rollout pending), an IAM policy review tool benchmarked against ${S.goatFindings.value} ground-truth findings he wrote first, and an attack-research pipeline with human review. ` +
   `He has led ${S.securityReviews.value} cloud security architecture reviews, and earlier led infrastructure and security teams of up to ${S.teamLed.value} engineers at CYR3CON. ` +
   "He is open to Principal and Staff security engineering roles and to cloud security management.";
 
