@@ -112,6 +112,31 @@ try {
     await page.close();
   }
 
+  /* The second press on the home page plays the colour stack: it must cover,
+     clear itself and leave focus on the h1. Reduced motion draws no sheets. */
+  for (const motion of ["no-preference", "reduce"]) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 320, height: 640 });
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: motion }]);
+    await page.goto(`${base}/`, { waitUntil: "networkidle0", timeout: 30000 });
+    const where = `colour stack, motion ${motion}`;
+    let sheets = 0;
+    for (let press = 1; press <= 2; press++) {
+      await page.waitForSelector(".sc-next", { timeout: 10000 });
+      const before = await page.evaluate(() => document.documentElement.dataset.theme);
+      await page.focus(".sc-next");
+      await page.keyboard.press("Enter");
+      sheets = await page.evaluate(() => document.querySelectorAll(".vt-sheet").length);
+      const landed = await page
+        .waitForFunction((was) => document.documentElement.dataset.theme !== was && !document.querySelector(".vt-sheet") && !document.documentElement.classList.contains("theme-switching") && document.activeElement?.matches("main h1"), { timeout: 8000 }, before)
+        .then(() => true, () => false);
+      if (!landed) failures.push(`${where}: press ${press} did not end on the new h1 with the sheets gone`);
+    }
+    const expected = motion === "reduce" ? 0 : 3;
+    if (sheets !== expected) failures.push(`${where}: ${sheets} sheets on the second press, expected ${expected}`);
+    await page.close();
+  }
+
   /* A deploy renames every chunk, so a page opened before it asks for files that
      are gone. "once": the page must reload itself and show the next theme.
      "always": with the files missing for good, it must still show the name and

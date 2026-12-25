@@ -139,13 +139,68 @@ export function takeFocusRequest(): boolean {
   }
 }
 
+/* The second move between themes: three sheets in the next theme's colours
+   rise one after another and cover the page, the theme changes under them, and
+   they lift away top sheet first. The top sheet is the next page's own paper.
+   Reference only: the colour stack in Kopp reel "7 page transitions". */
+const SHEETS = ["--color-accent", "--color-paper-2", "--color-paper"];
+const SHEET_MS = 420;
+const SHEET_GAP_MS = 90;
+
+/* "Next theme" alternates between the clip reveal and the colour stack. */
+let stackTurn = false;
+let stacking = false;
+
+async function colourStack(next: ThemeSlug, swap: () => void): Promise<void> {
+  const root = document.documentElement;
+  const current = root.dataset.theme ?? "";
+  /* Each theme's tokens hang off <html>, so read the next theme's colours by
+     setting it for one style pass. Nothing paints in between. */
+  root.dataset.theme = next;
+  const tokens = getComputedStyle(root);
+  const colours = SHEETS.map((name) => tokens.getPropertyValue(name));
+  root.dataset.theme = current;
+
+  const sheets = colours.map((colour) => {
+    const sheet = document.createElement("div");
+    sheet.className = "vt-sheet";
+    sheet.setAttribute("aria-hidden", "true");
+    sheet.style.background = colour;
+    document.body.append(sheet);
+    return sheet;
+  });
+  const move = (sheet: HTMLElement, from: string, to: string, turn: number) =>
+    sheet.animate([{ transform: from }, { transform: to }], {
+      duration: SHEET_MS,
+      delay: turn * SHEET_GAP_MS,
+      easing: "cubic-bezier(0.76, 0, 0.24, 1)",
+      fill: "both",
+    }).finished;
+
+  stacking = true;
+  root.classList.add("theme-switching");
+  try {
+    await Promise.all(sheets.map((s, i) => move(s, "translateY(100%)", "none", i)));
+    const ready = waitForReady();
+    swap();
+    await ready;
+    await Promise.all(sheets.map((s, i) => move(s, "none", "translateY(-100%)", sheets.length - 1 - i)));
+  } finally {
+    sheets.forEach((s) => s.remove());
+    root.classList.remove("theme-switching");
+    stacking = false;
+  }
+}
+
 /** Switch to `next` and tell the page. On a /theme/<slug>/ route the
  *  URL would keep forcing the old theme, so that case navigates home instead.
  *
- *  Where the browser has View Transitions, the swap runs inside one: the old
- *  page moves up and the new page opens out of a small box (the clip reveal,
- *  app/globals.css). Without them, the page swaps at once. */
+ *  Presses alternate between two moves. The clip reveal runs inside a View
+ *  Transition: the old page moves up and the new page opens out of a small box
+ *  (app/globals.css); without View Transitions the page swaps at once. The
+ *  other is the colour stack above. Reduced motion swaps at once. */
 export function nextTheme(next: ThemeSlug): void {
+  if (stacking) return;
   store(next);
   if (forcedSlug()) {
     try {
@@ -161,6 +216,16 @@ export function nextTheme(next: ThemeSlug): void {
     root.dataset.theme = next;
     window.dispatchEvent(new Event("themechange"));
   };
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    swap();
+    return;
+  }
+  const stack = stackTurn;
+  stackTurn = !stackTurn;
+  if (stack) {
+    void colourStack(next, swap);
+    return;
+  }
   root.style.setProperty("--vt-old-y", `${window.scrollY}px`);
   root.style.setProperty("--vt-old-paper", getComputedStyle(document.body).backgroundColor);
   /* The theme's own transitions stay off while the pictures move
