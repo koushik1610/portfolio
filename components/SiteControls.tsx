@@ -45,7 +45,8 @@ export function NextThemeButton({ className }: { className?: string }) {
     >
       <SiteIcon name="refresh" className="sc-next__icon" />
       {/* Narrow screens show "Next" alone (app/globals.css); the name stays whole. */}
-      Next<span className="sc-next__rest"> theme{next ? `: ${themeBySlug(next).name}` : ""}</span>
+      {/* One flex item, so the button's gap does not split the sentence. */}
+      <span>Next<span className="sc-next__rest"> theme{next ? `: ${themeBySlug(next).name}` : ""}</span></span>
     </button>
   );
 }

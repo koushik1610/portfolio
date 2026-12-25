@@ -38,7 +38,7 @@
 
 /* The bar: quiet type in the corners, as on a drawing sheet. */
 [data-theme="reveal"] .rv-bar { position: absolute; inset: 0 0 auto; z-index: var(--z-raised); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-md); padding: var(--space-sm) max(var(--gutter), calc((100% - var(--container)) / 2)); font-size: var(--text-sm); }
-[data-theme="reveal"] .rv-mark { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; font-weight: 600; text-decoration: none; letter-spacing: 0.02em; }
+[data-theme="reveal"] .rv-mark { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-self: start; font-weight: 600; text-decoration: none; letter-spacing: 0.02em; }
 [data-theme="reveal"] .rv-links { display: flex; gap: var(--space-lg); }
 [data-theme="reveal"] .rv-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--color-muted); }
 @media (hover: hover) and (pointer: fine) {
