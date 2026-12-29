@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./styles.css";
 import {
   IDENTITY,
@@ -20,32 +20,104 @@ import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* Line, second pass: the page below the hall follows SPEC-page-2. Section 1
-   is the hall placeholder with the owner's name as the one h1; section 2 is
-   the belt with the five stages; section 3 is the gate with the Approve and
-   Send back buttons; section 4 is the work rows; section 5 is the one
-   decision; section 6 is the career; section 7 is the contact. */
+/* Line round 2: the hall opens with a full-screen picture, stations 1-4 are a
+   sticky walk with 400ms crossfades (IntersectionObserver), station 5 follows
+   the gate, and the gate stays as it was. */
 
 const DECISION = decisionById("d-12");
 
-/* The gate states and their headline. */
 const GATE_HEADLINE: Record<string, string> = {
   stopped: "The line has stopped.",
   moving: "The line moves.",
   sentBack: "Sent back. The line waits.",
 };
 
-/* The squares on the belt rail: many over Bulletins, fewer over Triage and
-   Analysis, one over Human review, one over Draft controls. */
-const SQUARE_SETS: ReadonlyArray<{ id: string; n: number }> = [
-  { id: "bulletins", n: 6 },
-  { id: "triage", n: 3 },
-  { id: "analysis", n: 3 },
-  { id: "human review", n: 1 },
-  { id: "draft controls", n: 1 },
+type GateState = "stopped" | "moving" | "sentBack";
+
+type Station = {
+  id: string;
+  file: string;
+  name: string;
+  title: string;
+  text: string;
+  alt: string;
+};
+
+const WALK_STATIONS: ReadonlyArray<Station> = [
+  {
+    id: "bulletins",
+    file: "1-bulletins",
+    name: PIPELINE_STAGES[0].plate,
+    title: PIPELINE_STAGES[0].title,
+    text: PIPELINE_STAGES[0].text,
+    alt: "Parcels arrive at the start of a conveyor belt inside an industrial hall.",
+  },
+  {
+    id: "triage",
+    file: "2-triage",
+    name: PIPELINE_STAGES[1].plate,
+    title: PIPELINE_STAGES[1].title,
+    text: PIPELINE_STAGES[1].text,
+    alt: "Parcels move along the conveyor belt toward a sorting station.",
+  },
+  {
+    id: "analysis",
+    file: "3-analysis",
+    name: PIPELINE_STAGES[2].plate,
+    title: PIPELINE_STAGES[2].title,
+    text: PIPELINE_STAGES[2].text,
+    alt: "A labeled parcel sits at an analysis station on the conveyor belt.",
+  },
+  {
+    id: "human-review",
+    file: "4-human-review",
+    name: PIPELINE_STAGES[3].plate,
+    title: PIPELINE_STAGES[3].title,
+    text: PIPELINE_STAGES[3].text,
+    alt: "A yellow gate arm is down across a conveyor belt. A desk lamp lights a clipboard beside an empty stool.",
+  },
 ];
 
-type GateState = "stopped" | "moving" | "sentBack";
+const DRAFT_STATION: Station = {
+  id: "draft-controls",
+  file: "5-draft-controls",
+  name: PIPELINE_STAGES[4].plate,
+  title: PIPELINE_STAGES[4].title,
+  text: PIPELINE_STAGES[4].text,
+  alt: "A sealed crate leaves the conveyor belt at the end of the hall.",
+};
+
+function Picture({
+  station,
+  loading,
+  fetchPriority,
+  className,
+}: {
+  station: { file: string; alt: string };
+  loading?: "lazy" | "eager";
+  fetchPriority?: "high" | "low" | "auto";
+  className?: string;
+}) {
+  return (
+    <picture className={className}>
+      <source
+        media="(max-width: 767px) and (orientation: portrait)"
+        srcSet={`/line/${station.file}-phone.webp`}
+        width={780}
+        height={1688}
+      />
+      <img
+        src={`/line/${station.file}-wide.webp`}
+        width={1920}
+        height={1200}
+        alt={station.alt}
+        loading={loading}
+        fetchPriority={fetchPriority}
+        decoding="async"
+      />
+    </picture>
+  );
+}
 
 /* The section heading. The hall's only h1 is the owner's name. */
 function SectionHead({ id, children }: { id: string; children: React.ReactNode }) {
@@ -58,6 +130,47 @@ function SectionHead({ id, children }: { id: string; children: React.ReactNode }
 
 export default function LineHero() {
   const [gate, setGate] = useState<GateState>("stopped");
+  const [enhanced, setEnhanced] = useState(false);
+  const [active, setActive] = useState(0);
+  const stepRefs = useRef<Array<HTMLDivElement | null>>([]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setEnhanced(true);
+  }, []);
+
+  useEffect(() => {
+    if (!enhanced) return;
+    const seen = new Map<Element, number>();
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const idx = Number((e.target as HTMLElement).dataset.step);
+          if (e.isIntersecting) seen.set(e.target, idx);
+          else seen.delete(e.target);
+        }
+        if (seen.size > 0) {
+          // pick the one whose center is closest to viewport middle
+          const mid = window.innerHeight / 2;
+          let best = active;
+          let bestDist = Infinity;
+          for (const [el, idx] of seen) {
+            const r = (el as HTMLElement).getBoundingClientRect();
+            const center = r.top + r.height / 2;
+            const dist = Math.abs(center - mid);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = idx;
+            }
+          }
+          setActive(best);
+        }
+      },
+      { threshold: [0, 0.25, 0.5, 0.75], rootMargin: "-10% 0px -10% 0px" }
+    );
+    for (const el of stepRefs.current) if (el) obs.observe(el);
+    return () => obs.disconnect();
+  }, [enhanced, active]);
 
   return (
     <div className="ln-root">
@@ -86,47 +199,51 @@ export default function LineHero() {
       </header>
 
       <main {...skipTarget("line-main")}>
-        {/* Section 1: the hall placeholder, 100svh, wall above and concrete
-           floor below. The h1 is the owner's name, on two lines. */}
+        {/* Section 1: the hall opening picture. */}
         <section id="line-hall" className="ln-hall">
-          <div className="ln-hall__wall">
+          <Picture
+            station={{ file: "open", alt: "A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk." }}
+            fetchPriority="high"
+            className="ln-hall__pic"
+          />
+          <div className="ln-hall__copy">
             <div className="ln-inner">
               <h1>{IDENTITY.name}</h1>
               <p className="ln-hall__role">{IDENTITY.method}</p>
             </div>
           </div>
-          <div className="ln-hall__floor" aria-hidden="true" />
         </section>
 
-        {/* Section 2: the belt. A green rail of 16 px with the cardboard
-           squares, then the five stages below it. */}
-        <section id="line-belt" className="ln-belt">
-          <div className="ln-inner">
-            <SectionHead id="line-belt">The belt</SectionHead>
+        {/* Section 2: the walk, stations 1-4. */}
+        <section id="line-belt" className={`ln-walk${enhanced ? " is-enhanced" : ""}`} aria-label="The belt">
+          <div className="ln-walk__frame" aria-hidden="true">
+            {WALK_STATIONS.map((s, i) => (
+              <div key={s.id} className={`ln-walk__slide${active === i ? " is-active" : ""}`}>
+                <Picture station={s} loading={i === 0 ? "eager" : "lazy"} />
+              </div>
+            ))}
           </div>
-          <div className="ln-belt__track" aria-hidden="true">
-            <div className="ln-belt__parcels">
-              {SQUARE_SETS.map((set) => (
-                <span key={set.id} className="ln-belt__rail-set">
-                  {Array.from({ length: set.n }).map((_, i) => (
-                    <span key={i} className="ln-belt__square" />
-                  ))}
-                </span>
-              ))}
-            </div>
-            <div className="ln-belt__rail" />
-          </div>
-          <div className="ln-inner ln-belt__stages">
-            <p className="ln-belt__note">The sequence is an illustration.</p>
-            <ol className="ln-belt__stage-list">
-              {PIPELINE_STAGES.map((s) => (
-                <li key={s.id} className="ln-belt__stage">
-                  <p className="ln-belt__stage-name">{s.plate}</p>
-                  <p className="ln-belt__stage-title">{s.title}</p>
-                  <p className="ln-belt__stage-text">{s.text}</p>
-                </li>
-              ))}
-            </ol>
+          <div className="ln-walk__steps">
+            {WALK_STATIONS.map((s, i) => (
+              <div
+                key={s.id}
+                className="ln-walk__step"
+                data-step={i}
+                ref={(el) => { stepRefs.current[i] = el; }}
+              >
+                <div className="ln-walk__step-media">
+                  <Picture station={s} loading={i === 0 ? "eager" : "lazy"} />
+                </div>
+                <div className={`ln-walk__plate-wrap ${i % 2 === 0 ? "is-left" : "is-right"}`}>
+                  <div className="ln-walk__plate">
+                    {i === 0 ? <p className="ln-walk__note">The sequence is an illustration.</p> : null}
+                    <p className="ln-walk__stage-name">{s.name}</p>
+                    <p className="ln-walk__stage-title">{s.title}</p>
+                    <p className="ln-walk__stage-text">{s.text}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -168,7 +285,21 @@ export default function LineHero() {
           </div>
         </section>
 
-        {/* Section 4: the work rows, one row per project across all 12
+        {/* Section 4: draft controls, always visible. */}
+        <section id="line-draft" className="ln-draft">
+          <div className="ln-draft__media">
+            <Picture station={DRAFT_STATION} loading="lazy" />
+          </div>
+          <div className="ln-inner ln-draft__plate-wrap">
+            <div className="ln-walk__plate ln-draft__plate">
+              <p className="ln-walk__stage-name">{DRAFT_STATION.name}</p>
+              <p className="ln-walk__stage-title">{DRAFT_STATION.title}</p>
+              <p className="ln-walk__stage-text">{DRAFT_STATION.text}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 5: the work rows, one row per project across all 12
            columns. */}
         <section id="line-work" className="ln-work">
           <div className="ln-inner">
@@ -198,7 +329,7 @@ export default function LineHero() {
           </div>
         </section>
 
-        {/* Section 5: one decision. */}
+        {/* Section 6: one decision. */}
         <section id="line-decision" className="ln-decision">
           <div className="ln-inner">
             <SectionHead id="line-decision">One decision</SectionHead>
@@ -217,7 +348,7 @@ export default function LineHero() {
           </div>
         </section>
 
-        {/* Section 6: the career, four columns on desktop. */}
+        {/* Section 7: the career, four columns on desktop. */}
         <section id="line-career" className="ln-career">
           <div className="ln-inner">
             <SectionHead id="line-career">Career</SectionHead>
@@ -235,7 +366,7 @@ export default function LineHero() {
           </div>
         </section>
 
-        {/* Section 7: contact. */}
+        {/* Section 8: contact. */}
         <section id="line-contact" className="ln-contact">
           <div className="ln-inner">
             <SectionHead id="line-contact">Contact</SectionHead>

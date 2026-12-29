@@ -1,12 +1,10 @@
-/* Hallmark · shape: Line, second pass (SPEC-page-2: container 1296 px at 1440
- * with 12 columns and 24 px gaps, section grounds wall, belt, green, concrete
- * in turn, the hall placeholder is 100svh with the owner's name as the one
- * h1, the belt has a 16 px green rail with the stage squares, the gate has a
- * yellow arm on a post at the right that Approve raises) · genre:
+/* Hallmark · shape: Line, round 2 (SPEC-round2: opening hall picture full-screen
+ * 100svh minus top bar, sticky walk for stations 1-4 with 400ms crossfade via
+ * IntersectionObserver, gate unchanged, draft controls after gate) · genre:
  * modern-minimal · theme: custom · redesign: full · job: hire
- * motion: the gate arm rotates 500 ms ease-out about the post; reduced motion
- * leaves it down. The decision buttons carry aria-pressed.
- * keyboard: skip link, hall, belt, gate, work, decision, career, contact,
+ * motion: gate arm rotates 500 ms ease-out; parcel slides 900 ms; station
+ * crossfade 400 ms. Reduced motion and no script: no sticky walk, no slide.
+ * keyboard: skip link, hall, belt, gate, draft, work, decision, career, contact,
  * Ask an AI, Experiments, In a hurry, Next theme, Email me, Résumé, contact
  * links, Copy email
  * references: none; every sentence comes from lib/profile.ts and every number
@@ -89,28 +87,40 @@
   color: var(--color-ink);
 }
 
-/* Section 1: the hall placeholder. */
+/* Section 1: the hall opening picture. */
 [data-theme="line"] .ln-hall {
-  display: flex;
-  flex-direction: column;
+  position: relative;
   min-height: calc(100svh - 64px);
+  background: var(--color-concrete);
 }
 
-[data-theme="line"] .ln-hall__wall {
-  flex: 1;
-  display: grid;
-  align-content: start;
-  padding: clamp(24px, 6vh, 64px) 0;
-  background: var(--color-wall);
+[data-theme="line"] .ln-hall__pic,
+[data-theme="line"] .ln-hall__pic img {
+  display: block;
+  width: 100%;
+  height: calc(100svh - 64px);
 }
 
-[data-theme="line"] .ln-hall__wall .ln-inner {
+[data-theme="line"] .ln-hall__pic img {
+  object-fit: cover;
+  object-position: right center;
+}
+
+[data-theme="line"] .ln-hall__copy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-top: clamp(24px, 6vh, 64px);
+}
+
+[data-theme="line"] .ln-hall__copy .ln-inner {
   display: grid;
   justify-items: start;
   gap: var(--space-md);
 }
 
-[data-theme="line"] .ln-hall__wall h1 {
+[data-theme="line"] .ln-hall__copy h1 {
   max-width: 480px;
   margin: 0;
   font-family: var(--font-display);
@@ -122,129 +132,179 @@
 }
 
 [data-theme="line"] .ln-hall__role {
-  max-width: 56ch;
+  max-width: 40ch;
   margin: 0;
-  color: var(--color-muted);
+  color: var(--color-ink);
   font-size: var(--text-body);
   line-height: 1.5;
 }
 
-[data-theme="line"] .ln-hall__floor {
-  height: 240px;
-  background: var(--color-concrete);
+@media (max-width: 767px) and (orientation: portrait) {
+  [data-theme="line"] .ln-hall__pic img {
+    object-position: center bottom;
+  }
+}
+
+/* Section 2: the walk (stations 1-4). Default is static (no script/reduced
+   motion): each station is picture + plate. JS adds .is-enhanced for sticky. */
+[data-theme="line"] .ln-walk {
+  position: relative;
+  background: var(--color-wall);
+}
+
+[data-theme="line"] .ln-walk__frame {
+  display: none;
+}
+
+[data-theme="line"] .ln-walk__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+  pointer-events: none;
+}
+
+[data-theme="line"] .ln-walk__slide.is-active {
+  opacity: 1;
+}
+
+[data-theme="line"] .ln-walk__slide picture,
+[data-theme="line"] .ln-walk__slide img {
+  display: block;
   width: 100%;
+  height: 100%;
 }
 
-/* Every section has 128 px of space above and below on desktop, 72 px on a
-   phone. The hall placeholder is 100svh minus the top bar. */
-[data-theme="line"] .ln-belt,
-[data-theme="line"] .ln-gate,
-[data-theme="line"] .ln-work,
-[data-theme="line"] .ln-decision,
-[data-theme="line"] .ln-career,
-[data-theme="line"] .ln-contact {
-  padding-block: 128px;
+[data-theme="line"] .ln-walk__slide img {
+  object-fit: cover;
+  object-position: center center;
 }
 
-/* Dark grounds: belt, gate, contact. */
-[data-theme="line"] .ln-belt,
-[data-theme="line"] .ln-gate,
-[data-theme="line"] .ln-contact {
-  --color-ink: var(--color-on-dark);
-  --color-muted: var(--color-muted-on-dark);
-  --color-rule: var(--color-rule-on-dark);
-  --color-rule-strong: var(--color-rule-strong-on-dark);
-  --color-focus: var(--color-on-dark);
-  color: var(--color-on-dark);
+[data-theme="line"] .ln-walk__steps {
+  position: relative;
 }
 
-/* Section 2: the belt. */
-[data-theme="line"] .ln-belt {
-  background: var(--color-belt);
-}
-
-[data-theme="line"] .ln-belt__track {
-  width: 100%;
-}
-
-[data-theme="line"] .ln-belt__parcels {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
-  width: min(1296px, calc(100vw - 40px));
-  margin-inline: auto;
-  align-items: end;
-}
-
-[data-theme="line"] .ln-belt__rail-set {
-  display: flex;
-  gap: 4px;
-  align-items: flex-end;
-  justify-content: flex-start;
-  min-width: 0;
-}
-
-[data-theme="line"] .ln-belt__square {
-  width: 36px;
-  height: 36px;
-  background: var(--color-cardboard);
-  flex: none;
-}
-
-[data-theme="line"] .ln-belt__rail {
-  width: 100%;
-  height: 16px;
-  background: var(--color-green);
-}
-
-[data-theme="line"] .ln-belt__stages {
-  padding-top: var(--space-lg);
-}
-
-[data-theme="line"] .ln-belt__note {
-  max-width: 56ch;
-  margin: 0 0 var(--space-md);
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  line-height: 1.5;
-}
-
-[data-theme="line"] .ln-belt__stage-list {
-  margin: 0;
+[data-theme="line"] .ln-walk__step {
+  min-height: auto;
+  display: block;
   padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
-  align-items: start;
 }
 
-[data-theme="line"] .ln-belt__stage {
-  display: grid;
-  gap: 12px;
-  align-content: start;
+[data-theme="line"] .ln-walk__step-media {
+  display: block;
 }
 
-[data-theme="line"] .ln-belt__stage-name {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  line-height: 1.5;
+[data-theme="line"] .ln-walk__step-media picture,
+[data-theme="line"] .ln-walk__step-media img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-[data-theme="line"] .ln-belt__stage-title {
-  margin: 0;
-  font-size: var(--text-step-title);
-  line-height: 1.25;
+[data-theme="line"] .ln-walk__plate-wrap {
+  width: 100%;
+  display: flex;
+  padding: 20px;
+}
+
+[data-theme="line"] .ln-walk__plate-wrap.is-left {
+  justify-content: flex-start;
+}
+
+[data-theme="line"] .ln-walk__plate-wrap.is-right {
+  justify-content: flex-end;
+}
+
+[data-theme="line"] .ln-walk__plate {
+  width: min(420px, calc(100vw - 40px));
+  padding: 32px;
+  background: var(--color-wall);
   color: var(--color-ink);
 }
 
-[data-theme="line"] .ln-belt__stage-text {
-  margin: 0;
-  max-width: 58ch;
+[data-theme="line"] .ln-walk__note {
+  margin: 0 0 12px;
   color: var(--color-muted);
   font-size: var(--text-small);
   line-height: 1.5;
+}
+
+[data-theme="line"] .ln-walk__stage-name {
+  margin: 0 0 12px;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+[data-theme="line"] .ln-walk__stage-title {
+  margin: 0 0 12px;
+  font-size: 32px;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+[data-theme="line"] .ln-walk__stage-text {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* Enhanced sticky walk (JS, no reduced motion). */
+[data-theme="line"] .ln-walk.is-enhanced .ln-walk__frame {
+  display: block;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-belt);
+}
+
+[data-theme="line"] .ln-walk.is-enhanced .ln-walk__steps {
+  margin-top: -100svh;
+}
+
+[data-theme="line"] .ln-walk.is-enhanced .ln-walk__step {
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px;
+}
+
+[data-theme="line"] .ln-walk.is-enhanced .ln-walk__step-media {
+  display: none;
+}
+
+[data-theme="line"] .ln-walk.is-enhanced .ln-walk__plate-wrap {
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="line"] .ln-walk__slide {
+    transition: none;
+  }
+}
+
+/* Draft controls (station 5) */
+[data-theme="line"] .ln-draft {
+  background: var(--color-wall);
+  padding-bottom: 0;
+}
+
+[data-theme="line"] .ln-draft__media picture,
+[data-theme="line"] .ln-draft__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+[data-theme="line"] .ln-draft__plate-wrap {
+  padding-block: 24px 0;
+}
+
+[data-theme="line"] .ln-draft__plate {
+  margin-bottom: 0;
 }
 
 /* Section 3: the gate. */
@@ -379,7 +439,7 @@
   color: var(--color-accent-ink);
 }
 
-/* Section 4: the work rows. */
+/* Section 5: the work rows. */
 [data-theme="line"] .ln-work {
   background: var(--color-wall);
 }
@@ -461,7 +521,7 @@
   line-height: 1.5;
 }
 
-/* Section 5: one decision. */
+/* Section 6: one decision. */
 [data-theme="line"] .ln-decision {
   background: var(--color-concrete);
 }
@@ -529,7 +589,7 @@
   line-height: 1.5;
 }
 
-/* Section 6: the career, four columns on desktop. */
+/* Section 7: the career. */
 [data-theme="line"] .ln-career {
   background: var(--color-wall);
 }
@@ -582,9 +642,20 @@
   line-height: 1.5;
 }
 
-/* Section 7: contact. */
+/* Section 8: contact. */
 [data-theme="line"] .ln-contact {
   background: var(--color-green);
+}
+
+/* Dark grounds: gate, contact. */
+[data-theme="line"] .ln-gate,
+[data-theme="line"] .ln-contact {
+  --color-ink: var(--color-on-dark);
+  --color-muted: var(--color-muted-on-dark);
+  --color-rule: var(--color-rule-on-dark);
+  --color-rule-strong: var(--color-rule-strong-on-dark);
+  --color-focus: var(--color-on-dark);
+  color: var(--color-on-dark);
 }
 
 /* Yellow is only for the Approve button and the gate arm. */
@@ -696,7 +767,6 @@
 }
 
 @media (max-width: 640px) {
-  [data-theme="line"] .ln-belt,
   [data-theme="line"] .ln-gate,
   [data-theme="line"] .ln-work,
   [data-theme="line"] .ln-decision,
@@ -704,10 +774,14 @@
   [data-theme="line"] .ln-contact {
     padding-block: 72px;
   }
+}
 
-  [data-theme="line"] .ln-belt__stage-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
+[data-theme="line"] .ln-gate,
+[data-theme="line"] .ln-work,
+[data-theme="line"] .ln-decision,
+[data-theme="line"] .ln-career,
+[data-theme="line"] .ln-contact {
+  padding-block: 128px;
 }
 
 /* On a phone the work rows stack: title and text first, then the figure and
@@ -766,63 +840,6 @@
   }
 }
 
-/* Below 1024 px the belt rail runs down the left side. */
-@media (max-width: 1023px) {
-  [data-theme="line"] .ln-belt {
-    position: relative;
-  }
-
-  [data-theme="line"] .ln-belt .ln-inner {
-    padding-left: 36px;
-  }
-
-  [data-theme="line"] .ln-belt__track {
-    position: absolute;
-    left: 20px;
-    top: 0;
-    bottom: 0;
-    width: 20px;
-  }
-
-  [data-theme="line"] .ln-belt__rail {
-    position: absolute;
-    left: 6px;
-    top: 0;
-    bottom: 0;
-    width: 8px;
-    height: auto;
-  }
-
-  [data-theme="line"] .ln-belt__parcels {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 20px;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-    align-items: center;
-    gap: 16px;
-    padding-block: 24px;
-    z-index: 1;
-  }
-
-  [data-theme="line"] .ln-belt__rail-set {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    align-items: center;
-    justify-content: flex-start;
-  }
-
-  [data-theme="line"] .ln-belt__square {
-    width: 20px;
-    height: 20px;
-  }
-}
-
 /* One decision: two columns from 1024 px up. */
 @media (min-width: 1024px) {
   [data-theme="line"] .ln-decision__grid {
@@ -852,7 +869,7 @@
   }
 }
 
-/* No movement with reduced motion: the gate arm and parcel change place with no slide. */
+/* No movement with reduced motion: gate arm and parcel change place with no slide. */
 @media (prefers-reduced-motion: reduce) {
   [data-theme="line"] .ln-gate__bar {
     transition: none;
