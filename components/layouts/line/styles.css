@@ -156,6 +156,20 @@
   display: none;
 }
 
+[data-theme="line"] .ln-walk__canvas {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+[data-theme="line"] .ln-walk.is-enhanced .ln-walk__canvas {
+  display: block;
+}
+
+[data-theme="line"] .ln-walk.is-enhanced .ln-walk__slide {
+  display: none;
+}
+
 [data-theme="line"] .ln-walk__slide {
   position: absolute;
   inset: 0;
@@ -277,7 +291,7 @@
 }
 
 [data-theme="line"] .ln-walk.is-enhanced .ln-walk__plate-wrap {
-  padding: 0;
+  padding: 0 max(20px, calc((100vw - 1296px) / 2));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -309,22 +323,64 @@
 
 /* Section 3: the gate. */
 [data-theme="line"] .ln-gate {
-  background: var(--color-green);
-  min-height: 80svh;
+  position: relative;
+  min-height: 100svh;
+  background: var(--color-belt);
   overflow: clip;
 }
 
-[data-theme="line"] .ln-gate__inner {
+[data-theme="line"] .ln-gate__media {
+  position: absolute;
+  inset: 0;
+}
+
+[data-theme="line"] .ln-gate__canvas {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+[data-theme="line"] .ln-gate.is-enhanced .ln-gate__canvas {
+  display: block;
+}
+
+[data-theme="line"] .ln-gate__fallback-pic,
+[data-theme="line"] .ln-gate__fallback-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-theme="line"] .ln-gate__fallback-pic img {
+  object-fit: cover;
+  object-position: center center;
+}
+
+[data-theme="line"] .ln-gate.is-enhanced .ln-gate__fallback-pic {
+  display: none;
+}
+
+[data-theme="line"] .ln-gate__overlay {
+  position: relative;
+  min-height: 100svh;
   display: flex;
-  flex-direction: column;
-  min-height: calc(80svh - 256px);
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 20px max(20px, calc((100vw - 1296px) / 2));
+}
+
+[data-theme="line"] .ln-gate__plate {
+  width: min(520px, calc(100vw - 40px));
+  padding: 32px;
+  background: var(--color-wall);
+  color: var(--color-ink);
 }
 
 [data-theme="line"] .ln-gate__headline {
-  max-width: 856px;
+  max-width: 100%;
   margin: 0 0 var(--space-lg);
   font-family: var(--font-display);
-  font-size: var(--text-gate);
+  font-size: 48px;
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: var(--tracking-display);
@@ -341,70 +397,24 @@
   visibility: hidden;
 }
 
-[data-theme="line"] .ln-gate__arm {
-  position: relative;
-  height: 110px;
-  margin-bottom: 48px;
-}
-
-[data-theme="line"] .ln-gate__post {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 14px;
-  height: 110px;
-  background: var(--color-on-dark);
-}
-
-[data-theme="line"] .ln-gate__bar {
-  position: absolute;
-  left: 0;
-  right: 14px;
-  top: 48px;
-  height: 14px;
-  background: var(--color-accent);
-  transform-origin: right center;
-  transition: transform var(--dur-arm) var(--ease-out);
-}
-
-[data-theme="line"] .ln-gate__bar.is-raised {
-  transform: rotate(60deg);
-}
-
 [data-theme="line"] .ln-gate__btns {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
 
-[data-theme="line"] .ln-gate__runway {
-  position: relative;
-  margin-top: auto;
-  padding-top: 56px;
-  min-height: 140px;
-}
+@media (max-width: 767px) {
+  [data-theme="line"] .ln-gate__overlay {
+    justify-content: stretch;
+  }
 
-[data-theme="line"] .ln-gate__runway-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 24px;
-  height: 4px;
-  background: var(--color-rule-strong);
-}
+  [data-theme="line"] .ln-gate__plate {
+    width: 100%;
+  }
 
-[data-theme="line"] .ln-gate__parcel {
-  position: absolute;
-  left: 0;
-  bottom: 28px;
-  width: 48px;
-  height: 48px;
-  background: var(--color-cardboard);
-  transition: left 900ms var(--ease-out);
-}
-
-[data-theme="line"] .ln-gate__parcel.is-past {
-  left: calc(100% - 48px);
+  [data-theme="line"] .ln-gate__headline {
+    font-size: 34px;
+  }
 }
 
 [data-theme="line"] .ln-btn {
@@ -424,7 +434,7 @@
 }
 
 [data-theme="line"] .ln-btn:hover {
-  background: var(--color-hover-dark-subtle);
+  background: var(--color-hover-light);
 }
 
 [data-theme="line"] .ln-btn--main {
@@ -647,8 +657,7 @@
   background: var(--color-green);
 }
 
-/* Dark grounds: gate, contact. */
-[data-theme="line"] .ln-gate,
+/* Dark grounds: contact. */
 [data-theme="line"] .ln-contact {
   --color-ink: var(--color-on-dark);
   --color-muted: var(--color-muted-on-dark);
@@ -767,7 +776,6 @@
 }
 
 @media (max-width: 640px) {
-  [data-theme="line"] .ln-gate,
   [data-theme="line"] .ln-work,
   [data-theme="line"] .ln-decision,
   [data-theme="line"] .ln-career,
@@ -776,7 +784,6 @@
   }
 }
 
-[data-theme="line"] .ln-gate,
 [data-theme="line"] .ln-work,
 [data-theme="line"] .ln-decision,
 [data-theme="line"] .ln-career,
@@ -869,13 +876,4 @@
   }
 }
 
-/* No movement with reduced motion: gate arm and parcel change place with no slide. */
-@media (prefers-reduced-motion: reduce) {
-  [data-theme="line"] .ln-gate__bar {
-    transition: none;
-  }
-
-  [data-theme="line"] .ln-gate__parcel {
-    transition: none;
-  }
-}
+/* Reduced motion: no sequence animation. */
