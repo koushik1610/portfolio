@@ -1,4 +1,4 @@
-/* Hallmark · shape: Datum (a light type sheet: the owner's name set in Geist on four full-width metric hairlines tagged 710, 530, 0 and -150; below, a sticky specification panel from 1024px beside a hairline-ruled ledger of work, one proof-red decision slab, the career and contact) · genre: editorial · theme: custom · redesign: full · job: hire · idea: "the name on its own font metrics" · vibe: "proof sheet, measured"
+/* Hallmark · shape: Datum (a light type sheet: the owner's name set in Geist on four full-width metric hairlines tagged 710, 530, 0 and -150, with two readable tags on phones; below, a fixed-height sticky specification panel from 1024px, hidden below it, beside a hairline-ruled ledger of work, one proof-red decision slab, the career and contact) · genre: editorial · theme: custom · redesign: full · job: hire · idea: "the name on its own font metrics" · vibe: "proof sheet, measured"
  * paper: #f5f6f3 with #e9ebe6 second sheet · accent: #ad2e17 proof red · display: Geist 400 · body: Geist · hero: two-line name on metric rules, lede and two buttons · nav: edge-aligned, plain links · footer: contact and colophon · imagery: the shared work pictures as small ruled plates · signature: the measured datum lines and the sticky spec panel
  * axes: light/grotesk · posture: calm · contrast: pass · fold: pass · v1.1.0
  * motion: no scroll timeline; hover and focus transitions only; the sticky panel changes its section copy with IntersectionObserver and holds still under reduced motion
@@ -21,8 +21,8 @@
 }
 
 [data-theme="datum"] .dt-root {
-  --dt-tag-h: clamp(8px, 1.05vw, 15px);
-  --dt-tag-fs: clamp(7px, 0.72vw, 10.5px);
+  --dt-tag-h: clamp(14px, 1.05vw, 17px);
+  --dt-tag-fs: clamp(10px, 0.72vw, 10.5px);
   overflow-x: clip;
   background: var(--color-paper);
   color: var(--color-ink);
@@ -629,8 +629,17 @@
     padding-right: var(--space-lg);
   }
 
+  [data-theme="datum"] .dt-panel__card {
+    height: 176px;
+    align-content: start;
+  }
+
   [data-theme="datum"] .dt-ledger > .dt-sec {
     padding-right: max(var(--gutter), calc((100vw - var(--container)) / 2));
+  }
+
+  [data-theme="datum"] .dt-ledger > .dt-sec:first-child {
+    padding-top: var(--space-lg);
   }
 
   [data-theme="datum"] .dt-ledger > .dt-decision {
@@ -654,6 +663,10 @@
 }
 
 @media (max-width: 1023px) {
+  [data-theme="datum"] .dt-panel {
+    display: none;
+  }
+
   [data-theme="datum"] .dt-decision {
     margin-inline: calc(var(--gutter) * -1);
   }
@@ -669,11 +682,9 @@
 }
 
 @media (max-width: 720px) {
-  /* The controls sit clear of the focused skip link, which opens over the
-     top bar at 16px and reaches about 71px with its focus ring. */
   [data-theme="datum"] .dt-bar {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-lg);
+    gap: 0;
     padding-top: var(--space-xs);
     padding-bottom: var(--space-3xs);
     font-size: var(--text-xs);
@@ -733,11 +744,13 @@
   }
 }
 
-@media (max-width: 360px) {
-  [data-theme="datum"] .dt-root {
-    --dt-tag-h: 7px;
-    --dt-tag-fs: 6.5px;
-    --dt-tag-min: 24px;
+/* Below 720px the cap and baseline tags stay, readable; the two lines between
+   them keep their rules without a tag, since those lines sit too close together
+   for a 10px label. */
+@media (max-width: 719.98px) {
+  [data-theme="datum"] .dt-rule[data-metric="x"] .dt-tag,
+  [data-theme="datum"] .dt-rule[data-metric="desc"] .dt-tag {
+    display: none;
   }
 }
 
