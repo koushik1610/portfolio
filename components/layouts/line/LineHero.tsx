@@ -489,12 +489,12 @@ export default function LineHero() {
         <section id="line-draft" className="ln-draft">
           <div className="ln-draft__media">
             <Picture station={DRAFT_STATION} loading="lazy" />
-          </div>
-          <div className="ln-inner ln-draft__plate-wrap">
-            <div className="ln-plate ln-draft__plate">
-              <p className="ln-plate__name">{DRAFT_STATION.name}</p>
-              <p className="ln-plate__title">{DRAFT_STATION.title}</p>
-              <p className="ln-plate__text">{DRAFT_STATION.text}</p>
+            <div className="ln-draft__overlay">
+              <div className="ln-plate ln-draft__plate">
+                <p className="ln-plate__name">{DRAFT_STATION.name}</p>
+                <p className="ln-plate__title">{DRAFT_STATION.title}</p>
+                <p className="ln-plate__text">{DRAFT_STATION.text}</p>
+              </div>
             </div>
           </div>
         </section>
@@ -502,16 +502,57 @@ export default function LineHero() {
         <section id="line-work" className="ln-work">
           <div className="ln-inner">
             <SectionHead id="line-work">Work</SectionHead>
-            <ol className="ln-work__list">
-              {PROJECTS.map((p) => (
-                <li key={p.id} className="ln-work__row">
-                  <div className="ln-work__fig">{p.stat ? (<><strong>{p.stat.value}</strong><span>{p.statLabel ?? p.stat.label}</span></>) : null}</div>
-                  <div className="ln-work__body"><h3>{p.name}</h3><p>{p.prose.medium}</p></div>
-                  <div className="ln-work__meta"><span>{STATUS_LABEL[p.status]}</span><span>{p.stack.join(", ")}</span></div>
-                </li>
-              ))}
-            </ol>
+            {(() => {
+              const [feature, ...rest] = PROJECTS;
+              const middle = rest.slice(0, 5);
+              return (
+                <div className="ln-work__groups">
+                  <article className="ln-work__feature">
+                    <div className="ln-work__feature-fig">
+                      {feature.stat ? (<><strong>{feature.stat.value}</strong><span>{feature.statLabel ?? feature.stat.label}</span></>) : null}
+                    </div>
+                    <div className="ln-work__feature-body">
+                      <h3>{feature.name}</h3>
+                      <p>{feature.prose.medium}</p>
+                      <p className="ln-work__feature-meta"><span>{STATUS_LABEL[feature.status]}</span><span>{feature.stack.join(", ")}</span></p>
+                    </div>
+                  </article>
+
+                  <div className="ln-work__grid">
+                    {middle.map((p, i) => (
+                      <article key={p.id} className={`ln-work__card${i === 4 ? " is-wide" : ""}`}>
+                        <div className="ln-work__card-rule" aria-hidden="true" />
+                        <div className="ln-work__card-inner">
+                          <div className="ln-work__card-fig">
+                            {p.stat ? (<><strong>{p.stat.value}</strong><span>{p.statLabel ?? p.stat.label}</span></>) : null}
+                          </div>
+                          <div className="ln-work__card-body">
+                            <h3>{p.name}</h3>
+                            <p>{p.prose.medium}</p>
+                            <p className="ln-work__card-meta"><span>{STATUS_LABEL[p.status]}</span><span>{p.stack.join(", ")}</span></p>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
+          {(() => {
+            const last = PROJECTS[6];
+            if (!last) return null;
+            return (
+              <article className="ln-work__last">
+                <div className="ln-inner ln-work__last-inner">
+                  <p className="ln-work__last-label">The pipeline</p>
+                  <h3>{last.name}</h3>
+                  <p className="ln-work__last-text">{last.prose.medium}</p>
+                  <a className="ln-work__last-link" href="#line-belt">Walk the line again</a>
+                </div>
+              </article>
+            );
+          })()}
         </section>
 
         <section id="line-decision" className="ln-decision">
@@ -549,17 +590,23 @@ export default function LineHero() {
         <section id="line-contact" className="ln-contact">
           <div className="ln-inner">
             <SectionHead id="line-contact">Contact</SectionHead>
-            <p className="ln-contact__email"><a href={EMAIL_HREF}>{EMAIL}</a></p>
-            <ul className="ln-contact__list">
-              {CONTACT.filter((c) => c.k !== "Email").map((c) => (
-                <li key={c.k}><ContactLabel k={c.k} /><a href={c.href} {...(c.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{c.v}</a></li>
-              ))}
-              <li><a href="/experiments/">Experiments</a></li>
-            </ul>
-            <CtaRow />
-            <CopyEmail />
-            <p className="ln-contact__avail">{AVAILABILITY}</p>
-            <AskAI id="line-ask" />
+            <div className="ln-contact__grid">
+              <div className="ln-contact__left">
+                <p className="ln-contact__email"><a href={EMAIL_HREF}>{EMAIL}</a></p>
+                <CtaRow />
+                <CopyEmail />
+                <p className="ln-contact__avail">{AVAILABILITY}</p>
+              </div>
+              <div className="ln-contact__right">
+                <ul className="ln-contact__list">
+                  {CONTACT.filter((c) => c.k !== "Email").map((c) => (
+                    <li key={c.k}><ContactLabel k={c.k} /><a href={c.href} {...(c.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{c.v}</a></li>
+                  ))}
+                  <li><a href="/experiments/">Experiments</a></li>
+                </ul>
+                <AskAI id="line-ask" />
+              </div>
+            </div>
             <p className="ln-colophon">{IDENTITY.name}, {CONTENT_REVISION.label}</p>
           </div>
         </section>
