@@ -31,6 +31,7 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon, Marble and the AI ex
 | Three fixes from a design checklist pass | Live (PR 36) |
 | Marble: slow marbled shader ground | Live (PR 40) |
 | Datum: light, type-led page on measured metric hairlines | In PR (PR 44) |
+| Line: the lower page of the new Line theme (part b) | In progress |
 | A landscape photo of the owner, 2400 px or wider | On hold |
 | One proper case study | On hold |
 
