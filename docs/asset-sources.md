@@ -1,7 +1,7 @@
 # Asset sources
 
 Free tools and asset sites for koushik.io themes, with what each licence allows.
-Checked 2026-12-12. Rows marked 2026-12-16, 2026-12-17 or 2026-12-23 were checked on that date. Terms change. Read a source's current terms before you copy from it.
+Checked 2026-12-12. Rows marked 2026-12-16, 2026-12-17, 2026-12-23 or 2026-12-28 were checked on that date. Terms change. Read a source's current terms before you copy from it.
 
 This file sits beside `docs/ui-guidelines.md` and `.hallmark/BUILD-SPEC.md`. Those files still bind.
 
@@ -39,6 +39,18 @@ Use these for ideas only. Every entry is someone else's work.
 | [Annnimate](https://annnimate.com/) | Paid library of web animations, with 22 free components | Checked 2026-12-23. Paid, EUR 29 a month. Licence not read. Reference only |
 | [Details](https://details.so/) | Free gallery of interface details | Checked 2026-12-23. The Pro tier is $9 a month. Licence not read. Reference only |
 | [Kayzee XP](https://github.com/lefotugrapher/kayzee-xp) | Portfolio set in a 3D bedroom with a Windows XP style desktop | Checked 2026-12-23. No licence file, so all rights are reserved. The post captions invite reuse, but that is not a licence. Reference only until a licence is published |
+
+### Light, type-led references (2026-12-28)
+
+Checked 2026-12-28. Ideas only: no code, text, brand mark or asset is copied from any of them. Ranks are from `docs/plan.md`.
+
+| Reference | Creator | Licence position | Idea used or kept for later |
+|---|---|---|---|
+| [vercel.com/font](https://vercel.com/font) (rank 11) | Vercel | Page reference only: no code, text or brand mark. Geist itself is SIL OFL 1.1 ([geist-font](https://github.com/vercel/geist-font)) and already shipped in `lib/fonts.ts` | Used in Datum: hairlines at the font's real cap, x-height, baseline and descender with dark right-edge tags, a sticky spec panel and a ruled index |
+| [work.co](https://work.co/) (rank 12) | Work & Co, Accenture Song | Reference only, proprietary: no code, text, images or commercial fonts | A broadsheet hero in scale contrast, one hairline and a narrow left rail beside the index. Not used yet |
+| [practicaltypography.com](https://practicaltypography.com/) (rank 13) | Matthew Butterick | Reference only, all rights reserved: no prose, Equity or Concourse fonts, or artwork | A sticky title spine beside a dense two-column typographic index. Not used yet |
+| [rauchg.com](https://rauchg.com/) (rank 14) | Guillermo Rauch | Reference only; [rauchg/blog](https://github.com/rauchg/blog) has no licence file, so all rights are reserved | Used in Datum (one idea): year, title and right-aligned `tabular-nums` figure rows in the ledger. Rest not used |
+| [emmamarichal.fr](https://emmamarichal.fr/) (rank 15) | Emma Marichal | Reference only: no code, custom typefaces or text | An oversized editorial statement with dotted-underlined inline triggers. Not used yet |
 
 ## 2. Code we may copy
 
