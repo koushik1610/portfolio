@@ -15,6 +15,7 @@ const IMPORTS: Record<ThemeSlug, () => Promise<ThemeModule>> = {
   horizon: () => import("./layouts/horizon/HorizonHero"),
   marble: () => import("./layouts/marble/MarbleHero"),
   datum: () => import("./layouts/datum/DatumHero"),
+  line: () => import("./layouts/line/LineHero"),
 };
 
 /* Next adds a theme's stylesheet once and never asks for it again. The import
