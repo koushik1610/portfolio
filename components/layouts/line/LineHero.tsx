@@ -104,14 +104,17 @@ export default function LineHero() {
           <div className="ln-inner">
             <SectionHead id="line-belt">The belt</SectionHead>
           </div>
-          <div className="ln-belt__rail" aria-hidden="true">
-            {SQUARE_SETS.map((set) => (
-              <span key={set.id} className="ln-belt__rail-set">
-                {Array.from({ length: set.n }).map((_, i) => (
-                  <span key={i} className="ln-belt__square" />
-                ))}
-              </span>
-            ))}
+          <div className="ln-belt__track" aria-hidden="true">
+            <div className="ln-belt__parcels">
+              {SQUARE_SETS.map((set) => (
+                <span key={set.id} className="ln-belt__rail-set">
+                  {Array.from({ length: set.n }).map((_, i) => (
+                    <span key={i} className="ln-belt__square" />
+                  ))}
+                </span>
+              ))}
+            </div>
+            <div className="ln-belt__rail" />
           </div>
           <div className="ln-inner ln-belt__stages">
             <p className="ln-belt__note">The sequence is an illustration.</p>
@@ -130,13 +133,15 @@ export default function LineHero() {
         {/* Section 3: the gate. The headline is aria-live; the yellow arm
            raises on Approve and stays down on Send back. */}
         <section id="line-gate" className="ln-gate">
-          <div className="ln-inner">
+          <div className="ln-inner ln-gate__inner">
             <h2 id="line-gate-h" className="visually-hidden">The gate</h2>
             <p className="ln-gate__headline" aria-live="polite">
-              {GATE_HEADLINE[gate]}
+              <span className="ln-gate__headline-sizer" aria-hidden="true">Sent back. The line waits.</span>
+              <span className="ln-gate__headline-live">{GATE_HEADLINE[gate]}</span>
             </p>
             <div className="ln-gate__arm" aria-hidden="true">
-              <div className={gate === "moving" ? "ln-gate__arm-up" : "ln-gate__arm-down"} />
+              <span className="ln-gate__post" />
+              <span className={`ln-gate__bar${gate === "moving" ? " is-raised" : ""}`} />
             </div>
             <div className="ln-gate__btns">
               <button
@@ -155,6 +160,10 @@ export default function LineHero() {
               >
                 Send back
               </button>
+            </div>
+            <div className="ln-gate__runway" aria-hidden="true">
+              <span className="ln-gate__runway-line" />
+              <span className={`ln-gate__parcel${gate === "moving" ? " is-past" : ""}`} />
             </div>
           </div>
         </section>
@@ -242,6 +251,9 @@ export default function LineHero() {
                   </a>
                 </li>
               ))}
+              <li>
+                <a href="/experiments/">Experiments</a>
+              </li>
             </ul>
             <CtaRow />
             <CopyEmail />
