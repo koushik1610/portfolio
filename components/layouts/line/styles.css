@@ -96,7 +96,7 @@
 [data-theme="line"] .ln-stage__sticky {
   position: sticky;
   top: 0;
-  height: calc(100svh - 64px);
+  height: 100svh;
   width: 100%;
   overflow: hidden;
   background: var(--color-belt);
@@ -149,7 +149,7 @@
 
 [data-theme="line"] .ln-stage__steps {
   position: relative;
-  margin-top: calc(-1 * (100svh - 64px));
+  margin-top: -100svh;
 }
 
 [data-theme="line"] .ln-stage__step {
@@ -157,7 +157,7 @@
 }
 
 [data-theme="line"] .ln-stage__step--hall {
-  min-height: calc(100svh - 64px);
+  min-height: 100svh;
   display: flex;
   align-items: flex-start;
 }
@@ -196,9 +196,9 @@
   position: relative;
 }
 
-/* Each station: enough scroll for move (~90svh) + hold (~90svh) while plate is sticky. */
+/* Each station: 60svh camera move + 60svh hold. */
 [data-theme="line"] .ln-stage__step--station {
-  min-height: 280svh;
+  min-height: 220svh;
   display: flex;
   align-items: flex-end;
   padding: 0 20px;
@@ -210,7 +210,7 @@
   width: 100%;
   display: flex;
   padding: 0 max(0px, calc((100vw - 1296px) / 2 - 20px));
-  margin-top: 190svh;
+  margin-top: 160svh;
   margin-bottom: 0;
 }
 
@@ -260,7 +260,7 @@
 
 /* Gate: same sticky picture, plate overlays bottom. */
 [data-theme="line"] .ln-stage__step--gate {
-  min-height: 220svh;
+  min-height: 160svh;
   display: flex;
   align-items: flex-end;
   padding: 0 20px;
@@ -273,7 +273,7 @@
   display: flex;
   justify-content: flex-end;
   padding: 0 max(0px, calc((100vw - 1296px) / 2 - 20px));
-  margin-top: 100svh;
+  margin-top: 60svh;
 }
 
 [data-theme="line"] .ln-gate__plate {
@@ -353,7 +353,7 @@
   }
 
   [data-theme="line"] .ln-stage__step--station {
-    min-height: 170svh;
+    min-height: 220svh;
   }
 }
 
@@ -366,6 +366,47 @@
   [data-theme="line"] .ln-plate__title {
     font-size: 26px;
   }
+}
+
+[data-theme="line"] .ln-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 18px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+[data-theme="line"] .ln-btn:hover {
+  background: var(--color-hover-light);
+}
+
+[data-theme="line"] .ln-btn--main {
+  background: var(--color-accent);
+  border: 0;
+  color: var(--color-accent-ink);
+}
+
+[data-theme="line"] .ln-btn--main:hover {
+  background: var(--color-accent-hover);
+  color: var(--color-accent-ink);
+}
+
+[data-theme="line"] .ln-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+[data-theme="line"] .ln-btn[aria-pressed="true"] {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
 }
 
 /* Section 5: the work rows. */
@@ -729,6 +770,11 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-sm);
+  }
+
+  [data-theme="line"] .ln-work__fig span {
+    max-width: none;
+    flex: 1;
   }
 
   [data-theme="line"] .ln-work__meta {
