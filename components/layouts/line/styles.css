@@ -87,30 +87,83 @@
   color: var(--color-ink);
 }
 
-/* Section 1: the hall opening picture. */
-[data-theme="line"] .ln-hall {
+/* Section 1-3: one continuous sticky picture (opening + walk + gate). */
+[data-theme="line"] .ln-stage {
   position: relative;
-  min-height: calc(100svh - 64px);
-  background: var(--color-concrete);
+  background: var(--color-belt);
 }
 
-[data-theme="line"] .ln-hall__pic,
-[data-theme="line"] .ln-hall__pic img {
+[data-theme="line"] .ln-stage__sticky {
+  position: sticky;
+  top: 0;
+  height: calc(100svh - 64px);
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-belt);
+}
+
+[data-theme="line"] .ln-stage__open,
+[data-theme="line"] .ln-stage__open img {
   display: block;
   width: 100%;
-  height: calc(100svh - 64px);
+  height: 100%;
 }
 
-[data-theme="line"] .ln-hall__pic img {
+[data-theme="line"] .ln-stage__open img {
   object-fit: cover;
   object-position: right center;
 }
 
-[data-theme="line"] .ln-hall__copy {
+[data-theme="line"] .ln-stage__canvas,
+[data-theme="line"] .ln-gate__canvas {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-theme="line"] .ln-stage__canvas {
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+
+[data-theme="line"] .ln-stage__canvas.is-ready {
+  opacity: 1;
+}
+
+[data-theme="line"] .ln-gate__canvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-theme="line"] .ln-gate__canvas.is-ready {
+  opacity: 1;
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  [data-theme="line"] .ln-stage__open img {
+    object-position: center bottom;
+  }
+}
+
+[data-theme="line"] .ln-stage__steps {
+  position: relative;
+  margin-top: calc(-1 * (100svh - 64px));
+}
+
+[data-theme="line"] .ln-stage__step {
+  position: relative;
+}
+
+[data-theme="line"] .ln-stage__step--hall {
+  min-height: calc(100svh - 64px);
+  display: flex;
+  align-items: flex-start;
+}
+
+[data-theme="line"] .ln-hall__copy {
+  width: 100%;
   padding-top: clamp(24px, 6vh, 64px);
 }
 
@@ -139,234 +192,88 @@
   line-height: 1.5;
 }
 
-@media (max-width: 767px) and (orientation: portrait) {
-  [data-theme="line"] .ln-hall__pic img {
-    object-position: center bottom;
-  }
-}
-
-/* Section 2: the walk (stations 1-4). Default is static (no script/reduced
-   motion): each station is picture + plate. JS adds .is-enhanced for sticky. */
-[data-theme="line"] .ln-walk {
-  position: relative;
-  background: var(--color-wall);
-}
-
-[data-theme="line"] .ln-walk__frame {
-  display: none;
-}
-
-[data-theme="line"] .ln-walk__canvas {
-  display: none;
-  width: 100%;
-  height: 100%;
-}
-
-[data-theme="line"] .ln-walk.is-enhanced .ln-walk__canvas {
-  display: block;
-}
-
-[data-theme="line"] .ln-walk.is-enhanced .ln-walk__slide {
-  display: none;
-}
-
-[data-theme="line"] .ln-walk__slide {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 400ms var(--ease-out);
-  pointer-events: none;
-}
-
-[data-theme="line"] .ln-walk__slide.is-active {
-  opacity: 1;
-}
-
-[data-theme="line"] .ln-walk__slide picture,
-[data-theme="line"] .ln-walk__slide img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-[data-theme="line"] .ln-walk__slide img {
-  object-fit: cover;
-  object-position: center center;
-}
-
-[data-theme="line"] .ln-walk__steps {
+[data-theme="line"] .ln-walk-steps {
   position: relative;
 }
 
-[data-theme="line"] .ln-walk__step {
-  min-height: auto;
-  display: block;
-  padding: 0;
+/* Each station: enough scroll for move (~90svh) + hold (~90svh) while plate is sticky. */
+[data-theme="line"] .ln-stage__step--station {
+  min-height: 280svh;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 20px;
 }
 
-[data-theme="line"] .ln-walk__step-media {
-  display: block;
-}
-
-[data-theme="line"] .ln-walk__step-media picture,
-[data-theme="line"] .ln-walk__step-media img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-[data-theme="line"] .ln-walk__plate-wrap {
+[data-theme="line"] .ln-plate-wrap {
+  position: sticky;
+  bottom: 32px;
   width: 100%;
   display: flex;
-  padding: 20px;
+  padding: 0 max(0px, calc((100vw - 1296px) / 2 - 20px));
+  margin-top: 190svh;
+  margin-bottom: 0;
 }
 
-[data-theme="line"] .ln-walk__plate-wrap.is-left {
+[data-theme="line"] .ln-plate-wrap.is-left {
   justify-content: flex-start;
 }
 
-[data-theme="line"] .ln-walk__plate-wrap.is-right {
+[data-theme="line"] .ln-plate-wrap.is-right {
   justify-content: flex-end;
 }
 
-[data-theme="line"] .ln-walk__plate {
+[data-theme="line"] .ln-plate {
   width: min(420px, calc(100vw - 40px));
   padding: 32px;
   background: var(--color-wall);
   color: var(--color-ink);
 }
 
-[data-theme="line"] .ln-walk__note {
+[data-theme="line"] .ln-plate__note {
   margin: 0 0 12px;
   color: var(--color-muted);
   font-size: var(--text-small);
   line-height: 1.5;
 }
 
-[data-theme="line"] .ln-walk__stage-name {
+[data-theme="line"] .ln-plate__name {
   margin: 0 0 12px;
   color: var(--color-muted);
   font-size: var(--text-small);
   line-height: 1.5;
 }
 
-[data-theme="line"] .ln-walk__stage-title {
+[data-theme="line"] .ln-plate__title {
   margin: 0 0 12px;
   font-size: 32px;
   line-height: 1.2;
   color: var(--color-ink);
+  text-wrap: balance;
 }
 
-[data-theme="line"] .ln-walk__stage-text {
+[data-theme="line"] .ln-plate__text {
   margin: 0;
   color: var(--color-muted);
   font-size: 18px;
   line-height: 1.5;
 }
 
-/* Enhanced sticky walk (JS, no reduced motion). */
-[data-theme="line"] .ln-walk.is-enhanced .ln-walk__frame {
-  display: block;
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  width: 100%;
-  overflow: hidden;
-  background: var(--color-belt);
-}
-
-[data-theme="line"] .ln-walk.is-enhanced .ln-walk__steps {
-  margin-top: -100svh;
-}
-
-[data-theme="line"] .ln-walk.is-enhanced .ln-walk__step {
-  min-height: 100svh;
+/* Gate: same sticky picture, plate overlays bottom. */
+[data-theme="line"] .ln-stage__step--gate {
+  min-height: 220svh;
   display: flex;
   align-items: flex-end;
-  padding: 20px;
-}
-
-[data-theme="line"] .ln-walk.is-enhanced .ln-walk__step-media {
-  display: none;
-}
-
-[data-theme="line"] .ln-walk.is-enhanced .ln-walk__plate-wrap {
-  padding: 0 max(20px, calc((100vw - 1296px) / 2));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-theme="line"] .ln-walk__slide {
-    transition: none;
-  }
-}
-
-/* Draft controls (station 5) */
-[data-theme="line"] .ln-draft {
-  background: var(--color-wall);
-  padding-bottom: 0;
-}
-
-[data-theme="line"] .ln-draft__media picture,
-[data-theme="line"] .ln-draft__media img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-[data-theme="line"] .ln-draft__plate-wrap {
-  padding-block: 24px 0;
-}
-
-[data-theme="line"] .ln-draft__plate {
-  margin-bottom: 0;
-}
-
-/* Section 3: the gate. */
-[data-theme="line"] .ln-gate {
-  position: relative;
-  min-height: 100svh;
-  background: var(--color-belt);
-  overflow: clip;
-}
-
-[data-theme="line"] .ln-gate__media {
-  position: absolute;
-  inset: 0;
-}
-
-[data-theme="line"] .ln-gate__canvas {
-  display: none;
-  width: 100%;
-  height: 100%;
-}
-
-[data-theme="line"] .ln-gate.is-enhanced .ln-gate__canvas {
-  display: block;
-}
-
-[data-theme="line"] .ln-gate__fallback-pic,
-[data-theme="line"] .ln-gate__fallback-pic img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-[data-theme="line"] .ln-gate__fallback-pic img {
-  object-fit: cover;
-  object-position: center center;
-}
-
-[data-theme="line"] .ln-gate.is-enhanced .ln-gate__fallback-pic {
-  display: none;
+  padding: 0 20px;
 }
 
 [data-theme="line"] .ln-gate__overlay {
-  position: relative;
-  min-height: 100svh;
+  position: sticky;
+  bottom: 32px;
+  width: 100%;
   display: flex;
-  align-items: flex-end;
   justify-content: flex-end;
-  padding: 20px max(20px, calc((100vw - 1296px) / 2));
+  padding: 0 max(0px, calc((100vw - 1296px) / 2 - 20px));
+  margin-top: 100svh;
 }
 
 [data-theme="line"] .ln-gate__plate {
@@ -403,50 +310,62 @@
   gap: var(--space-sm);
 }
 
+/* Draft controls (station 5) */
+[data-theme="line"] .ln-draft {
+  background: var(--color-wall);
+  padding-bottom: 0;
+}
+
+[data-theme="line"] .ln-draft__media picture,
+[data-theme="line"] .ln-draft__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+[data-theme="line"] .ln-draft__plate-wrap {
+  padding-block: 24px 0;
+}
+
+[data-theme="line"] .ln-draft__plate {
+  margin-bottom: 0;
+}
+
 @media (max-width: 767px) {
+  [data-theme="line"] .ln-plate-wrap,
   [data-theme="line"] .ln-gate__overlay {
+    bottom: 20px;
     justify-content: stretch;
   }
 
+  [data-theme="line"] .ln-plate,
   [data-theme="line"] .ln-gate__plate {
     width: 100%;
+  }
+
+  [data-theme="line"] .ln-plate__title {
+    font-size: 28px;
+    text-wrap: balance;
   }
 
   [data-theme="line"] .ln-gate__headline {
     font-size: 34px;
   }
+
+  [data-theme="line"] .ln-stage__step--station {
+    min-height: 170svh;
+  }
 }
 
-[data-theme="line"] .ln-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  padding: 0 var(--space-lg);
-  border: 1px solid var(--color-ink);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-ink);
-  font-size: var(--text-btn);
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-}
+@media (max-width: 400px) {
+  [data-theme="line"] .ln-plate,
+  [data-theme="line"] .ln-gate__plate {
+    padding: 20px;
+  }
 
-[data-theme="line"] .ln-btn:hover {
-  background: var(--color-hover-light);
-}
-
-[data-theme="line"] .ln-btn--main {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-ink);
-}
-
-[data-theme="line"] .ln-btn--main:hover {
-  background: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
-  color: var(--color-accent-ink);
+  [data-theme="line"] .ln-plate__title {
+    font-size: 26px;
+  }
 }
 
 /* Section 5: the work rows. */
