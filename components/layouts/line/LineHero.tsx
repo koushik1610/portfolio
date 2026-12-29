@@ -4,6 +4,8 @@ import { useState } from "react";
 import "./styles.css";
 import {
   IDENTITY,
+  EMAIL,
+  EMAIL_HREF,
   PROJECTS,
   CAREER,
   CONTACT,
@@ -12,60 +14,66 @@ import {
   PIPELINE_STAGES,
   decisionById,
 } from "@/lib/profile";
-import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
 import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* Line: the lower page of the inspection hall, on the warm paper ground.
-   Section 1 is a plain placeholder block, 100svh high, where the hall will
-   sit; section 2 runs the five pipeline stages as one continuous line down
-   the page; section 3 is the decision with two real buttons; section 4 is
-   work, career and contact; section 5 is the "In a hurry?" panel area. */
+/* Line, second pass: the page below the hall follows SPEC-page-2. Section 1
+   is the hall placeholder with the owner's name as the one h1; section 2 is
+   the belt with the five stages; section 3 is the gate with the Approve and
+   Send back buttons; section 4 is the work rows; section 5 is the one
+   decision; section 6 is the career; section 7 is the contact. */
 
-const [FIRST] = IDENTITY.name.split(" ");
 const DECISION = decisionById("d-12");
 
-/* The hall placeholder copy. The hall pictures arrive in a later job. */
-const HALL_NAME = "Inspection Hall";
-const HALL_LINE =
-  "A real inspection hall in morning daylight: warm white walls, pale concrete, green painted steel, black rubber belt.";
-
-/* The steps note: the sequence is an illustration. */
-const STEPS_NOTE = "The sequence is an illustration.";
-
-/* The decision outcome. Each button changes the text below it. */
-const DECISION_OUTCOME: Record<string, string> = {
-  stopped: "Nothing is reviewed yet.",
-  approved: "A person has reviewed it.",
-  sentBack: "The draft waits for a person to review it.",
+/* The gate states and their headline. */
+const GATE_HEADLINE: Record<string, string> = {
+  stopped: "The line has stopped.",
+  moving: "The line moves.",
+  sentBack: "Sent back. The line waits.",
 };
 
-/* The standing rule of the human review step, from PIPELINE_STAGES. */
-const REVIEW_RULE = PIPELINE_STAGES[3].text;
+/* The squares on the belt rail: many over Bulletins, fewer over Triage and
+   Analysis, one over Human review, one over Draft controls. */
+const SQUARE_SETS: ReadonlyArray<{ id: string; n: number }> = [
+  { id: "bulletins", n: 6 },
+  { id: "triage", n: 3 },
+  { id: "analysis", n: 3 },
+  { id: "human review", n: 1 },
+  { id: "draft controls", n: 1 },
+];
 
-/* The figure row of the work block: the toxic combinations count is 20+. */
-const FIGURES = [STATS.awsToxicCombinations, STATS.awsDetectionScope];
+type GateState = "stopped" | "moving" | "sentBack";
 
-type DecisionState = "stopped" | "approved" | "sentBack";
+/* The section heading. The hall's only h1 is the owner's name. */
+function SectionHead({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <div className="ln-sec-head">
+      <h2 id={`${id}-h`}>{children}</h2>
+    </div>
+  );
+}
 
 export default function LineHero() {
-  const [decision, setDecision] = useState<DecisionState>("stopped");
+  const [gate, setGate] = useState<GateState>("stopped");
 
   return (
     <div className="ln-root">
       <SkipLink targetId="line-main" />
       <header className="ln-bar">
         <a href="#line-main" className="ln-mark">
-          {FIRST}
+          {IDENTITY.name.split(" ")[0]}
         </a>
         <nav className="ln-links" aria-label="Sections">
           <a href="#line-hall">Hall</a>
-          <a href="#line-steps">Steps</a>
-          <a href="#line-decision">Decision</a>
+          <a href="#line-belt">Belt</a>
+          <a href="#line-gate">Gate</a>
           <a href="#line-work">Work</a>
+          <a href="#line-decision">Decision</a>
+          <a href="#line-career">Career</a>
+          <a href="#line-contact">Contact</a>
         </nav>
         <div className="ln-bar__end">
           <a className="sc-askjump" href="#line-ask">
@@ -78,145 +86,171 @@ export default function LineHero() {
       </header>
 
       <main {...skipTarget("line-main")}>
-        {/* Section 1: the hall placeholder, 100svh high. */}
-        <section id="line-hall" className="ln-hall" aria-labelledby="line-hall-h">
-          <h1 id="line-hall-h">{HALL_NAME}</h1>
-          <p className="ln-hall__line">{HALL_LINE}</p>
+        {/* Section 1: the hall placeholder, 100svh, wall above and concrete
+           floor below. The h1 is the owner's name, on two lines. */}
+        <section id="line-hall" className="ln-hall">
+          <div className="ln-hall__wall">
+            <div className="ln-inner">
+              <h1>{IDENTITY.name}</h1>
+              <p className="ln-hall__role">{IDENTITY.method}</p>
+            </div>
+          </div>
+          <div className="ln-hall__floor" aria-hidden="true" />
         </section>
 
-        {/* Section 2: the five steps as one continuous line down the page. */}
-        <section id="line-steps" className="ln-steps" aria-labelledby="line-steps-h">
-          <div className="ln-sec-head">
-            <h2 id="line-steps-h">The steps</h2>
-            <p>{STEPS_NOTE}</p>
+        {/* Section 2: the belt. A green rail of 16 px with the cardboard
+           squares, then the five stages below it. */}
+        <section id="line-belt" className="ln-belt">
+          <div className="ln-inner">
+            <SectionHead id="line-belt">The belt</SectionHead>
           </div>
-          <ol className="ln-steps__rail">
-            {PIPELINE_STAGES.map((s) => (
-              <li key={s.id} className="ln-step">
-                <p className="ln-step__plate">{s.plate}</p>
-                <h3 className="ln-step__title">{s.title}</h3>
-                <p className="ln-step__text">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* Section 3: the decision, with two real buttons. */}
-        <section id="line-decision" className="ln-decision" aria-labelledby="line-decision-h">
-          <div className="ln-sec-head">
-            <h2 id="line-decision-h">The decision</h2>
-          </div>
-          <p className="ln-decision__state">The line has stopped.</p>
-          <div className="ln-decision__btns">
-            <button
-              type="button"
-              className="ln-btn ln-btn--main"
-              onClick={() => setDecision("approved")}
-            >
-              Approve
-            </button>
-            <button
-              type="button"
-              className="ln-btn"
-              onClick={() => setDecision("sentBack")}
-            >
-              Send back
-            </button>
-          </div>
-          <p className="ln-decision__outcome" aria-live="polite">
-            {DECISION_OUTCOME[decision]}
-          </p>
-          <blockquote className="ln-decision__rule">
-            <p>{REVIEW_RULE}</p>
-          </blockquote>
-          <div className="ln-decision__record">
-            <h3>{DECISION.title}</h3>
-            <p>{DECISION.problem}</p>
-            <dl className="ln-decision__cols">
-              <div>
-                <dt>I chose</dt>
-                <dd>{DECISION.decided}</dd>
-              </div>
-              <div>
-                <dt>I turned down</dt>
-                <dd>{DECISION.rejected}</dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-
-        {/* Section 4: work, career and contact. */}
-        <section id="line-work" className="ln-work" aria-labelledby="line-work-h">
-          <div className="ln-sec-head">
-            <h2 id="line-work-h">Work, career and contact</h2>
-          </div>
-          <div className="ln-work__figures">
-            {FIGURES.map((s) => (
-              <div key={s.label} className="ln-work__fig">
-                <strong>{s.value}</strong>
-                <span>{s.label}</span>
-              </div>
+          <div className="ln-belt__rail" aria-hidden="true">
+            {SQUARE_SETS.map((set) => (
+              <span key={set.id} className="ln-belt__rail-set">
+                {Array.from({ length: set.n }).map((_, i) => (
+                  <span key={i} className="ln-belt__square" />
+                ))}
+              </span>
             ))}
           </div>
-          <h3 className="ln-block">Work</h3>
-          <ol className="ln-work__list">
-            {PROJECTS.map((p) => (
-              <li key={p.id} className="ln-work__row">
-                <div className="ln-work__row-body">
-                  <h4>{p.name}</h4>
-                  <p>{p.prose.medium}</p>
-                </div>
-                <div className="ln-work__row-meta">
-                  <span>{STATUS_LABEL[p.status]}</span>
-                  <span>{p.stack.join(", ")}</span>
-                </div>
-                {p.stat ? (
-                  <div className="ln-work__row-fig">
-                    <strong>{p.stat.value}</strong>
-                    <span>{p.statLabel ?? p.stat.label}</span>
+          <div className="ln-inner ln-belt__stages">
+            <p className="ln-belt__note">The sequence is an illustration.</p>
+            <ol className="ln-belt__stage-list">
+              {PIPELINE_STAGES.map((s) => (
+                <li key={s.id} className="ln-belt__stage">
+                  <p className="ln-belt__stage-name">{s.plate}</p>
+                  <p className="ln-belt__stage-title">{s.title}</p>
+                  <p className="ln-belt__stage-text">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Section 3: the gate. The headline is aria-live; the yellow arm
+           raises on Approve and stays down on Send back. */}
+        <section id="line-gate" className="ln-gate">
+          <div className="ln-inner">
+            <h2 id="line-gate-h" className="visually-hidden">The gate</h2>
+            <p className="ln-gate__headline" aria-live="polite">
+              {GATE_HEADLINE[gate]}
+            </p>
+            <div className="ln-gate__arm" aria-hidden="true">
+              <div className={gate === "moving" ? "ln-gate__arm-up" : "ln-gate__arm-down"} />
+            </div>
+            <div className="ln-gate__btns">
+              <button
+                type="button"
+                className="ln-btn ln-btn--main"
+                aria-pressed={gate === "moving"}
+                onClick={() => setGate("moving")}
+              >
+                Approve
+              </button>
+              <button
+                type="button"
+                className="ln-btn"
+                aria-pressed={gate === "sentBack"}
+                onClick={() => setGate("sentBack")}
+              >
+                Send back
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 4: the work rows, one row per project across all 12
+           columns. */}
+        <section id="line-work" className="ln-work">
+          <div className="ln-inner">
+            <SectionHead id="line-work">Work</SectionHead>
+            <ol className="ln-work__list">
+              {PROJECTS.map((p) => (
+                <li key={p.id} className="ln-work__row">
+                  <div className="ln-work__fig">
+                    {p.stat ? (
+                      <>
+                        <strong>{p.stat.value}</strong>
+                        <span>{p.statLabel ?? p.stat.label}</span>
+                      </>
+                    ) : null}
                   </div>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-          <h3 className="ln-block">Career</h3>
-          <ol className="ln-work__roles">
-            {CAREER.map((r) => (
-              <li key={r.id} className="ln-role">
-                <p className="ln-role__period">{period(r.period)}</p>
-                <div>
-                  <h4>{r.title}</h4>
-                  <p className="ln-role__org">{r.org}</p>
-                  <p>{r.note}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <h3 className="ln-block">Contact</h3>
-          <ul className="ln-work__contacts">
-            {CONTACT.map((c) => (
-              <li key={c.k}>
-                <ContactLabel k={c.k} />
-                <a href={c.href} {...(c.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                  {c.v}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p className="ln-work__avail">{AVAILABILITY}</p>
-          <CtaRow />
-          <CopyEmail />
+                  <div className="ln-work__body">
+                    <h3>{p.name}</h3>
+                    <p>{p.prose.medium}</p>
+                  </div>
+                  <div className="ln-work__meta">
+                    <span>{STATUS_LABEL[p.status]}</span>
+                    <span>{p.stack.join(", ")}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
-        {/* Section 5: the "In a hurry?" panel area. */}
-        <section id="line-hurry" className="ln-hurry" aria-labelledby="line-hurry-h">
-          <div className="ln-sec-head">
-            <h2 id="line-hurry-h">In a hurry?</h2>
+        {/* Section 5: one decision. */}
+        <section id="line-decision" className="ln-decision">
+          <div className="ln-inner">
+            <SectionHead id="line-decision">One decision</SectionHead>
+            <div className="ln-decision__grid">
+              <div className="ln-decision__left">
+                <h3>{DECISION.title}</h3>
+                <p>{DECISION.problem}</p>
+              </div>
+              <div className="ln-decision__right">
+                <p className="ln-decision__choice-label">I chose</p>
+                <p className="ln-decision__choice">{DECISION.decided}</p>
+                <p className="ln-decision__rejected-label">I turned down</p>
+                <p className="ln-decision__rejected">{DECISION.rejected}</p>
+              </div>
+            </div>
           </div>
-          <AskAI id="line-ask" />
-          <p className="ln-colophon">
-            {IDENTITY.name}, {CONTENT_REVISION.label}
-          </p>
+        </section>
+
+        {/* Section 6: the career, four columns on desktop. */}
+        <section id="line-career" className="ln-career">
+          <div className="ln-inner">
+            <SectionHead id="line-career">Career</SectionHead>
+            <ol className="ln-career__list">
+              {CAREER.map((r) => (
+                <li key={r.id} className="ln-career__col">
+                  <div className="ln-career__rule" aria-hidden="true" />
+                  <p className="ln-career__period">{period(r.period)}</p>
+                  <h3>{r.title}</h3>
+                  <p className="ln-career__org">{r.org}</p>
+                  <p>{r.note}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Section 7: contact. */}
+        <section id="line-contact" className="ln-contact">
+          <div className="ln-inner">
+            <SectionHead id="line-contact">Contact</SectionHead>
+            <p className="ln-contact__email">
+              <a href={EMAIL_HREF}>{EMAIL}</a>
+            </p>
+            <ul className="ln-contact__list">
+              {CONTACT.filter((c) => c.k !== "Email").map((c) => (
+                <li key={c.k}>
+                  <ContactLabel k={c.k} />
+                  <a href={c.href} {...(c.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                    {c.v}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <CtaRow />
+            <CopyEmail />
+            <p className="ln-contact__avail">{AVAILABILITY}</p>
+            <AskAI id="line-ask" />
+            <p className="ln-colophon">
+              {IDENTITY.name}, {CONTENT_REVISION.label}
+            </p>
+          </div>
         </section>
         <SrSummary />
       </main>

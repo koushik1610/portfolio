@@ -1,7 +1,7 @@
-/* Line tokens: warm paper (#f3f1ec) with a second sheet (#e9e6df), ink near
-   black, one green (#2f4a3f) for structure, and one accent: safety yellow
-   (#f2b705) on the Approve button only. IBM Plex Sans for every role, IBM
-   Plex Mono for the status tags. */
+/* Line tokens: wall #f3f1ec, belt #1b1c1a, green #2f4a3f, concrete #dedbd3,
+   ink #1b1c1a, secondary text #55564f, cardboard #b08d62 and one accent:
+   safety yellow #f2b705 on the Approve button and the gate arm only.
+   IBM Plex Sans for every role, IBM Plex Mono for the small tags. */
 :root[data-theme="line"] {
   color-scheme: light;
   --space-3xs: 2px;
@@ -15,37 +15,42 @@
   --space-3xl: 96px;
   --space-4xl: 144px;
 
-  --text-display: clamp(2.5rem, 1rem + 4.5vw, 4.5rem);
-  --text-section: clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem);
-  --text-title: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
-  --text-lead: clamp(1.375rem, 1rem + 0.8vw, 2rem);
-  --text-body: 1rem;
-  --text-sm: 0.9375rem;
-  --text-xs: 0.8125rem;
+  --text-body: 18px;
+  --text-small: 17px;
+  --text-step-title: 26px;
+  --text-row-title: 30px;
+  --text-h2: clamp(36px, 4.4vw, 64px);
+  --text-figure: 72px;
+  --text-gate: clamp(44px, 6.7vw, 96px);
+  --text-btn: 18px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-micro: 140ms;
-  --dur-short: 240ms;
+  --dur-arm: 500ms;
 
-  --container: 1200px;
+  --container: 1296px;
   --gutter: clamp(20px, 4vw, 72px);
-  --section-gap: clamp(64px, 8vw, 120px);
 
-  --z-base: 1;
-  --z-raised: 10;
-  --z-modal: 400;
-
-  --color-paper: #f3f1ec;
+  --color-wall: #f3f1ec;
   --color-paper-2: #e9e6df;
-  --color-ink: #1b1a17;
-  --color-ink-2: #3d3b35;
-  --color-muted: #6f6b63;
-  --color-rule: rgb(27 26 23 / 0.14);
-  --color-rule-strong: rgb(27 26 23 / 0.32);
+  --color-belt: #1b1c1a;
   --color-green: #2f4a3f;
+  --color-concrete: #dedbd3;
+  --color-ink: #1b1c1a;
+  --color-muted: #55564f;
+  --color-cardboard: #b08d62;
   --color-accent: #f2b705;
-  --color-accent-ink: #1b1a17;
+  --color-accent-ink: #1b1c1a;
+  --color-accent-hover: #e0a800;
   --color-focus: #2f4a3f;
+  --color-rule: rgb(27 28 26 / 0.14);
+  --color-rule-strong: rgb(27 28 26 / 0.32);
+  --color-on-dark: #f3f1ec;
+  --color-muted-on-dark: #d5d3ca;
+  --color-rule-on-dark: rgb(243 241 236 / 0.2);
+  --color-rule-strong-on-dark: rgb(243 241 236 / 0.35);
+  --color-hover-dark: rgb(243 241 236 / 0.1);
+  --color-hover-dark-subtle: rgb(243 241 236 / 0.08);
+  --color-hover-light: rgb(27 28 26 / 0.05);
 
   --font-display: var(--nf-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--nf-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
