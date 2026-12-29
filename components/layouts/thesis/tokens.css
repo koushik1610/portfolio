@@ -1,0 +1,58 @@
+/* thesis tokens: one full-strength reading-room green (#0d3b34) with a lighter sheet (#15493f), warm ivory ink (#f5eedb) and one brass accent (#f2b95f) for the dotted evidence links and the Email control. EB Garamond 400/700 carries the display and body, so the page reads as one typeset sheet. */
+:root[data-theme="thesis"] {
+  color-scheme: dark;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --text-statement: clamp(2.125rem, 0.9rem + 3.45vw, 4.5rem);
+  --text-decision: clamp(2.75rem, 1rem + 6.6vw, 7.75rem);
+  --text-display: clamp(2.25rem, 1.2rem + 3.4vw, 4.25rem);
+  --text-section: clamp(2rem, 1.35rem + 2.2vw, 3.25rem);
+  --text-title: clamp(1.5rem, 1.2rem + 1.1vw, 2.35rem);
+  --text-lead: clamp(1.1875rem, 1rem + 0.55vw, 1.5rem);
+  --text-body: 1.125rem;
+  --text-md: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-xs: 0.8125rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 140ms;
+  --dur-short: 240ms;
+  --dur-long: 420ms;
+
+  --container: 1320px;
+  --gutter: clamp(20px, 4vw, 72px);
+  --section-gap: clamp(72px, 9vw, 136px);
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-modal: 400;
+
+  --color-paper: #0d3b34;
+  --color-paper-2: #15493f;
+  --color-ink: #f5eedb;
+  --color-ink-2: #e2dac5;
+  --color-muted: #b9c8bc;
+  --color-rule: rgb(245 238 219 / 0.2);
+  --color-rule-strong: rgb(245 238 219 / 0.44);
+  --color-accent: #f2b95f;
+  --color-accent-ink: #0d3b34;
+  --color-focus: #f2b95f;
+
+  --font-display: var(--nf-eb-garamond), "EB Garamond", Garamond, ui-serif, Georgia, serif;
+  --font-body: var(--nf-eb-garamond), "EB Garamond", Garamond, ui-serif, Georgia, serif;
+
+  --radius-card: 0px;
+  --radius-pill: 0px;
+  --rule-hair: 1px;
+  --tracking-display: -0.012em;
+  --display-weight: 400;
+}

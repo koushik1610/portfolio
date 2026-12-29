@@ -15,7 +15,7 @@
    repeat a mode.
 ───────────────────────────────────────────────────────────────────────────── */
 
-export const THEME_SLUGS = ["orb", "reveal", "lab", "hours", "card", "horizon", "marble", "datum"] as const;
+export const THEME_SLUGS = ["orb", "reveal", "lab", "hours", "card", "horizon", "marble", "datum", "thesis"] as const;
 
 export type ThemeSlug = (typeof THEME_SLUGS)[number];
 
@@ -36,6 +36,7 @@ export const themes: ReadonlyArray<Theme> = [
   { slug: "horizon", name: "Horizon", genre: "atmospheric" },
   { slug: "marble", name: "Marble", genre: "playful" },
   { slug: "datum", name: "Datum", genre: "editorial" },
+  { slug: "thesis", name: "Thesis", genre: "editorial" },
 ];
 
 export const isThemeSlug = (s: string): s is ThemeSlug =>
