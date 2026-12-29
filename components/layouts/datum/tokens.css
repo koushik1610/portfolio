@@ -1,0 +1,58 @@
+/* datum tokens: cool proof paper (#f5f6f3) with a second sheet (#e9ebe6), carbon ink (#111413), and one accent: proof red (#ad2e17) on the Email control and the decision slab. Geist for every role at weight 400, so the drawn hairlines match the shipped font's own metrics; IBM Plex Mono for the small datum tags. */
+:root[data-theme="datum"] {
+  color-scheme: light;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --text-datum-stack: clamp(3.25rem, 16.5vw, 11rem);
+  --text-datum-wide: clamp(3.5rem, 10.6vw, 9.5rem);
+  --text-display: clamp(2.25rem, 1.2rem + 3.4vw, 4.25rem);
+  --text-section: clamp(1.875rem, 1.25rem + 2.2vw, 3rem);
+  --text-title: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --text-lead: clamp(1.375rem, 1rem + 1.2vw, 2rem);
+  --text-body: 1.0625rem;
+  --text-sm: 0.9375rem;
+  --text-xs: 0.8125rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 140ms;
+  --dur-short: 240ms;
+
+  --container: 1320px;
+  --gutter: clamp(20px, 4vw, 72px);
+  --section-gap: clamp(64px, 8vw, 120px);
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-modal: 400;
+
+  --color-paper: #f5f6f3;
+  --color-paper-2: #e9ebe6;
+  --color-ink: #111413;
+  --color-ink-2: #2b302c;
+  --color-muted: #4d554f;
+  --color-rule: rgb(17 20 19 / 0.14);
+  --color-rule-strong: rgb(17 20 19 / 0.32);
+  --color-accent: #ad2e17;
+  --color-accent-ink: #f7f6f2;
+  --color-accent-rule: rgb(247 246 242 / 0.38);
+  --color-focus: #ad2e17;
+
+  --font-display: var(--nf-geist), "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--nf-geist), "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--nf-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-card: 0px;
+  --radius-pill: 0px;
+  --rule-hair: 1px;
+  --tracking-display: -0.02em;
+  --display-weight: 400;
+}

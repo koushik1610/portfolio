@@ -1,10 +1,10 @@
 # Portfolio plan
 
-Updated 2026-12-25. The owner's working copy is a private page; this file is the record in the repo. Update both together.
+Updated 2026-12-28. The owner's working copy is a private page; this file is the record in the repo. Update both together.
 
-## Status on 2026-12-25
+## Status on 2026-12-28
 
-Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon and the AI experiments page.
+Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon, Marble and the AI experiments page. Datum is in PR 44.
 
 | Work | State |
 |---|---|
@@ -29,16 +29,18 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon and the AI experiment
 | "In a hurry?" panel on every theme | Live (PR 34) |
 | Colour stack as the second move between themes | Live (PR 35) |
 | Three fixes from a design checklist pass | Live (PR 36) |
+| Marble: slow marbled shader ground | Live (PR 40) |
+| Datum: light, type-led page on measured metric hairlines | In PR (PR 44) |
 | A landscape photo of the owner, 2400 px or wider | On hold |
 | One proper case study | On hold |
 
 ## Next steps
 
-1. Ranks 1, 3, 5, 6, 8 and 10 below are done (PR 32, 34, 35, 38, 36, and the Marble PR). Marble's layout reference is [stripe.com](https://stripe.com/), Stripe, reference only. Rank 7 is a proposal that needs a yes. Rank 2 waits for the landscape photo.
+1. Ranks 1, 3, 5, 6, 8, 10 and 11 below are done (PR 32, 34, 35, 38, 36, PR 40 and PR 44). Marble's layout reference is [stripe.com](https://stripe.com/), Stripe, reference only. Datum's main reference is [vercel.com/font](https://vercel.com/font), Vercel, with one ledger idea from [rauchg.com](https://rauchg.com/), reference only. Ranks 12 to 15 are the light, type-led references added on 2026-12-28. Rank 7 is a proposal that needs a yes. Rank 2 waits for the landscape photo.
 2. A theme goes live after albert reviews and merges its PR. It does not wait for the owner (decided 2026-12-24).
 3. Work down the list, one theme or piece at a time.
 
-## Top ten, ranked (2026-12-25)
+## Top fifteen, ranked (2026-12-28)
 
 Size: S is one short session, M is one long session, L is several.
 "Reference only" means we study the public page or post and write our own code. We copy no code, text or art.
@@ -55,6 +57,11 @@ Size: S is one short session, M is one long session, L is several.
 | 8 | Design slop check of every live page (done, PR 36) | [no-ai-design-slop](https://github.com/MengTo/Skills), MengTo | MIT | A second checklist pass next to sloplint | Nothing | S |
 | 9 | Handwritten name on Hours | [Tegaki](https://github.com/gkurt/tegaki), gkurt | MIT | Hours writes its name by hand | A request for it | S |
 | 10 | Shader ground for a theme (done, Marble) | [GLSL Studies](https://github.com/gokayfem/glsl-studies), gokayfem | MIT | One slow shader ground, stopped off screen and under reduced motion | Nothing | M |
+| 11 | Datum theme (done, PR 44) | [vercel.com/font](https://vercel.com/font), Vercel; one ledger idea from [rauchg.com](https://rauchg.com/), Guillermo Rauch | Reference only for the pages; Geist is SIL OFL 1.1 and already shipped | Hairlines at the font's real cap, x-height, baseline and descender with dark right-edge tags, a sticky left spec panel from 1024 px and a ruled ledger with right-aligned figures | Nothing | M |
+| 12 | Broadsheet theme | [work.co](https://work.co/), Work & Co | Reference only | A broadsheet hero in scale contrast, one hairline and a narrow left rail beside the index | Nothing | S |
+| 13 | Left-spine typographic index | [practicaltypography.com](https://practicaltypography.com/), Matthew Butterick | Reference only | A sticky title spine above a dense two-column typographic table of contents | Nothing | S |
+| 14 | Ledger theme (one idea used in Datum) | [rauchg.com](https://rauchg.com/), Guillermo Rauch | Reference only | A strict three-column ledger: year, title and a right-aligned tabular figure | Nothing | S |
+| 15 | Editorial statement theme | [emmamarichal.fr](https://emmamarichal.fr/), Emma Marichal | Reference only | An oversized opening statement with dotted-underlined inline evidence links, no cards | Nothing | M |
 
 ## Bench
 
