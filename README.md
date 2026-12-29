@@ -87,7 +87,7 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 | `horizon` | Custom | The career is a route along a planet's rim, and daylight opens out of the horizon on scroll | Night navy, then daylight |
 | `marble` | Custom | A slow sheet of marbled colour sweeps in from the top right behind a very large name | White |
 | `datum` | Custom | The owner's name sits on its own font metric hairlines with real-value tags, beside a sticky spec panel and a ruled ledger, with a proof-red decision slab below | Light paper |
-| `line` | Custom | A plain 100svh hall placeholder, the five pipeline steps as one continuous line, a stopped line with Approve and Send back, work, career and contact, and the In a hurry area | Warm paper |
+| `line` | Custom | A sticky scroll-driven hall picture with step plates, a gate with Approve and Send back, draft controls, work, decision, career and contact | Warm paper |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

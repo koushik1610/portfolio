@@ -20,8 +20,9 @@ import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* Line round 4: one continuous sticky picture from opening to gate. Camera moves
-   only when no plate is on screen. */
+/* Line: one continuous sticky picture from hall opening through gate, with
+   scroll-driven walk frames, station plates, gate playback, then draft/work/
+   decision/career/contact. */
 
 const DECISION = decisionById("d-12");
 
@@ -451,10 +452,10 @@ export default function LineHero() {
               </div>
             </div>
 
-            <div id="line-belt" className="ln-walk-steps">
+            <div className="ln-walk-steps">
               {WALK_STATIONS.map((s, i) => (
                 <div key={s.id} className="ln-stage__step ln-stage__step--station" data-step={i} ref={(el) => { stepRefs.current[i] = el; }}>
-                  <div className={`ln-plate-wrap ${i % 2 === 0 ? "is-left" : "is-right"}`}>
+                  <div id={i === 0 ? "line-belt" : undefined} className={`ln-plate-wrap ${i % 2 === 0 ? "is-left" : "is-right"}`}>
                     <div className="ln-plate">
                       {i === 0 ? <p className="ln-plate__note">The sequence is an illustration.</p> : null}
                       <p className="ln-plate__name">{s.name}</p>
@@ -467,8 +468,8 @@ export default function LineHero() {
               ))}
             </div>
 
-            <div id="line-gate" className="ln-stage__step ln-stage__step--gate" ref={gateSectionRef} data-gate-frame={gateFrame}>
-              <div className="ln-gate__overlay">
+            <div className="ln-stage__step ln-stage__step--gate" ref={gateSectionRef} data-gate-frame={gateFrame}>
+              <div id="line-gate" className="ln-gate__overlay">
                 <div className="ln-gate__plate">
                   <h2 id="line-gate-h" className="visually-hidden">The gate</h2>
                   <p className="ln-gate__headline" aria-live="polite">

@@ -1,12 +1,12 @@
-/* Hallmark · shape: Line, round 2 (SPEC-round2: opening hall picture full-screen
- * 100svh minus top bar, sticky walk for stations 1-4 with 400ms crossfade via
- * IntersectionObserver, gate unchanged, draft controls after gate) · genre:
- * modern-minimal · theme: custom · redesign: full · job: hire
- * motion: gate arm rotates 500 ms ease-out; parcel slides 900 ms; station
- * crossfade 400 ms. Reduced motion and no script: no sticky walk, no slide.
- * keyboard: skip link, hall, belt, gate, draft, work, decision, career, contact,
- * Ask an AI, Experiments, In a hurry, Next theme, Email me, Résumé, contact
- * links, Copy email
+/* Hallmark · shape: Line, one continuous sticky hall picture from opening to
+ * gate, with scroll-driven walk frames and station plates, then draft controls,
+ * work, decision, career and contact · genre: modern-minimal · theme: custom ·
+ * redesign: full · job: hire
+ * motion: canvas walk advances by scroll and gate plays on Approve/Send back.
+ * Reduced motion, Save-Data or no script: static pictures, no sequence load.
+ * keyboard: skip link, hall, belt, gate, work, decision, career, contact, Ask an
+ * AI, Experiments, In a hurry, Next theme, Email me, Résumé, contact links,
+ * Copy email
  * references: none; every sentence comes from lib/profile.ts and every number
  * from lib/stats.ts */
 [data-theme="line"] .ln-root {
@@ -189,6 +189,7 @@
   margin: 0;
   color: var(--color-ink);
   font-size: var(--text-body);
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -433,6 +434,7 @@
 /* Section 5: the work rows. */
 [data-theme="line"] .ln-work {
   background: var(--color-wall);
+  padding-bottom: 0;
 }
 
 [data-theme="line"] .ln-work__groups {
@@ -511,8 +513,7 @@
 }
 
 [data-theme="line"] .ln-work__card-rule {
-  height: 4px;
-  background: var(--color-forest);
+  border-top: 4px solid var(--color-green);
   margin-bottom: 24px;
 }
 
@@ -579,7 +580,7 @@
   margin-top: 96px;
   background: var(--color-ink);
   color: var(--color-wall);
-  padding-block: 56px;
+  padding-block: 128px;
 }
 
 [data-theme="line"] .ln-work__last-inner {
@@ -628,7 +629,7 @@
   [data-theme="line"] .ln-work__grid { grid-template-columns: 1fr; gap: 40px; }
   [data-theme="line"] .ln-work__card.is-wide { grid-column: auto; }
   [data-theme="line"] .ln-work__card.is-wide .ln-work__card-inner { grid-template-columns: 1fr; }
-  [data-theme="line"] .ln-work__last { margin-top: 56px; }
+  [data-theme="line"] .ln-work__last { margin-top: 56px; padding-block: 72px; }
   [data-theme="line"] .ln-work__last h3 { font-size: 30px; }
 }
 
@@ -901,6 +902,17 @@
   line-height: 1.5;
 }
 
+[data-theme="line"] .ln-work,
+[data-theme="line"] .ln-decision,
+[data-theme="line"] .ln-career,
+[data-theme="line"] .ln-contact {
+  padding-block: 128px;
+}
+
+[data-theme="line"] .ln-work {
+  padding-bottom: 0;
+}
+
 @media (max-width: 640px) {
   [data-theme="line"] .ln-work,
   [data-theme="line"] .ln-decision,
@@ -908,13 +920,10 @@
   [data-theme="line"] .ln-contact {
     padding-block: 72px;
   }
-}
 
-[data-theme="line"] .ln-work,
-[data-theme="line"] .ln-decision,
-[data-theme="line"] .ln-career,
-[data-theme="line"] .ln-contact {
-  padding-block: 128px;
+  [data-theme="line"] .ln-work {
+    padding-bottom: 0;
+  }
 }
 
 /* On a phone the work rows stack: title and text first, then the figure and
