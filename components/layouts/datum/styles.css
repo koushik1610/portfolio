@@ -669,9 +669,11 @@
 }
 
 @media (max-width: 720px) {
+  /* The controls sit clear of the focused skip link, which opens over the
+     top bar at 16px and reaches about 71px with its focus ring. */
   [data-theme="datum"] .dt-bar {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    row-gap: var(--space-lg);
     padding-top: var(--space-xs);
     padding-bottom: var(--space-3xs);
     font-size: var(--text-xs);
