@@ -1,13 +1,12 @@
 import { useLayoutEffect, type RefObject } from "react";
 import { createMarble, drawMarble, type MarbleProgram } from "./shader";
-import { buildVein, stateAt, veinPath, type Block, type Box, type VeinPlan } from "./vein";
+import { buildSheet, stateAt, type Box, type SheetPlan } from "./sheet";
 
 /* Moves Marble by its scroll position and by nothing else. Layout is measured
-   once on load, resize and font/track changes; a scroll event reads no layout
-   and shares one requestAnimationFrame with the marbled ground, so a burst or
-   a whole scroll gesture costs one frame and an idle page schedules none.
-   Under reduced motion or without WebGL2 the ground, the vein and the rows rest
-   still. Every moving part uses transform. */
+   once on load and resize; the sheet clip-path is set in page coordinates on
+   .mb-ground while the sticky 100svh canvas redraws at most once per scroll
+   frame and schedules no frames while still. Under reduced motion or without
+   WebGL2 the ground and rows rest still. */
 
 const MAX_DPR = 1.25;
 
@@ -16,16 +15,17 @@ export function useMarbleScroll(ref: RefObject<HTMLDivElement | null>) {
     const root = ref.current;
     if (!root) return;
 
+    const ground = root.querySelector<HTMLElement>("[data-mb-ground]");
     const canvas = root.querySelector<HTMLCanvasElement>("[data-mb-canvas]");
-    const base = root.querySelector<SVGSVGElement>("[data-mb-vein-base]");
-    const pulse = root.querySelector<SVGSVGElement>("[data-mb-vein-pulse]");
-    const shift = root.querySelector<SVGGElement>("[data-mb-vein-shift]");
-    const grads = Array.from(root.querySelectorAll<SVGLinearGradientElement>("[data-mb-vein-grad]"));
-    const paths = Array.from(root.querySelectorAll<SVGPathElement>("[data-mb-vein-path]"));
     const first = root.querySelector<HTMLElement>(".mb-first");
+    const proof = root.querySelector<HTMLElement>(".mb-proof");
+    const workH = root.querySelector<HTMLElement>("#mb-work-h");
+    const workP = root.querySelector<HTMLElement>("#mb-work .mb-head p");
     const tiles = Array.from(root.querySelectorAll<HTMLElement>(".mb-tile"));
-    const record = root.querySelector<HTMLElement>(".mb-record");
-    const roles = root.querySelector<HTMLElement>(".mb-roles");
+    const decH = root.querySelector<HTMLElement>("#mb-decision-h");
+    const decRows = Array.from(root.querySelectorAll<HTMLElement>(".mb-record > div"));
+    const carH = root.querySelector<HTMLElement>("#mb-career-h");
+    const roleRows = Array.from(root.querySelectorAll<HTMLElement>(".mb-role"));
     const contact = root.querySelector<HTMLElement>(".mb-contact");
     const settleEls = Array.from(root.querySelectorAll<HTMLElement>("[data-mb-settle]"));
 
@@ -35,16 +35,20 @@ export function useMarbleScroll(ref: RefObject<HTMLDivElement | null>) {
     root.dataset.mbWebgl = String(webgl);
     let still = calm.matches || !webgl;
     let onScreen = true;
-    let plan: VeinPlan | null = null;
+    let plan: SheetPlan | null = null;
     let originY = 0;
+    let canvasW = 0;
+    let canvasH = 0;
     let frame = 0;
     let lastScroll = Number.NaN;
     let drawnCanvasScroll = Number.NaN;
+    const lastTransforms = new Array<string>(settleEls.length).fill("");
 
     const measureBox = (el: HTMLElement): Box => {
       const r = el.getBoundingClientRect();
       return { top: r.top + window.scrollY - originY, bottom: r.bottom + window.scrollY - originY, left: r.left, right: r.right };
     };
+
     const contentBox = (el: HTMLElement): Box => {
       const b = measureBox(el);
       const cs = getComputedStyle(el);
@@ -57,18 +61,54 @@ export function useMarbleScroll(ref: RefObject<HTMLDivElement | null>) {
       };
     };
 
+    /** Actual visible line boxes for text inside `el`, ignoring `.visually-hidden`. */
+    const textBoxes = (el: HTMLElement): Box[] => {
+      const boxes: Box[] = [];
+      const range = document.createRange();
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const sy = window.scrollY - originY;
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        if (!node.textContent || !node.textContent.trim()) continue;
+        const parent = node.parentElement;
+        if (!parent || parent.closest(".visually-hidden")) continue;
+        range.selectNodeContents(node);
+        for (const r of Array.from(range.getClientRects())) {
+          if (r.width <= 0 || r.height <= 0) continue;
+          boxes.push({ top: r.top + sy, bottom: r.bottom + sy, left: r.left, right: r.right });
+        }
+      }
+      return boxes;
+    };
+
+    /** Combined bounding box of visible text inside `el` (falls back to element box). */
+    const textEnvelope = (el: HTMLElement): Box => {
+      const lines = textBoxes(el);
+      if (!lines.length) return measureBox(el);
+      return {
+        top: Math.min(...lines.map((b) => b.top)),
+        bottom: Math.max(...lines.map((b) => b.bottom)),
+        left: Math.min(...lines.map((b) => b.left)),
+        right: Math.max(...lines.map((b) => b.right)),
+      };
+    };
+
     const drawCanvas = (scroll: number): void => {
-      if (!marble || !canvas || !onScreen || document.hidden) return;
+      if (!marble || !canvas || !onScreen || document.hidden || !canvasW || !canvasH) return;
       const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      drawMarble(marble, dpr, calm.matches ? 0 : scroll);
+      const viewport = plan?.viewport ?? window.innerHeight;
+      drawMarble(marble, canvasW, canvasH, dpr, calm.matches ? 0 : scroll, viewport);
       canvas.dataset.live = "true";
       drawnCanvasScroll = scroll;
     };
 
     const clearRows = (): void => {
-      for (const el of settleEls) el.style.transform = "";
-      if (pulse) pulse.style.transform = "";
-      if (shift) shift.style.transform = "";
+      for (let i = 0; i < settleEls.length; i++) {
+        if (lastTransforms[i] !== "") {
+          settleEls[i].style.transform = "";
+          lastTransforms[i] = "";
+        }
+      }
     };
 
     const applyStill = (): void => {
@@ -88,11 +128,13 @@ export function useMarbleScroll(ref: RefObject<HTMLDivElement | null>) {
         return;
       }
       const state = stateAt(plan, scroll);
-      if (pulse) pulse.style.transform = `translate3d(0, ${state.bandTop.toFixed(2)}px, 0)`;
-      if (shift) shift.style.transform = `translate3d(0, ${(-state.bandTop).toFixed(2)}px, 0)`;
       for (let i = 0; i < settleEls.length; i++) {
         const off = state.rows[i] ?? 0;
-        settleEls[i].style.transform = off > 0.02 ? `translate3d(0, ${off.toFixed(2)}px, 0)` : "";
+        const nextTransform = off > 0.02 ? `translate3d(0, ${off.toFixed(2)}px, 0)` : "";
+        if (lastTransforms[i] !== nextTransform) {
+          settleEls[i].style.transform = nextTransform;
+          lastTransforms[i] = nextTransform;
+        }
       }
       drawCanvas(scroll);
     };
@@ -107,46 +149,83 @@ export function useMarbleScroll(ref: RefObject<HTMLDivElement | null>) {
       const viewport = window.innerHeight;
       if (!width || !height) return;
 
+      canvasW = canvas ? canvas.clientWidth || width : width;
+      canvasH = canvas ? canvas.clientHeight || viewport : viewport;
+
       const tileBoxes = tiles.map(measureBox).sort((a, b) => a.top - b.top || a.left - b.left);
-      const rowBoxes: Box[] = [];
+      const tileRows: Box[] = [];
       for (const b of tileBoxes) {
-        const last = rowBoxes[rowBoxes.length - 1];
+        const last = tileRows[tileRows.length - 1];
         if (last && Math.abs(last.top - b.top) < 4) {
           last.top = Math.min(last.top, b.top);
           last.bottom = Math.max(last.bottom, b.bottom);
           last.left = Math.min(last.left, b.left);
           last.right = Math.max(last.right, b.right);
         } else {
-          rowBoxes.push({ ...b });
+          tileRows.push({ ...b });
         }
       }
-      const blocks: Block[] = rowBoxes.map((b, i) => ({ ...b, id: `row-${i}` }));
-      if (record) blocks.push({ ...contentBox(record), id: "decision" });
-      if (roles) blocks.push({ ...contentBox(roles), id: "career" });
-      if (contact) blocks.push({ ...contentBox(contact), id: "contact" });
+
+      const obstacles: Box[] = [...tileBoxes];
+      if (workH) obstacles.push(...textBoxes(workH));
+      if (workP) obstacles.push(...textBoxes(workP));
+      if (decH) obstacles.push(...textBoxes(decH));
+      for (const row of decRows) obstacles.push(...textBoxes(row));
+      if (carH) obstacles.push(...textBoxes(carH));
+      for (const row of roleRows) obstacles.push(...textBoxes(row));
+
+      const contactKids: Box[] = [];
+      if (contact) {
+        for (const child of Array.from(contact.children)) {
+          const el = child as HTMLElement;
+          if (el.classList.contains("visually-hidden")) continue;
+          if (el.classList.contains("th-cta-row")) {
+            for (const btn of Array.from(el.children)) contactKids.push(measureBox(btn as HTMLElement));
+          } else if (el.classList.contains("mb-contacts")) {
+            for (const li of Array.from(el.children)) contactKids.push(textEnvelope(li as HTMLElement));
+          } else if (el.classList.contains("sc-ask")) {
+            const head = el.querySelector<HTMLElement>(".sc-ask-head");
+            const note = el.querySelector<HTMLElement>(".sc-ask-note");
+            if (head) contactKids.push(...textBoxes(head));
+            if (note) contactKids.push(...textBoxes(note));
+            for (const li of Array.from(el.querySelectorAll<HTMLElement>(".sc-ask-links li"))) {
+              contactKids.push(textEnvelope(li));
+            }
+          } else if (el.tagName === "BUTTON") {
+            contactKids.push(measureBox(el));
+          } else {
+            contactKids.push(...textBoxes(el));
+          }
+        }
+        obstacles.push(...contactKids);
+      }
+
+      const decRowBoxes = decRows.map(textEnvelope);
+      const roleBoxes = roleRows.map(textEnvelope);
       const settle = settleEls.map((el) => (el.classList.contains("mb-section") ? contentBox(el) : measureBox(el)));
 
-      plan = buildVein({
+      plan = buildSheet({
         width,
         height,
         viewport,
         heroBottom: first ? measureBox(first).bottom : viewport,
-        blocks,
+        proofBottom: proof ? measureBox(proof).bottom : (first ? measureBox(first).bottom : viewport),
+        obstacles,
+        tileRows,
+        swells: {
+          workHead: workH ? textEnvelope(workH) : undefined,
+          workP: workP ? textEnvelope(workP) : undefined,
+          decisionHead: decH ? textEnvelope(decH) : undefined,
+          decisionRows: decRowBoxes,
+          careerHead: carH ? textEnvelope(carH) : undefined,
+          careerRows: roleBoxes,
+          contact: contact ? contentBox(contact) : undefined,
+          contactKids,
+        },
         settle,
       });
 
-      if (base) {
-        base.setAttribute("viewBox", `0 0 ${width.toFixed(2)} ${height.toFixed(2)}`);
-        base.style.height = `${height.toFixed(2)}px`;
-      }
-      if (pulse) {
-        pulse.setAttribute("viewBox", `0 0 ${width.toFixed(2)} ${plan.band.toFixed(2)}`);
-        pulse.style.height = `${plan.band.toFixed(2)}px`;
-      }
-      for (const grad of grads) grad.setAttribute("y2", height.toFixed(2));
-      const d = veinPath(plan.points);
-      for (const path of paths) path.setAttribute("d", d);
-      root.style.setProperty("--mb-vein-w", `${plan.stroke.toFixed(2)}px`);
+      if (ground) ground.style.clipPath = plan.clipPath;
 
       applyStill();
       const scroll = window.scrollY - originY;
