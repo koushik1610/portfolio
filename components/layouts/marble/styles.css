@@ -1,7 +1,7 @@
 /* Hallmark · shape: Marble (a white page with a slow sheet of marbled colour sweeping in from the top right; a very large name and lede across it, a strip of four figures closing the first screen, then work tiles, one decision, the career and contact on plain paper) · genre: playful · theme: custom · redesign: full · job: hire · idea: "layers combed into one pattern" · vibe: "bright paper marbling"
  * paper: #fbfcff · accent: #2337c6 ultramarine · display: Familjen Grotesk 700 · body: Familjen Grotesk · hero: name, lede and two buttons over the colour · nav: edge-aligned, plain links · footer: contact and colophon · imagery: the shared work pictures; the ground is a shader · signature: the marbled sweep
  * axes: light/grotesk · posture: lively · contrast: pass · fold: pass · v1.1.0
- * motion: one WebGL2 marbling shader at 30 frames a second or fewer; stopped off screen, in a hidden tab and under reduced motion; a still gradient stands in without WebGL2
+ * motion: the WebGL2 marbling and one full-page vein move only with the scroll position; one rAF per scroll change and none while still, passive scroll, transform only; rows settle with scroll; reduced motion and no WebGL2 show the still ground
  * keyboard: skip link, name, Work, Career, Contact, Ask an AI, Experiments, In a hurry, Next theme, Email me, Résumé, contact links, Copy email, Ask links
  * references: stripe.com by Stripe (headline across a colour sweep, figures strip closing the first screen, as layout ideas only; no code, text or asset taken); GLSL Studies by gokayfem, MIT (marbling shader, see shader.ts) */
 /* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
@@ -21,7 +21,10 @@
 }
 
 [data-theme="marble"] .mb-root {
-  overflow-x: clip;
+  --mb-gutter: var(--gutter);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-body);
@@ -115,10 +118,90 @@
 /* The first screen */
 [data-theme="marble"] .mb-first {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
   isolation: isolate;
+}
+
+/* The one main vein: a marbled ribbon down the open right gutter, behind the
+   text. Its base ribbon stays quiet; the pulse copy is the same path clipped to
+   a soft band that travels with the scroll, so the piece at the middle of the
+   screen is always the brightest. On phones the path sits in the edge gutter. */
+[data-theme="marble"] .mb-vein {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-theme="marble"] .mb-vein__base,
+[data-theme="marble"] .mb-vein__pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+[data-theme="marble"] .mb-vein__pulse {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 28%, var(--color-ink) 72%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 28%, var(--color-ink) 72%, transparent);
+}
+
+[data-theme="marble"] .mb-vein path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+[data-theme="marble"] .mb-vein__s1 { stop-color: var(--mb-pigment-1); }
+[data-theme="marble"] .mb-vein__s2 { stop-color: var(--mb-pigment-2); }
+[data-theme="marble"] .mb-vein__s3 { stop-color: var(--mb-pigment-3); }
+[data-theme="marble"] .mb-vein__s4 { stop-color: var(--mb-pigment-4); }
+[data-theme="marble"] .mb-vein__s5 { stop-color: var(--mb-pigment-5); }
+
+[data-theme="marble"] .mb-vein__halo {
+  stroke-width: calc(var(--mb-vein-w, 12px) * 1.8);
+  opacity: 0.16;
+}
+
+[data-theme="marble"] .mb-vein__core {
+  stroke-width: var(--mb-vein-w, 12px);
+  opacity: 0.68;
+}
+
+[data-theme="marble"] .mb-vein__light {
+  stroke: var(--color-paper);
+  stroke-width: calc(var(--mb-vein-w, 12px) * 0.2);
+  opacity: 0.44;
+}
+
+[data-theme="marble"] .mb-vein__pulse .mb-vein__halo {
+  stroke-width: calc(var(--mb-vein-w, 12px) * 2.2);
+  opacity: 0.32;
+}
+
+[data-theme="marble"] .mb-vein__pulse .mb-vein__core {
+  stroke-width: calc(var(--mb-vein-w, 12px) * 1.18);
+  opacity: 1;
+}
+
+[data-theme="marble"] .mb-vein__pulse .mb-vein__light {
+  stroke-width: calc(var(--mb-vein-w, 12px) * 0.28);
+  opacity: 0.85;
+}
+
+[data-theme="marble"] .mb-root[data-mb-still="true"] .mb-vein__pulse {
+  display: none;
+}
+
+[data-theme="marble"] .mb-root[data-mb-still="true"] [data-mb-settle] {
+  transform: none !important;
 }
 
 /* The sweep. The clip shape is the layout; the canvas fills the whole screen
@@ -147,7 +230,7 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--space-xl);
-  padding: var(--space-md) max(var(--gutter), calc((100% - var(--container)) / 2));
+  padding: var(--space-md) max(var(--mb-gutter), calc((100% - var(--container)) / 2));
   font-size: var(--text-sm);
 }
 
@@ -186,7 +269,7 @@
   justify-content: center;
   align-items: flex-start;
   gap: var(--space-lg);
-  padding: var(--space-2xl) max(var(--gutter), calc((100% - var(--container)) / 2));
+  padding: var(--space-2xl) max(var(--mb-gutter), calc((100% - var(--container)) / 2));
 }
 
 [data-theme="marble"] .mb-name {
@@ -210,7 +293,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
-  padding: 0 max(var(--gutter), calc((100% - var(--container)) / 2));
+  padding: 0 max(var(--mb-gutter), calc((100% - var(--container)) / 2));
   border-block: 1px solid var(--color-rule);
   background: var(--color-paper);
   list-style: none;
@@ -241,8 +324,13 @@
 }
 
 /* The rest, on plain paper */
+[data-theme="marble"] .mb-rest {
+  position: relative;
+  z-index: 1;
+}
+
 [data-theme="marble"] .mb-section {
-  padding: var(--section-gap) max(var(--gutter), calc((100% - var(--container)) / 2)) 0;
+  padding: var(--section-gap) max(var(--mb-gutter), calc((100% - var(--container)) / 2)) 0;
 }
 
 [data-theme="marble"] .mb-head {
@@ -386,6 +474,10 @@
 }
 
 @media (max-width: 1100px) {
+  [data-theme="marble"] .mb-root {
+    --mb-gutter: max(var(--gutter), 28px);
+  }
+
   [data-theme="marble"] .mb-links {
     display: none;
   }
@@ -401,6 +493,10 @@
 }
 
 @media (max-width: 720px) {
+  [data-theme="marble"] .mb-root {
+    --mb-gutter: max(var(--gutter), 22px);
+  }
+
   [data-theme="marble"] .mb-bar {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -408,7 +504,7 @@
 
   [data-theme="marble"] .mb-bar__end {
     justify-content: space-between;
-    gap: var(--space-sm);
+    gap: var(--space-xs);
   }
 
   [data-theme="marble"] .mb-ground {
@@ -443,5 +539,9 @@
 @media (prefers-reduced-motion: reduce) {
   [data-theme="marble"] .th-btn {
     transition: none;
+  }
+
+  [data-theme="marble"] .mb-vein__pulse {
+    display: none;
   }
 }

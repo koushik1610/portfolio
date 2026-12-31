@@ -7,8 +7,10 @@
    What changed: kept the marbling only (value noise, the five-octave cloud,
    the circular "deposit" displacement, the comb and the soft-edged stripe).
    Removed the bound book it was wrapped round, its lighting, camera and grain.
-   The pigments now come from the theme's tokens, the scale is in CSS pixels,
-   and the comb and the drops drift slowly with time. */
+   The pigments now come from the theme's tokens and the scale is in CSS pixels.
+   The comb and the drops move on the scroll offset alone: 480 px of scroll is
+   one unit of the old drift, so scrolling back plays the marbling backwards and
+   the same scroll position always draws the same frame. No clock. */
 
 const VERTEX = `#version 300 es
 void main() {
@@ -21,7 +23,7 @@ precision highp float;
 precision highp int;
 uniform vec2 uResolution;
 uniform float uScale;
-uniform float uTime;
+uniform float uScroll;
 uniform vec3 uPigment[6];
 out vec4 fragColor;
 const float tau = 6.2831853;
@@ -73,7 +75,7 @@ void main() {
   vec2 px = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uScale;
   vec2 p = px / 760.;
   vec2 span = uResolution / uScale / 760.;
-  float s = comb(p, span, uTime * .22);
+  float s = comb(p, span, uScroll * .22);
   float w = clamp(.6 * fwidth(s), .003, .13);
   float t = fract(s);
   vec3 c = uPigment[0];
@@ -91,7 +93,7 @@ export interface MarbleProgram {
   gl: WebGL2RenderingContext;
   resolution: WebGLUniformLocation | null;
   scale: WebGLUniformLocation | null;
-  time: WebGLUniformLocation | null;
+  scroll: WebGLUniformLocation | null;
 }
 
 /** "#rrggbb" to 0..1 channels. */
@@ -129,11 +131,11 @@ export function createMarble(canvas: HTMLCanvasElement): MarbleProgram | null {
     gl,
     resolution: gl.getUniformLocation(program, "uResolution"),
     scale: gl.getUniformLocation(program, "uScale"),
-    time: gl.getUniformLocation(program, "uTime"),
+    scroll: gl.getUniformLocation(program, "uScroll"),
   };
 }
 
-export function drawMarble({ gl, resolution, scale, time }: MarbleProgram, dpr: number, seconds: number): void {
+export function drawMarble({ gl, resolution, scale, scroll }: MarbleProgram, dpr: number, scrollOffset: number): void {
   const canvas = gl.canvas as HTMLCanvasElement;
   const width = Math.round(canvas.clientWidth * dpr);
   const height = Math.round(canvas.clientHeight * dpr);
@@ -145,6 +147,6 @@ export function drawMarble({ gl, resolution, scale, time }: MarbleProgram, dpr: 
   }
   gl.uniform2f(resolution, width, height);
   gl.uniform1f(scale, dpr);
-  gl.uniform1f(time, seconds);
+  gl.uniform1f(scroll, scrollOffset / 480);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
