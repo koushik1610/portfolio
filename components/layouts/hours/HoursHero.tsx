@@ -1,10 +1,9 @@
 import "./styles.css";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
-import { DAYPARTS, daypartOf, type Daypart } from "@/lib/daypart";
-import { withViewTransition } from "@/lib/rotation";
+import { watchStage } from "@/components/layouts/_shared/scrollStage";
+import { SCENE_LABEL, sceneAt, type Scene } from "./scene";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
 import { BigName } from "@/components/layouts/_shared/BigName";
@@ -13,23 +12,28 @@ import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* Hours: the page follows the visitor's clock from light to dark. The owner's
-   ink sketch (2026-12-17) has three panels; each one is a part of the day.
-   At a desk for working hours, standing for the evening, falling for late
-   night. When the visitor's clock crosses into the next part, the new ground
-   spreads from the clock line (styles.css, in the page's one View Transition).
-   Reference, study only: brandonyasin.com. No code or assets taken. */
+/* Hours: the three ink drawings (desk, standing, falling) are one sheet that
+   changes with the scroll position and with nothing else. The stage is 340svh
+   tall with a sticky 100svh child; the scroll progress across the stage moves
+   the sheet from desk to standing to falling and turns the ground from day to
+   evening to night. After the stage the page stays at night to the end. The
+   text at the left stays still while the drawings change at the right. Under
+   reduced motion the three drawings rest one under another on the day ground,
+   with no pinning. Reference, study only: brandonyasin.com. No code or assets
+   taken. */
 
-const PLATES: Record<Daypart, { file: string; label: string; alt: string; height: number }> = {
-  day: { file: "desk", label: "Working hours", alt: "Ink sketch of Koushik at a desk, typing on a laptop, a mug beside it", height: 657 },
-  evening: { file: "standing", label: "Evening", alt: "Ink sketch of Koushik standing, one hand in a pocket, looking up", height: 647 },
-  night: { file: "falling", label: "Late night", alt: "Ink sketch of Koushik falling backwards through empty space, arms flung out", height: 657 },
+const PLATES: Record<Scene, { file: string; label: string; alt: string; height: number }> = {
+  day: { file: "desk", label: SCENE_LABEL.day, alt: "Ink sketch of Koushik at a desk, typing on a laptop, a mug beside it", height: 657 },
+  evening: { file: "standing", label: SCENE_LABEL.evening, alt: "Ink sketch of Koushik standing, one hand in a pocket, looking up", height: 647 },
+  night: { file: "falling", label: SCENE_LABEL.night, alt: "Ink sketch of Koushik falling backwards through empty space, arms flung out", height: 657 },
 };
+const ORDER: Scene[] = ["day", "evening", "night"];
 const PLATE_WIDTH = 1500;
+const SCROLL_KEY = "hours-scroll";
 const WIDTHS = [390, 780, 1280, 1500];
 const srcSet = (file: string) => WIDTHS.map((w) => `/hours/${file}-${w}.webp ${w}w`).join(", ");
-/* The plate crops its picture with object-fit: cover, so the picture is wider
-   than its box: about 90vw on a wide screen, 170vw on a phone. */
+/* The 8:5 sheet crops the picture with object-fit: cover, so the picture is
+   wider than its box. About 90vw on a wide screen, 170vw on a phone. */
 const PLATE_SIZES = "(min-width: 1024px) 90vw, 170vw";
 
 const DECISION = decisionById("d-11");
@@ -38,89 +42,11 @@ const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
 const [FIRST] = IDENTITY.name.split(" ");
 const CASES = PROJECTS.map((p) => ({ ...p, why: PROJECT_WHY[p.id] }));
 
-const clockFormat = () => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-const hourFormat = () => new Intl.DateTimeFormat(undefined, { hour: "numeric" });
-/** "6 AM to 5 PM" in the visitor's own clock style. */
-function rangeOf(index: number): string {
-  const fmt = hourFormat();
-  const at = (h: number) => fmt.format(new Date(2000, 0, 1, h));
-  return `${at(DAYPARTS[index][1])} to ${at(DAYPARTS[(index + 1) % DAYPARTS.length][1])}`;
-}
-
-function preload(part: Daypart): Promise<void> {
-  const img = new Image();
-  img.sizes = PLATE_SIZES;
-  img.srcset = srcSet(PLATES[part].file);
-  return img.decode().catch(() => {});
-}
-
-/** Keeps the clock line and the daypart current, minute by minute. A change of
- *  daypart runs the wipe from the clock line. */
-function useVisitorClock() {
-  const [now, setNow] = useState(() => new Date());
-  const [part, setPart] = useState<Daypart>(() => daypartOf(new Date().getHours()));
-  const clockRef = useRef<HTMLTimeElement>(null);
-  const partRef = useRef(part);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.daypart = partRef.current;
-    const wipeTo = async (next: Daypart) => {
-      partRef.current = next;
-      await preload(next);
-      const box = clockRef.current?.getBoundingClientRect();
-      const x = box ? box.left + box.width / 2 : window.innerWidth / 2;
-      const y = box ? box.top + box.height / 2 : 0;
-      const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-      root.style.setProperty("--hr-wipe-at", `${x}px ${y}px`);
-      root.style.setProperty("--hr-wipe-r", `${Math.ceil(r)}px`);
-      withViewTransition("hr-wiping", () => {
-        flushSync(() => setPart(next));
-        root.dataset.daypart = next;
-      }, () => {
-        root.style.removeProperty("--hr-wipe-at");
-        root.style.removeProperty("--hr-wipe-r");
-      });
-    };
-    let timer = 0;
-    const tick = () => {
-      const t = new Date();
-      setNow(t);
-      const next = daypartOf(t.getHours());
-      if (next !== partRef.current) void wipeTo(next);
-      timer = window.setTimeout(tick, 60_000 - (t.getSeconds() * 1000 + t.getMilliseconds()) + 20);
-    };
-    tick();
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  return { now, part, clockRef };
-}
-
-function Plate({ part, now, clockRef }: ReturnType<typeof useVisitorClock>) {
-  const plate = PLATES[part];
+function Proof({ where }: { where: "stage" | "below" }) {
   return (
-    <figure className="hr-plate">
-      <div className="hr-plate__sheet" data-plate={plate.file}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
-        <img key={plate.file} className="hr-plate__art" src={`/hours/${plate.file}-1280.webp`} srcSet={srcSet(plate.file)} sizes={PLATE_SIZES} width={PLATE_WIDTH} height={plate.height} alt={plate.alt} fetchPriority="high" decoding="async" />
-      </div>
-      <figcaption className="hr-plate__caption">
-        <p className="hr-clock">
-          <time ref={clockRef} dateTime={now.toISOString()}>{clockFormat().format(now)}</time> where you are. {plate.label}.
-        </p>
-        <ol className="hr-day" aria-label="The drawing follows your clock">
-          {DAYPARTS.map(([id], i) => (
-            <li key={id} className="hr-day__part" aria-current={id === part ? "time" : undefined}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
-              <img src={`/hours/${PLATES[id].file}-390.webp`} width={390} height={Math.round((PLATES[id].height * 390) / PLATE_WIDTH)} alt="" decoding="async" />
-              <span className="hr-day__label">{PLATES[id].label}</span>
-              <span className="hr-day__range">{rangeOf(i)}</span>
-            </li>
-          ))}
-        </ol>
-      </figcaption>
-    </figure>
+    <p className={`hr-proof hr-proof--${where}`}>
+      <span className="hr-num">{FIGURES[1].value}</span> {FIGURES[1].label} across <span className="hr-num">{FIGURES[0].value}</span> {FIGURES[0].label}. The <a href="/resume/">résumé</a> has the rest.
+    </p>
   );
 }
 
@@ -164,7 +90,91 @@ function Work() {
 }
 
 export default function HoursHero() {
-  const clock = useVisitorClock();
+  const stageRef = useRef<HTMLElement>(null);
+  const captionRef = useRef<HTMLSpanElement>(null);
+  /* All three drawings mount at once under reduced motion, where they stack
+     in the page and the other two would otherwise shift it a frame later. */
+  const [loaded, setLoaded] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* Desk loads with the first paint and high priority. Standing and falling
+     start right after that first paint, so a wipe never lands on empty paper. */
+  useEffect(() => {
+    if (loaded) return;
+    const id = window.requestAnimationFrame(() => setLoaded(true));
+    return () => window.cancelAnimationFrame(id);
+  }, [loaded]);
+
+  /* The static export starts at one screen tall, so the browser's own scroll
+     restoration on reload or Back clamps to the top. Remember where the stage
+     was and put it back before the first theme paint. */
+  useEffect(() => {
+    const save = () => {
+      try {
+        sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY)));
+      } catch {
+        /* Storage blocked: the reload opens at the top, as before. */
+      }
+    };
+    window.addEventListener("pagehide", save);
+    return () => window.removeEventListener("pagehide", save);
+  }, []);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const stage = stageRef.current;
+    if (!stage) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    /* A fragment link or a restored reload lands on its scene before paint. */
+    try {
+      if (window.location.hash.length > 1) {
+        const id = decodeURIComponent(window.location.hash.slice(1));
+        document.getElementById(id)?.scrollIntoView({ block: "start" });
+        sessionStorage.removeItem(SCROLL_KEY);
+      } else {
+        const saved = sessionStorage.getItem(SCROLL_KEY);
+        sessionStorage.removeItem(SCROLL_KEY);
+        const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+        if (saved !== null && nav && (nav.type === "reload" || nav.type === "back_forward")) {
+          window.scrollTo(0, Number(saved) || 0);
+        }
+      }
+    } catch {
+      /* Blocked storage or a malformed hash: the scene still follows scroll. */
+    }
+
+    const apply = (p: number) => {
+      const next = sceneAt(p);
+      stage.style.setProperty("--hr-stand", next.standingWipe.toFixed(4));
+      stage.style.setProperty("--hr-fall", next.fallingWipe.toFixed(4));
+      stage.style.setProperty("--hr-move", next.fallMove.toFixed(4));
+      stage.style.setProperty("--hr-p", p.toFixed(4));
+      if (root.dataset.daypart !== next.scene) root.dataset.daypart = next.scene;
+      const caption = captionRef.current;
+      const label = SCENE_LABEL[next.scene];
+      if (caption && caption.textContent !== label) caption.textContent = label;
+    };
+
+    let stop: (() => void) | undefined;
+    const start = () => {
+      stop?.();
+      stop = undefined;
+      if (reduced.matches) {
+        root.dataset.daypart = "day";
+        stage.style.setProperty("--hr-p", "0");
+        if (captionRef.current) captionRef.current.textContent = SCENE_LABEL.day;
+        return;
+      }
+      stop = watchStage(stage, apply);
+    };
+
+    start();
+    reduced.addEventListener("change", start);
+    return () => {
+      reduced.removeEventListener("change", start);
+      stop?.();
+    };
+  }, []);
 
   return (
     <div className="hr-root">
@@ -186,16 +196,53 @@ export default function HoursHero() {
       </header>
 
       <main {...skipTarget("hours-main")}>
-        <section className="hr-hero" aria-labelledby="hr-name">
-          <div className="hr-hero__text">
-            <h1 id="hr-name" className="hr-name">{IDENTITY.name}</h1>
-            <p className="hr-lede">{IDENTITY.lede}</p>
-            <p className="hr-proof"><span className="hr-num">{FIGURES[1].value}</span> {FIGURES[1].label} across <span className="hr-num">{FIGURES[0].value}</span> {FIGURES[0].label}. The <a href="/resume/">résumé</a> has the rest.</p>
-            {/* One action in the hero. Résumé is the link above, and both sit together again in Write to me. */}
-            <a className="th-btn th-btn--primary" href={EMAIL_HREF}>Email me</a>
+        <section className="hr-stage" ref={stageRef} aria-labelledby="hr-name">
+          <div className="hr-sticky">
+            <div className="hr-hero">
+              <div className="hr-hero__text">
+                <h1 id="hr-name" className="hr-name">{IDENTITY.name}</h1>
+                <p className="hr-lede">{IDENTITY.lede}</p>
+                <Proof where="stage" />
+                {/* One action in the hero. Résumé is the link above, and both sit together again in Write to me. */}
+                <a className="th-btn th-btn--primary" href={EMAIL_HREF}>Email me</a>
+              </div>
+              <figure className="hr-plate">
+                <div className="hr-sheet">
+                  {ORDER.map((scene) => {
+                    const plate = PLATES[scene];
+                    const late = scene !== "day";
+                    return (
+                      <div key={scene} className="hr-layer" data-plate={plate.file}>
+                        {!late || loaded ? (
+                          /* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */
+                          <img
+                            className="hr-layer__art"
+                            src={`/hours/${plate.file}-1280.webp`}
+                            srcSet={srcSet(plate.file)}
+                            sizes={PLATE_SIZES}
+                            width={PLATE_WIDTH}
+                            height={plate.height}
+                            alt={plate.alt}
+                            fetchPriority={scene === "day" ? "high" : undefined}
+                            decoding="async"
+                          />
+                        ) : null}
+                        <p className="hr-layer__caption">{plate.label}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+                <figcaption className="hr-caption">
+                  <span className="hr-caption__name" ref={captionRef}>{SCENE_LABEL.day}</span>
+                  <span className="hr-progress" aria-hidden="true">
+                    <span className="hr-progress__fill" />
+                  </span>
+                </figcaption>
+              </figure>
+            </div>
           </div>
-          <Plate {...clock} />
         </section>
+        <Proof where="below" />
 
         <section className="hr-own" aria-labelledby="hr-own-h">
           <h2 id="hr-own-h" className="hr-statement">{IDENTITY.method}</h2>

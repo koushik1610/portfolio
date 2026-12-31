@@ -1,5 +1,4 @@
 import { THEME_SLUGS, isThemeSlug, type ThemeSlug } from "@/lib/themes";
-import { daypartScript } from "@/lib/daypart";
 
 /* ─────────────────────────────────────────────────────────────────────────────
    WHICH THEME A VISITOR SEES.
@@ -80,9 +79,9 @@ let active: { transition: ViewTransition; className: string } | null = null;
 
 /** Runs `update` inside the page's one View Transition, with `className` on
  *  <html> while it plays, so CSS can pick the motion: the clip reveal between
- *  themes (app/globals.css), or a theme's own move such as Hours' daypart wipe.
- *  The motion itself lives in CSS. Without View Transitions, `update` runs at
- *  once. `cleanup` runs when the transition ends, or at once. */
+ *  themes (app/globals.css), or a theme's own move. The motion itself lives
+ *  in CSS. Without View Transitions, `update` runs at once. `cleanup` runs
+ *  when the transition ends, or at once. */
 export function withViewTransition(className: string, update: (skip: () => void) => void | Promise<void>, cleanup?: () => void): void {
   const root = document.documentElement;
   if (typeof document.startViewTransition !== "function") {
@@ -247,5 +246,6 @@ export function rotationScript(): string {
     `var p=location.pathname.split("/")[1];if(!t&&${JSON.stringify(PINNED)}.indexOf(p)>-1)t=p;` +
     `if(!t){try{var v=localStorage.getItem(k);if(v&&s.indexOf(v)>-1)t=v;}catch(e){}}` +
     `if(!t)t=s[Math.floor(Date.now()/w)%s.length];` +
-    `document.documentElement.setAttribute("data-theme",t);${daypartScript()}}catch(e){}})();`;
+    `document.documentElement.setAttribute("data-theme",t);` +
+    `if(t==="hours")document.documentElement.setAttribute("data-daypart","day");}catch(e){}})();`;
 }

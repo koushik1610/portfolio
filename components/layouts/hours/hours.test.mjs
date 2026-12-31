@@ -1,33 +1,61 @@
-/* The Hours theme picks its drawing and its ground from the visitor's clock.
-   These pin the boundaries, and check that the <head> script agrees with the
-   React side at every hour. Run with `npm test`. */
+/* The Hours sheet is a pure function of scroll progress. These pin the scene
+   boundaries, the two wipes, the falling travel, and that the same position
+   gives the same picture going down and coming back up. Run with `npm test`. */
 import assert from "node:assert/strict";
-import { DAYPARTS, daypartOf, daypartScript } from "../../../lib/daypart.ts";
+import { SCENE_LABEL, WIPE, sceneAt } from "./scene.ts";
 
-const expected = {
-  0: "night", 1: "night", 5: "night",
-  6: "day", 12: "day", 16: "day",
-  17: "evening", 20: "evening",
-  21: "night", 23: "night",
-};
-for (const [hour, part] of Object.entries(expected)) {
-  assert.equal(daypartOf(Number(hour)), part, `hour ${hour}`);
+const near = (a, b, message) => assert.ok(Math.abs(a - b) < 1e-9, `${message}: got ${a}, wanted ${b}`);
+
+/* Scene: day below 0.30, evening from 0.30, night from 0.70. */
+const scenes = [
+  [0, "day"],
+  [0.18, "day"],
+  [0.2999, "day"],
+  [0.3, "evening"],
+  [0.42, "evening"],
+  [0.58, "evening"],
+  [0.6999, "evening"],
+  [0.7, "night"],
+  [0.82, "night"],
+  [1, "night"],
+];
+for (const [p, scene] of scenes) {
+  assert.equal(sceneAt(p).scene, scene, `scene at p ${p}`);
+}
+assert.deepEqual(
+  [SCENE_LABEL.day, SCENE_LABEL.evening, SCENE_LABEL.night],
+  ["Working hours", "Evening", "Late night"],
+);
+
+/* Standing wipes in from the bottom edge from 0.18 to 0.42; falling wipes in
+   from the top edge from 0.58 to 0.82. Both are linear with p. */
+for (const p of [0, 0.18, 0.179, -0.2]) near(sceneAt(p).standingWipe, 0, `standing hidden at ${p}`);
+for (const p of [0.18, 0.24, 0.3, 0.36, 0.42]) near(sceneAt(p).standingWipe, (p - 0.18) / 0.24, `standing linear at ${p}`);
+for (const p of [0.42, 0.5, 0.58, 0.7, 1, 1.2]) near(sceneAt(p).standingWipe, 1, `standing whole at ${p}`);
+
+for (const p of [0, 0.18, 0.42, 0.58, 0.579]) near(sceneAt(p).fallingWipe, 0, `falling hidden at ${p}`);
+for (const p of [0.58, 0.64, 0.7, 0.76, 0.82]) near(sceneAt(p).fallingWipe, (p - 0.58) / 0.24, `falling linear at ${p}`);
+for (const p of [0.82, 0.9, 1, 1.5]) near(sceneAt(p).fallingWipe, 1, `falling whole at ${p}`);
+
+/* Falling moves during its own part (0.58 to 1), tied to p. The others do not
+   move: their transform values are not part of the state at all. */
+for (const p of [0, 0.3, 0.58]) near(sceneAt(p).fallMove, 0, `falling still at ${p}`);
+for (const p of [0.58, 0.7, 0.82, 0.9, 1]) near(sceneAt(p).fallMove, (p - 0.58) / (1 - 0.58), `falling move at ${p}`);
+for (const p of [1, 1.4]) near(sceneAt(p).fallMove, 1, `falling settled at ${p}`);
+
+/* Both directions: walking p down gives exactly the frame walking p up gave. */
+const steps = Array.from({ length: 101 }, (_, i) => i / 100);
+const up = new Map(steps.map((p) => [p, sceneAt(p)]));
+for (const p of [...steps].reverse()) {
+  assert.deepEqual(sceneAt(p), up.get(p), `reverse p ${p}`);
+  assert.deepEqual(sceneAt(p), sceneAt(p), `repeat p ${p}`);
 }
 
-for (const bad of [-1, 24, 6.5, Number.NaN]) {
-  assert.throws(() => daypartOf(bad), RangeError, `hour ${bad} must throw`);
-}
+/* Out of range and broken input clamp to the nearest end, never NaN. */
+assert.deepEqual(sceneAt(-1), sceneAt(0));
+assert.deepEqual(sceneAt(2), sceneAt(1));
+assert.deepEqual(sceneAt(Number.NaN), sceneAt(0));
+assert.equal(WIPE.standingStart, 0.18);
+assert.equal(WIPE.fallingEnd, 0.82);
 
-/* Run the generated script against a stub document at each hour. */
-const RealDate = Date;
-for (let hour = 0; hour < 24; hour++) {
-  const attrs = {};
-  const document = { documentElement: { setAttribute: (k, v) => { attrs[k] = v; } } };
-  globalThis.Date = class extends RealDate { getHours() { return hour; } };
-  new Function("document", daypartScript())(document);
-  assert.equal(attrs["data-daypart"], daypartOf(hour), `script at hour ${hour}`);
-}
-globalThis.Date = RealDate;
-
-assert.deepEqual(DAYPARTS.map(([id]) => id), ["day", "evening", "night"]);
-console.log("hours: daypart boundaries and head script agree at all 24 hours");
+console.log("hours: scene and wipes match in both scroll directions");

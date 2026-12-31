@@ -2,7 +2,8 @@
    THEME REGISTRY. Rebuilt 2026-10-31 under Hallmark (github.com/nutlope/hallmark).
 
    Four themes: orb, reveal (added 2026-12-12), lab (added 2026-12-13) and hours
-   (added 2026-12-17, follows the visitor's clock). On 2026-12-13 the owner
+   (added 2026-12-17, its three ink drawings and ground change with scroll).
+   On 2026-12-13 the owner
    retired detect, nudge, board, waterline, lock, unmask, line, wall, rack and
    flow; they and every earlier theme are in git history. Their old
    /theme/<slug>/ URLs redirect home (RETIRED_SLUGS below). A theme's colours

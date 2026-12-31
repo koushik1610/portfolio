@@ -1,9 +1,9 @@
-/* Hallmark · shape: Hours (the page follows the visitor's clock from light to dark; the hero sets the name large at the left and the owner's ink sketch for the current part of the day as a plate at the right, captioned with the visitor's time and the three parts of the day; below, the method and the baseline, the work as one index whose rows open into their case study in place, one decision record, the career and contact) · genre: editorial · theme: custom (owner supplied the drawing 2026-12-17, Hours exception, decision 14) · redesign: full · job: hire · idea: "a sketchbook page that dims with your clock" · vibe: "ink on warm paper by day, a lit sheet at night"
- * paper: #ede6d7 by day (the sketch's own paper), #d5ccb9 in the evening, #12110f at night · accent: the sketch's own two colours, the dark wash #2b2721 on the Email control by day and in the evening, the light centre of the sheet's paper #f1ece0 at night · display: EB Garamond 400 · body: EB Garamond · mono: none · hero: name and sentence at the left, the plate at the right, a caption line with the visitor's time, then the day in three small panels with the current one marked · nav: edge-aligned, overlaid, quiet · footer: one brush-stroke horizon with an ink-wash sun or moon at the height of the visitor's hour, the first name set large, static, then a colophon line · imagery: three panels cropped from the owner's ink sketch (desk, standing, falling), one shown per part of the day · signature: the plate that follows the clock, and the wipe that spreads from the clock line when the visitor's hour crosses into the next part
- * axes: light-to-dark/serif · posture: restrained · contrast: pass (day ink 14.8, muted 5.7, Email label 12.0; evening ink 11.5, muted 6.1, Email control on page 9.3; night ink 15.1, muted 6.8, Email control on page 16.0) · fold: pass · v2.0.0
- * motion: one reveal, the plate develops once (opacity and scale, 1.2s ease-out); when the clock crosses 06:00, 17:00 or 21:00 the new ground spreads as a circle from the clock line inside the page's one View Transition (clip-path, the same owner waiver as the clip reveal between themes, motion in CSS); opening a case crossfades its pane in 200ms; hover moves only with a fine pointer; reduced motion: no reveal, the daypart change is the browser's short crossfade
+/* Hallmark · shape: Hours (the page follows the scroll through the owner's three ink drawings and from day to night; the hero is a 340svh pinned stage with the name, sentence and proof at the left and one sheet of three stacked drawings at the right, captioned with the scene and a hairline that fills with progress; below, the method and the baseline, the work as one index whose rows open into their case study in place, one decision record, the career and contact) · genre: editorial · theme: custom (owner supplied the drawing 2026-12-17, Hours exception, decision 14) · redesign: full · job: hire · idea: "three moments of one working day, uncovered by the scroll" · vibe: "ink on warm paper by day, a lit sheet at night"
+ * paper: #ede6d7 by day (the sketch's own paper), #d5ccb9 in the evening, #12110f at night · accent: the sketch's own two colours, the dark wash #2b2721 on the Email control by day and in the evening, the light centre of the sheet's paper #f1ece0 at night · display: EB Garamond 400 · body: EB Garamond · mono: none · hero: name and sentence at the left, the ink sheet at the right about 56% wide, a caption line with the scene name and a progress hairline · nav: edge-aligned, overlaid, quiet · footer: one brush-stroke horizon with an ink-wash disc for the scene, the first name set large, static, then a colophon line · imagery: three panels cropped from the owner's ink sketch (desk, standing, falling), stacked in one sheet · signature: the drawings that change only with the scroll position, wiping from the bottom for standing and from the top for falling while the ground turns from day to night
+ * axes: light-to-dark/serif · posture: restrained · contrast: pass (day ink 14.8, ink-2 9.9, muted 5.7, Email label 11.9; evening ink 11.5, ink-2 8.4, muted 6.1, Email control on page 9.3; night ink 15.0, ink-2 11.2, muted 6.8, Email control on page 16.0) · fold: pass · v2.0.0
+ * motion: the scroll position is the only input. The stage is 340svh with a sticky 100svh child; progress p runs 0 to 1 across it. Standing wipes in from the bottom edge (clip-path) from 0.18 to 0.42; falling wipes in from the top edge from 0.58 to 0.82 and moves down 6% and turns 3 degrees during its part; the ground colours cross in 200ms at p 0.30 and 0.70; the caption hairline fills with p; opening a case crossfades its pane in 200ms; hover moves only with a fine pointer; reduced motion: no pinning, no wipes, the three drawings rest one under another on the day ground
  * keyboard: skip link, Koushik, Work, Decision, Career, Contact, Ask an AI, Next theme, Email me, Résumé, seven case buttons, the decision's disclosure, Email me, Résumé, three contact links, Copy email, four Ask links
- * references: brandonyasin.com (clock-led light to dark), study only; no code, text or assets taken */
+ * references: brandonyasin.com (scroll-led light to dark), study only; no code, text or assets taken */
 /* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
 /* Hallmark · waive 23 · .hr-plate__sheet · at night the Email control takes the colour of the sketch's paper, so the drawing's own paper matches it; the Email button is the only accent fill */
 /* Hallmark · waive 39b · button.hr-case__btn · a case name that wraps to two lines makes its row 68px; the button is a row of the work index, not a marketing control */
@@ -19,9 +19,17 @@
 [data-theme="hours"] .hr-root p, [data-theme="hours"] .hr-root dd { text-wrap: pretty; }
 [data-theme="hours"] .hr-num { font-variant-numeric: lining-nums tabular-nums; }
 
+/* The ground and its text cross in 200ms when the scene changes. Specific
+   transform transitions below keep their own property lists. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="hours"] .hr-root, [data-theme="hours"] .hr-root * { transition-property: color, background-color, border-color, fill, stroke, text-decoration-color; transition-duration: 200ms; transition-timing-function: ease; }
+}
+[data-theme="hours"] .sc-next, [data-theme="hours"] .sc-copy, [data-theme="hours"] .sc-ask-links a { transition: transform 160ms var(--ease-out), color 200ms ease, background-color 200ms ease, border-color 200ms ease; }
+[data-theme="hours"] .sc-next__icon { transition: transform var(--dur-short) var(--ease-out); }
+
 /* Controls: ink for the one thing on sale, a hairline for the rest. */
 [data-theme="hours"] .th-cta-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-[data-theme="hours"] .th-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--space-lg); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-pill); color: var(--color-ink); background: transparent; font-family: var(--font-body); font-size: var(--text-md); font-weight: 400; text-decoration: none; white-space: nowrap; transition: transform 150ms var(--ease-out); }
+[data-theme="hours"] .th-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--space-lg); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-pill); color: var(--color-ink); background: transparent; font-family: var(--font-body); font-size: var(--text-md); font-weight: 400; text-decoration: none; white-space: nowrap; transition: transform 150ms var(--ease-out), background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
 [data-theme="hours"] .th-btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
 [data-theme="hours"] .th-btn:active { transform: scale(0.97); }
 [data-theme="hours"] .th-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
@@ -40,43 +48,48 @@
 [data-theme="hours"] .hr-links a:hover { color: var(--color-ink); }
 [data-theme="hours"] .hr-bar__end { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-md); }
 
-/* The hero: the name at the left, the plate at the right. */
-[data-theme="hours"] .hr-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); min-height: 100svh; padding: calc(var(--space-3xl) - var(--space-xs)) max(var(--gutter), calc((100% - var(--container)) / 2)) var(--space-xl); }
-[data-theme="hours"] .hr-hero__text { display: grid; gap: var(--space-lg); align-content: end; }
+/* The hero: a pinned stage. The text holds still at the left; the sheet at the
+   right is about 56% of the width and up to 78svh tall. */
+[data-theme="hours"] .hr-stage { position: relative; height: 340svh; }
+[data-theme="hours"] .hr-sticky { position: sticky; top: 0; height: 100svh; overflow: clip; }
+[data-theme="hours"] .hr-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 56vw); column-gap: var(--space-xl); align-items: center; height: 100%; padding: calc(var(--space-3xl) - var(--space-xs)) var(--gutter) var(--space-xl) max(var(--gutter), calc((100% - var(--container)) / 2)); }
+[data-theme="hours"] .hr-hero__text { display: grid; gap: var(--space-lg); align-content: center; }
 [data-theme="hours"] .hr-name { max-width: 9ch; font-size: var(--text-display); line-height: 0.92; letter-spacing: var(--tracking-display); text-wrap: balance; }
 [data-theme="hours"] .hr-lede { max-width: 30ch; font-size: var(--text-lead); line-height: 1.35; color: var(--color-ink-2); }
 [data-theme="hours"] .hr-proof { max-width: 40ch; font-size: var(--text-sm); color: var(--color-muted); }
 [data-theme="hours"] .hr-proof a { color: var(--color-ink); }
+[data-theme="hours"] .hr-proof--below { display: none; }
 [data-theme="hours"] .hr-hero .th-btn { justify-self: start; margin-top: var(--space-xs); }
 [data-theme="hours"] .hr-hero .th-cta-row { margin-top: var(--space-xs); }
 
-[data-theme="hours"] .hr-plate { display: grid; gap: var(--space-md); margin: 0; min-width: 0; }
-/* The sheet is the drawing's own paper. By day it matches the page, so the
-   drawing has no edge; as the page dims, the sheet shows. */
-[data-theme="hours"] .hr-plate__sheet { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: var(--color-sheet); }
-/* By day the sheet's paper is a shade lighter at its centre than at its edge,
-   so the edge fades out and the drawing sits in the page. */
-[data-theme="hours"]:not([data-daypart="evening"]):not([data-daypart="night"]) .hr-plate__sheet { mask-image: linear-gradient(to right, transparent, var(--color-ink) 5% 95%, transparent), linear-gradient(to bottom, transparent, var(--color-ink) 5% 95%, transparent); mask-composite: intersect; }
-[data-theme="hours"] .hr-plate__art { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 50%; }
+[data-theme="hours"] .hr-plate { display: grid; gap: var(--space-md); margin: 0; min-width: 0; width: 100%; }
+/* The sheet is the drawing's own paper. All three drawings are stacked in it;
+   clip-path reveals standing from the bottom edge and falling from the top. */
+[data-theme="hours"] .hr-sheet { position: relative; width: 100%; aspect-ratio: 8 / 5; max-height: 78svh; overflow: hidden; background: var(--color-sheet); }
+/* By day the sheet's paper matches the page, so its edge fades out into it. */
+[data-theme="hours"][data-daypart="day"] .hr-sheet { mask-image: linear-gradient(to right, transparent, var(--color-ink) 5% 95%, transparent), linear-gradient(to bottom, transparent, var(--color-ink) 5% 95%, transparent); mask-composite: intersect; }
+[data-theme="hours"] .hr-layer { position: absolute; inset: 0; background: var(--color-sheet); }
+[data-theme="hours"] .hr-layer[data-plate="standing"] { clip-path: inset(calc((1 - var(--hr-stand, 0)) * 100%) 0 0 0); }
+[data-theme="hours"] .hr-layer[data-plate="falling"] { clip-path: inset(0 0 calc((1 - var(--hr-fall, 0)) * 100%) 0); }
+[data-theme="hours"] .hr-layer__art { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 50%; }
 /* The 8:5 sheet shows about 1,050 of each panel's 1,500 px. Each panel's
    focus keeps its whole figure in that window: the desk from its left
    corner to the chair, the fall from the trailing boot to the open hand. */
-[data-theme="hours"] .hr-plate__sheet[data-plate="desk"] .hr-plate__art { object-position: 35% 50%; }
-[data-theme="hours"] .hr-plate__sheet[data-plate="falling"] .hr-plate__art { object-position: 42% 50%; }
-[data-theme="hours"] .hr-plate__caption { display: grid; gap: var(--space-md); }
-[data-theme="hours"] .hr-clock { font-size: var(--text-lg); line-height: 1.3; }
-[data-theme="hours"] .hr-clock time { font-variant-numeric: lining-nums tabular-nums; }
-[data-theme="hours"] .hr-day { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); list-style: none; }
-[data-theme="hours"] .hr-day__part { display: grid; gap: var(--space-2xs); align-content: start; padding-top: var(--space-xs); border-top: 1px solid var(--color-rule); font-size: var(--text-xs); line-height: 1.3; color: var(--color-muted); }
-[data-theme="hours"] .hr-day__part img { width: 100%; aspect-ratio: 1500 / 657; object-fit: cover; background: var(--color-sheet); opacity: 0.5; }
-[data-theme="hours"] .hr-day__part[aria-current] { border-top: 2px solid var(--color-ink); padding-top: calc(var(--space-xs) - 1px); color: var(--color-ink); }
-[data-theme="hours"] .hr-day__part[aria-current] img { opacity: 1; }
-[data-theme="hours"] .hr-day__label { font-size: var(--text-sm); color: var(--color-ink); }
-[data-theme="hours"] .hr-day__range { font-variant-numeric: lining-nums; }
+[data-theme="hours"] .hr-layer[data-plate="desk"] .hr-layer__art { object-position: 38% 50%; }
+[data-theme="hours"] .hr-layer[data-plate="falling"] .hr-layer__art { object-position: 42% 50%; transform: translateY(calc(var(--hr-move, 0) * 6%)) rotate(calc(var(--hr-move, 0) * 3deg)); transform-origin: 50% 50%; }
+[data-theme="hours"] .hr-layer__caption { display: none; }
+[data-theme="hours"] .hr-caption { display: flex; align-items: center; gap: var(--space-md); min-width: 0; }
+[data-theme="hours"] .hr-caption__name { flex: none; font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.3; color: var(--color-ink); }
+[data-theme="hours"] .hr-progress { position: relative; flex: 1 1 auto; height: 1px; overflow: hidden; background: var(--color-rule); }
+[data-theme="hours"] .hr-progress__fill { position: absolute; inset: 0; background: var(--color-ink); transform: scaleX(var(--hr-p, 0)); transform-origin: left center; }
 
-@media (min-width: 1024px) {
-  [data-theme="hours"] .hr-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-2xl); align-items: center; }
-  [data-theme="hours"] .hr-hero__text { align-self: center; padding-top: var(--space-2xl); }
+@media (max-width: 1100px) {
+  [data-theme="hours"] .hr-hero { column-gap: var(--space-lg); }
+  [data-theme="hours"] .hr-name { font-size: clamp(3.25rem, 1.8rem + 4.4vw, 6.5rem); }
+  [data-theme="hours"] .hr-links { gap: var(--space-md); margin-left: 0; }
+}
+@media (min-width: 768px) and (max-width: 900px) {
+  [data-theme="hours"] .hr-hero { column-gap: var(--space-sm); }
 }
 
 /* Sections. */
@@ -99,7 +112,7 @@
 [data-theme="hours"] .hr-case__h { max-width: none; font-size: var(--text-title); }
 [data-theme="hours"] .hr-case__btn { display: flex; width: 100%; min-height: 64px; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding: var(--space-md) 0; border: 0; border-top: 1px solid var(--color-rule); background: transparent; color: var(--color-ink-2); font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
 [data-theme="hours"] .hr-case__btn[aria-expanded="true"] { color: var(--color-ink); box-shadow: inset 0 1px 0 var(--color-ink); }
-[data-theme="hours"] .hr-case__name { display: inline-block; transition: transform var(--dur-short) var(--ease-out); }
+[data-theme="hours"] .hr-case__name { display: inline-block; transition: color 200ms ease, transform var(--dur-short) var(--ease-out); }
 [data-theme="hours"] .hr-case__status { flex: none; font-size: var(--text-xs); color: var(--color-muted); }
 @media (hover: hover) and (pointer: fine) {
   [data-theme="hours"] .hr-case__btn:hover .hr-case__name { transform: translateX(6px); }
@@ -154,7 +167,7 @@
 
 [data-theme="hours"] .hr-footer { padding: var(--section-gap-s) 0 var(--space-lg); }
 /* The footer scene (HoursSky.tsx): filled ink shapes on the theme's ink, so
-   they dim and light with the tokens. One disc shows for each part of the day. */
+   they dim and light with the tokens. One disc shows for each scene. */
 [data-theme="hours"] .hr-sky { display: block; width: 100%; height: clamp(180px, 20vw, 300px); margin-bottom: var(--space-xl); fill: var(--color-ink); }
 [data-theme="hours"] .hr-sky__wash { opacity: 0.16; }
 [data-theme="hours"] .hr-sky__rim { opacity: 0.86; }
@@ -168,31 +181,68 @@
 [data-theme="hours"] .hr-big { padding-inline: var(--gutter); font-family: var(--font-display); font-size: 27vw; line-height: 0.78; letter-spacing: -0.03em; white-space: nowrap; }
 [data-theme="hours"] .hr-footer__line { display: flex; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-lg); padding-inline: var(--gutter); font-size: var(--text-sm); color: var(--color-muted); }
 
+/* Phones held upright: bar, name, sentence and Email at the top, then the
+   drawing takes the remaining height edge to edge. The proof line moves below
+   the stage so nothing in the stage is cut off. */
 @media (max-width: 767px) {
   [data-theme="hours"] .hr-links { display: none; }
   [data-theme="hours"] .hr-bar { grid-template-columns: auto 1fr; }
   [data-theme="hours"] .hr-bar__end { gap: var(--space-sm); }
+  [data-theme="hours"] .hr-hero { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-sm); padding: calc(var(--space-sm) + 44px + var(--space-xs)) 0 var(--space-sm); }
+  [data-theme="hours"] .hr-hero__text { gap: var(--space-sm); align-content: start; padding-inline: var(--gutter); }
+  [data-theme="hours"] .hr-name { font-size: var(--text-display); }
+  [data-theme="hours"] .hr-proof--stage { display: none; }
+  [data-theme="hours"] .hr-proof--below { display: block; padding: var(--space-xl) var(--gutter) 0; }
+  [data-theme="hours"] .hr-plate { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: var(--space-sm); }
+  [data-theme="hours"] .hr-sheet { flex: 1 1 auto; width: 100%; height: auto; min-height: 220px; aspect-ratio: auto; max-height: none; }
+  [data-theme="hours"] .hr-caption { padding-inline: var(--gutter); }
 }
-@media (max-width: 380px) {
+@media (max-width: 900px) {
   [data-theme="hours"] .sc-askjump { display: none; }
 }
 
-/* Motion. The one reveal: the plate develops once. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-theme="hours"] .hr-plate__art { animation: hr-develop 1200ms var(--ease-out) both; }
-  /* The daypart wipe (HoursHero.tsx sets the centre on the clock line). */
-  [data-theme="hours"].hr-wiping::view-transition-old(root) { animation: none; }
-  [data-theme="hours"].hr-wiping::view-transition-new(root) { animation: hr-wipe 1100ms var(--ease-out) both; }
+/* A tall, narrow sheet cannot show the whole wide falling drawing with cover.
+   Only there, fit the drawing to the width and let the paper surround it. */
+@media (max-width: 767px) and (max-aspect-ratio: 1 / 2) {
+  [data-theme="hours"] .hr-layer[data-plate="falling"] .hr-layer__art { object-fit: contain; transform: translateY(calc(var(--hr-move, 0) * 6%)) rotate(calc(var(--hr-move, 0) * 3deg)) scale(1.55); }
 }
-@keyframes hr-develop {
-  from { opacity: 0; transform: scale(1.03); }
-  to { opacity: 1; transform: none; }
+
+/* Sideways phones: text left, drawing right, name at most 44px. The bar keeps
+   one row, so it stays clear of the drawing. */
+@media (max-height: 499px) {
+  [data-theme="hours"] .hr-bar { grid-template-columns: auto 1fr; }
+  [data-theme="hours"] .hr-links { display: none; }
+  [data-theme="hours"] .hr-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 48vw); column-gap: var(--space-lg); align-items: center; padding: calc(var(--space-sm) + 44px + var(--space-xs)) var(--gutter) var(--space-sm); }
+  [data-theme="hours"] .hr-hero__text { gap: var(--space-xs); align-content: center; padding-inline: 0; }
+  [data-theme="hours"] .hr-name { max-width: none; font-size: clamp(2rem, 5vw, 2.75rem); line-height: 0.95; }
+  [data-theme="hours"] .hr-lede { max-width: 40ch; font-size: var(--text-md); line-height: 1.3; }
+  [data-theme="hours"] .hr-proof--stage { display: none; }
+  [data-theme="hours"] .hr-proof--below { display: block; padding: var(--space-xl) var(--gutter) 0; }
+  [data-theme="hours"] .hr-plate { display: grid; gap: var(--space-xs); min-height: 0; }
+  [data-theme="hours"] .hr-sheet { flex: none; min-height: 0; width: 100%; aspect-ratio: 8 / 5; max-height: 78svh; }
+  [data-theme="hours"] .hr-caption { padding-inline: 0; }
+  [data-theme="hours"] .hr-hero .th-btn { margin-top: 0; min-height: 44px; }
 }
+
+/* Reduced motion: no pinning and no wipes. The three drawings rest one under
+   another with their captions, on the day ground. */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="hours"] .hr-stage { height: auto; }
+  [data-theme="hours"] .hr-sticky { position: static; height: auto; overflow: visible; }
+  [data-theme="hours"] .hr-hero { display: block; height: auto; padding: calc(var(--space-3xl) - var(--space-xs)) max(var(--gutter), calc((100% - var(--container)) / 2)) var(--space-xl); }
+  [data-theme="hours"] .hr-hero__text { gap: var(--space-lg); padding-inline: 0; }
+  [data-theme="hours"] .hr-plate { display: block; margin-top: var(--space-2xl); }
+  [data-theme="hours"] .hr-root .hr-plate .hr-sheet { display: grid; gap: var(--space-xl); width: 100%; height: auto; min-height: 0; aspect-ratio: auto; max-height: none; overflow: visible; background: transparent; mask-image: none; }
+  [data-theme="hours"] .hr-sheet .hr-layer { position: static; inset: auto; display: grid; gap: var(--space-sm); background: transparent; }
+  [data-theme="hours"] .hr-sheet .hr-layer[data-plate] { clip-path: none; }
+  [data-theme="hours"] .hr-sheet .hr-layer__art { position: static; inset: auto; width: 100%; height: auto; aspect-ratio: 1500 / 657; object-fit: cover; transform: none; }
+  [data-theme="hours"] .hr-sheet .hr-layer[data-plate="falling"] .hr-layer__art { transform: none; }
+  [data-theme="hours"] .hr-layer__caption { display: block; font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.3; color: var(--color-ink); }
+  [data-theme="hours"] .hr-caption { display: none; }
+  [data-theme="hours"] .hr-proof--below { display: block; padding: var(--space-xl) var(--gutter) 0; }
+}
+
 @keyframes hr-pane {
   from { opacity: 0; }
   to { opacity: 1; }
-}
-@keyframes hr-wipe {
-  from { clip-path: circle(0 at var(--hr-wipe-at, 50% 0)); }
-  to { clip-path: circle(var(--hr-wipe-r, 150vmax) at var(--hr-wipe-at, 50% 0)); }
 }
