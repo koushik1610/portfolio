@@ -10,7 +10,11 @@ import { between, stateAt, type Layout, type Words } from "./travel";
    the pictures stay as they are. Without WebGL the canvas stays empty and the
    page reads the same. */
 
-const MAX_DPR = 1.75;
+/* The specimen is drawn at the screen's own resolution. It can afford to be: it
+   draws only when the page moves. */
+const MAX_DPR = 3;
+/** Points in the cloud: enough that the skin has grain and shade, not a solid edge. */
+const POINTS = { phone: 150000, wide: 280000 };
 
 /** Every block of words the specimen steps back for. Small blocks, so that the
     points stay in sight between them. */
@@ -122,7 +126,7 @@ export function useSpecimen(ref: RefObject<HTMLDivElement | null>) {
           return { x: r.left, y: r.top + sy, w: r.width, h: r.height };
         }),
       };
-      cloud.resize({ w, h, far, grain: (wide ? 2.5 : 2) * Math.min(1.25, Math.max(0.8, heroH / 800)), dpr: Math.min(window.devicePixelRatio || 1, MAX_DPR), edge: wide ? 76 : 34 });
+      cloud.resize({ w, h, far, grain: (wide ? 1.7 : 1.15) * Math.min(1.25, Math.max(0.8, heroH / 800)), dpr: Math.min(window.devicePixelRatio || 1, MAX_DPR), edge: wide ? 76 : 34 });
       if (frame) cancelAnimationFrame(frame);
       paint();
     };
@@ -145,7 +149,7 @@ export function useSpecimen(ref: RefObject<HTMLDivElement | null>) {
     import("./specimen")
       .then(({ mountSpecimen }) => {
         if (!live) return;
-        cloud = mountSpecimen(canvas, window.innerWidth < 640 ? 64000 : 150000, pictures.length);
+        cloud = mountSpecimen(canvas, window.innerWidth < 640 ? POINTS.phone : POINTS.wide, pictures.length);
         pictures.forEach((img, i) => { if (img.complete) read(i); });
         measure();
         canvas.classList.add("is-ready");
