@@ -184,7 +184,7 @@
   /* One row at 375, 390 and 430: every control that was there stays, with
      tighter gaps and 13px type so the end group never wraps. */
   [data-theme="reveal"] .rv-bar { gap: 6px; }
-  :root[data-theme="reveal"] .rv-bar .rv-bar__end { gap: 6px; flex-wrap: nowrap; min-width: 0; justify-content: flex-end; }
+  [data-theme="reveal"] .rv-bar .rv-bar__end.rv-bar__end { gap: 6px; flex-wrap: nowrap; min-width: 0; justify-content: flex-end; }
   [data-theme="reveal"] .rv-bar__end .sc-askjump { display: none; }
   [data-theme="reveal"] .rv-bar__email,
   [data-theme="reveal"] .rv-bar__end .sc-exp,
