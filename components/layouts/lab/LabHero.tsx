@@ -1,5 +1,5 @@
 import "./styles.css";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import { Vault } from "@lucasmarkes/hairline/react";
 import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
@@ -8,13 +8,15 @@ import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_s
 import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
-import { Specimen } from "./Specimen";
+import { useSpecimen } from "./useSpecimen";
 
-/* Lab: a dark research index. A specimen of particles turns slowly behind
-   the name; the projects are filed as studies, each with its area tags and
-   short notes in mono. Reference: MotionSites' AXON (free design), studied
+/* Lab: a dark research index. A specimen of particles opens behind the name and
+   carries the whole page: scrolling flies into it, its points leave to draw each
+   study's picture beside the study's text, and they gather again above the
+   contact. The scroll position is the only input. Reference: MotionSites' AXON (free design), studied
    from its public preview; no code, prompt text or assets taken.
-   This file is the page; sphere.ts draws the specimen. */
+   This file is the page; travel.ts turns a scroll position into a state,
+   specimen.ts draws it, and useSpecimen.ts joins the two. */
 
 const DECISION = decisionById("d-05");
 const BASELINE = projectById("baseline");
@@ -43,16 +45,16 @@ const FILTERS: ReadonlyArray<{ key: Area | "all"; label: string; n: number }> = 
   ...(Object.keys(AREAS) as Area[]).map((k) => ({ key: k, label: AREAS[k], n: STUDIES.filter((s) => s.areas.includes(k)).length })),
 ];
 
-/* Entrance order for the hero, read by styles.css as --i. */
-const at = (i: number) => ({ "--i": i }) as CSSProperties;
-
 export default function LabHero() {
+  const root = useRef<HTMLDivElement>(null);
+  useSpecimen(root);
   const [area, setArea] = useState<Area | "all">("all");
   const shown = STUDIES.filter((s) => area === "all" || s.areas.includes(area));
 
   return (
-    <div className="lb-root">
+    <div className="lb-root" ref={root}>
       <SkipLink targetId="lab-main" />
+      <div className="lb-specimen" aria-hidden="true"><canvas data-lb-canvas /></div>
       <header className="lb-bar">
         <a className="lb-mark" href="#lab-main">KK<span className="visually-hidden"> {IDENTITY.name}</span></a>
         <nav className="lb-links" aria-label="Sections">
@@ -72,24 +74,23 @@ export default function LabHero() {
       </header>
 
       <main {...skipTarget("lab-main")}>
-        <section className="lb-hero" aria-labelledby="lb-name">
+        <section className="lb-hero" data-lb-hero aria-labelledby="lb-name">
           <div className="lb-hero__copy">
-            <h1 id="lb-name" className="lb-name lb-in" style={at(0)}>{IDENTITY.name}</h1>
+            <h1 id="lb-name" className="lb-name">{IDENTITY.name}</h1>
             <dl className="lb-notes lb-notes--lede">
-              <div className="lb-in" style={at(1)}><dt>now</dt><dd>{IDENTITY.lede}</dd></div>
+              <div><dt>now</dt><dd>{IDENTITY.lede}</dd></div>
             </dl>
           </div>
           <dl className="lb-notes lb-notes--hero">
-            <div className="lb-in" style={at(2)}><dt>scope</dt><dd>{FIGURES[0].value} {FIGURES[0].label}, {FIGURES[1].value} {FIGURES[1].label}</dd></div>
+            <div><dt>scope</dt><dd>{FIGURES[0].value} {FIGURES[0].label}, {FIGURES[1].value} {FIGURES[1].label}</dd></div>
           </dl>
-          <Specimen />
         </section>
 
         <section className="lb-own" aria-labelledby="lb-own-h">
           <h2 id="lb-own-h" className="lb-statement">{STATEMENT}</h2>
           {/* The baseline's figure: a line vault from Hairline (MIT). Decoration only. */}
           <Vault className="lb-vault" intensity={0.35} aria-hidden="true" />
-          <div className="lb-own__base">
+          <div className="lb-own__base" data-lb-base>
             <h3>{BASELINE.name}</h3>
             <p>{BASELINE.prose.medium}</p>
             <dl className="lb-figures">
@@ -127,7 +128,7 @@ export default function LabHero() {
                 <li key={s.id} className="lb-study" hidden={!on}>
                   <div className="lb-study__plate">
                     {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
-                    <img src={`/lab/work/${s.id}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" />
+                    <img data-lb-picture src={`/lab/work/${s.id}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" />
                   </div>
                   <div className="lb-study__text">
                     <h3>{s.name}</h3>
@@ -179,6 +180,9 @@ export default function LabHero() {
             ))}
           </ol>
         </section>
+
+        {/* Empty on purpose: the specimen comes back together here. */}
+        <div className="lb-gather" data-lb-gather aria-hidden="true" />
 
         <section id="lb-contact" className="lb-contact" aria-labelledby="lb-contact-h">
           <div className="lb-contact__lead">
