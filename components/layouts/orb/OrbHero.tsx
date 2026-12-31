@@ -23,7 +23,7 @@ const AREAS = [
    already in the hero sentence and in What I build, and the screen stays near
    80 words. */
 const BIO = IDENTITY.bio.full.split(/(?<=\.)\s+/).slice(0, 2).join(" ");
-const FIGURES = [STATS.signatures, STATS.awsDetectionScope, STATS.newDetections, STATS.cloudYears];
+const FIGURES = [STATS.signatures, STATS.awsDetectionScope, STATS.mcpBaselines, STATS.cloudYears];
 const SECTIONS = [["Home", "#orb-main"], ["Work", "#work"], ["About", "#about-bio"], ["Contact", "#contact"]] as const;
 
 export default function OrbHero() {

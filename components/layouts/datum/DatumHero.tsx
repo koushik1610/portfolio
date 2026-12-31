@@ -2,7 +2,7 @@
 
 import "./styles.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { IDENTITY, PROJECTS, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById } from "@/lib/profile";
+import { IDENTITY, PROJECTS, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
@@ -30,7 +30,7 @@ const METRICS = [
 /* The guide copies come from profile and stats fields that no other block on
    this page renders, so no sentence or heading appears twice on one screen. */
 const SECTIONS = [
-  { id: "work", label: "Work", title: PROJECTS[0].shortName ?? "", text: STATS.awsDetectionScope.context },
+  { id: "work", label: "Work", title: projectById("baseline").shortName ?? "", text: STATS.awsDetectionScope.context },
   { id: "decision", label: "Decision", title: "Why it was tempting", text: DECISION.whyTempting ?? "" },
   { id: "career", label: "Career", title: STATS.experience.value, text: STATS.experience.context },
   { id: "contact", label: "Contact", title: IDENTITY.shortTitle, text: IDENTITY.openTo },
