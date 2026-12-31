@@ -249,7 +249,7 @@ export default function LineHero() {
       walkShown.current = next;
       stage.dataset.walkFrame = next.toFixed(1);
       draw(next);
-      if (Math.abs(walkTarget.current - walkShown.current) >= 0.35 && walkVisible.current) {
+      if (walkTarget.current !== walkShown.current && walkVisible.current) {
         walkRaf.current = requestAnimationFrame(tick);
       }
     };

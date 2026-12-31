@@ -194,6 +194,24 @@
   line-height: 1.5;
 }
 
+/* On phones and tablets the copy sits over lamps and roof beams. A wash of the
+   paper colour keeps every line above 4.5 to 1. It scrolls with the copy. */
+@media (max-width: 1023px) {
+  [data-theme="line"] .ln-hall__copy {
+    position: relative;
+    isolation: isolate;
+  }
+
+  [data-theme="line"] .ln-hall__copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -96px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-paper-2) 62%, transparent), color-mix(in srgb, var(--color-paper-2) 58%, transparent) 62%, transparent);
+  }
+}
+
 [data-theme="line"] .ln-walk-steps {
   position: relative;
 }
