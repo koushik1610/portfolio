@@ -15,7 +15,8 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon, Marble and the AI ex
 | Lab: dark research index with a particle specimen | Live (PR 11) |
 | Retire Detect, Nudge, Board, Waterline, Lock, Unmask, Line, Wall, Rack and Flow | Done (PR 10) |
 | Hours: the owner's sketch, following the visitor's clock | Live (PR 19) |
-| Hours: three ink drawings that change only with scroll, day to night | In PR (S-P36) |
+| Hours: three ink drawings that change only with scroll, day to night | Live (PR 47) |
+| Hours: the drawings leave their frame and fall the length of the page with the text | In PR (S-P42) |
 | Hero list and Unslop fixes on Orb, Reveal and Lab | Live (PR 18, PR 20, PR 21, PR 23) |
 | Titles, social cards and SEO audit fixes | Live (PR 17, PR 22) |
 | Smoke test exit fix | Merged (PR 24) |

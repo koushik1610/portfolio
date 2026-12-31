@@ -301,7 +301,7 @@ Source: saved post [DhROXkSNxSZ](https://www.instagram.com/p/DhROXkSNxSZ/), read
 | No white flash | The page paints in its own colours from the first frame | In place. The `<head>` script from `rotationScript()` in `lib/rotation.ts` sets `data-theme` before first paint, and `app/layout.tsx` loads every theme's colour tokens up front |
 | Streaming results | Results appear one by one as they arrive | Not used. The site is a static export with no results to stream |
 | Honest progress | A progress bar shows the real amount done | Not used. The site has no progress bar and no action long enough to need one |
-| Preload the next batch | The next group of items loads before the visitor reaches the end of the list | Not used. No list loads in batches. Hours loads its first drawing at high priority with the first paint, then mounts the standing and falling drawings right after that paint so each wipe lands on a loaded sheet (`components/layouts/hours/HoursHero.tsx`) |
+| Preload the next batch | The next group of items loads before the visitor reaches the end of the list | Not used. No list loads in batches. Hours loads its first drawing at high priority with the first paint, and the standing and falling drawings load with the page, before he stands up (`components/layouts/hours/HoursHero.tsx`) |
 | Auto-retry countdown | A failed load says when it will try again, and then tries | Not used. When a theme's code does not arrive, `lib/reload.ts` reloads the page with no countdown, at most once in 30 seconds. If that does not help, `components/Hero.tsx` shows the basic text page |
 | Leave and get notified | A long job lets the visitor leave and tells them when it ends | Not used. The site runs no long jobs |
 

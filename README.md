@@ -69,7 +69,7 @@ The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlo
 * [![Next][Next.js]][Next-url]
 * [![TypeScript][TypeScript]][TypeScript-url]
 
-Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal pins its scroll stage at every size and runs the planes with GSAP; Lenis smooths the scroll on wide screens with a mouse only, both in its own chunk, and reduced motion leaves everything in place. Horizon's circular reveal uses a CSS view timeline where supported and the same transform from the scroll position through `watchCover` where not. Hours runs its pinned scroll stage on the shared `watchStage` helper (`components/layouts/_shared/scrollStage.ts`), with no extra dependency, and shows the three drawings stacked under reduced motion. Lab draws its particle specimen with three.js in one draw call, stops it when off screen, and shows one still frame under reduced motion. Marble draws its ground with one WebGL2 shader, under the same two rules, and shows a still gradient without WebGL2.
+Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal pins its scroll stage at every size and runs the planes with GSAP; Lenis smooths the scroll on wide screens with a mouse only, both in its own chunk, and reduced motion leaves everything in place. Horizon's circular reveal uses a CSS view timeline where supported and the same transform from the scroll position through `watchCover` where not. Hours moves one cut-out figure down the whole page from the scroll position (`components/layouts/hours/travel.ts` and `useFall.ts`), with no extra dependency; under reduced motion each drawing rests in the text. Lab draws its particle specimen with three.js in one draw call, stops it when off screen, and shows one still frame under reduced motion. Marble draws its ground with one WebGL2 shader, under the same two rules, and shows a still gradient without WebGL2.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -82,7 +82,7 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 | `orb` | Own, from before Hallmark | A film of drifting light behind translucent sheets, serif type, no accent | Grey |
 | `reveal` | Custom | A full-bleed photograph with their name set between them and the background on the first frame, and the planes part on scroll | Black |
 | `lab` | Custom | A particle specimen turns behind the name on a dark ground, short mono notes sit at the right, and the projects below are filed as studies with area filters | Near-black |
-| `hours` | Custom | Three ink drawings of one working day (desk, standing, falling) change only with the scroll position beside the name, as the ground turns from day to evening to night | Warm paper, dim in the evening, dark at night |
+| `hours` | Custom | The owner's three ink drawings travel with the text: he sits in front of his name, stands beside the statement, falls past every project and role, and lands back at the desk, as day turns to night | Warm paper, brown dusk, near-black night, lit sheets |
 | `card` | Custom | A deck of printed cards to flick through, the portrait card in front | Warm neutral |
 | `horizon` | Custom | The career is a route along a planet's rim, and daylight opens out of the horizon on scroll | Night navy, then daylight |
 | `marble` | Custom | A slow sheet of marbled colour sweeps in from the top right behind a very large name | White |
@@ -97,8 +97,8 @@ lib/profile.ts, lib/stats.ts      every sentence and every number
 lib/resume.ts                     generated from the Ascend master by scripts/sync-resume.py
 lib/themes.ts                     the slugs, names, and Hallmark genres
 lib/rotation.ts                   which theme a visitor sees, and the pre-paint <head> script
-components/layouts/_shared/scrollStage.ts   shared scroll progress for a pinned stage or cover range (Hours, Horizon)
-components/layouts/hours/scene.ts  the Hours scene and wipes as a pure function of scroll progress
+components/layouts/_shared/scrollStage.ts   shared scroll progress for a cover range (Horizon)
+components/layouts/hours/travel.ts the Hours fall, stand and light as pure functions of scroll position
 lib/fonts.ts                      every face, self-hosted
 components/Hero.tsx               slug to rendered theme (a Record, so a missing theme fails the build)
 components/themeLoaders.ts        slug to theme chunk (a Record too)
