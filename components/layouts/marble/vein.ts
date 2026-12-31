@@ -61,9 +61,9 @@ export const ease = (t: number): number => t * t * (3 - 2 * t);
 
 const midY = (b: Box): number => (b.top + b.bottom) / 2;
 
-/** Stroke width for a viewport width: thin at the edge on a phone, 15px wide on a desktop. */
+/** Stroke width for a viewport width: visible at the edge on a phone, 15px wide on a desktop. */
 export function strokeAt(width: number): number {
-  return clamp(width * 0.011, 3.5, 15);
+  return clamp(width * 0.012, 5.5, 15);
 }
 
 /** Bright band height: about half a desktop screen, about a third of a phone. */
@@ -189,8 +189,8 @@ export function buildVein(input: VeinInput): VeinPlan {
     const right = Math.max(0, ...blocks.map((b) => b.right), ...boxes.map((b) => b.right));
     const { lo, hi } = gutter(right, width, stroke);
     const span = hi - lo;
-    const gapX = lo + span * 0.25;
-    const rowX = hi - span * 0.25;
+    const gapX = lo + span * 0.1;
+    const rowX = hi - span * 0.1;
     const startY = Math.max(0, heroBottom - 20);
     pushStop(points, { x: rowX, y: startY });
     let prev: Box | null = null;
@@ -213,7 +213,7 @@ export function buildVein(input: VeinInput): VeinPlan {
     const targetRight = Math.max(0, ...blocks.map((b) => b.right));
     const { lo, hi } = gutter(targetRight, width, stroke);
     const candidate = blocks.map((b, i) => {
-      const frac = i % 2 === 0 ? 0.44 : 0.56;
+      const frac = i % 2 === 0 ? 0.18 : 0.82;
       const x = clamp(lo + (hi - lo) * frac, lo, hi);
       return { x, y: midY(b) };
     });

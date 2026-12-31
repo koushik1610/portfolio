@@ -33,7 +33,7 @@ const VEIN_STOPS = [
 
 function VeinPaint({ id }: { id: string }) {
   return (
-    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000" data-mb-vein-grad>
       {VEIN_STOPS.map(([offset, className]) => (
         <stop key={offset} offset={offset} className={className} />
       ))}

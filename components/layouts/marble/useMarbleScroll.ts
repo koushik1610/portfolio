@@ -20,6 +20,7 @@ export function useMarbleScroll(ref: RefObject<HTMLDivElement | null>) {
     const base = root.querySelector<SVGSVGElement>("[data-mb-vein-base]");
     const pulse = root.querySelector<SVGSVGElement>("[data-mb-vein-pulse]");
     const shift = root.querySelector<SVGGElement>("[data-mb-vein-shift]");
+    const grads = Array.from(root.querySelectorAll<SVGLinearGradientElement>("[data-mb-vein-grad]"));
     const paths = Array.from(root.querySelectorAll<SVGPathElement>("[data-mb-vein-path]"));
     const first = root.querySelector<HTMLElement>(".mb-first");
     const tiles = Array.from(root.querySelectorAll<HTMLElement>(".mb-tile"));
@@ -97,6 +98,8 @@ export function useMarbleScroll(ref: RefObject<HTMLDivElement | null>) {
     };
 
     const layout = (): void => {
+      /* Measure unshifted document positions; ResizeObserver can fire while rows are translated. */
+      clearRows();
       const rect = root.getBoundingClientRect();
       originY = rect.top + window.scrollY;
       const width = rect.width;
@@ -121,7 +124,7 @@ export function useMarbleScroll(ref: RefObject<HTMLDivElement | null>) {
       if (record) blocks.push({ ...contentBox(record), id: "decision" });
       if (roles) blocks.push({ ...contentBox(roles), id: "career" });
       if (contact) blocks.push({ ...contentBox(contact), id: "contact" });
-      const settle = settleEls.map(measureBox);
+      const settle = settleEls.map((el) => (el.classList.contains("mb-section") ? contentBox(el) : measureBox(el)));
 
       plan = buildVein({
         width,
@@ -140,6 +143,7 @@ export function useMarbleScroll(ref: RefObject<HTMLDivElement | null>) {
         pulse.setAttribute("viewBox", `0 0 ${width.toFixed(2)} ${plan.band.toFixed(2)}`);
         pulse.style.height = `${plan.band.toFixed(2)}px`;
       }
+      for (const grad of grads) grad.setAttribute("y2", height.toFixed(2));
       const d = veinPath(plan.points);
       for (const path of paths) path.setAttribute("d", d);
       root.style.setProperty("--mb-vein-w", `${plan.stroke.toFixed(2)}px`);

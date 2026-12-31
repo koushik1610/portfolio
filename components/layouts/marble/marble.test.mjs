@@ -39,6 +39,8 @@ for (const p of desktopSamples) {
   assert.ok(p.y >= 0 && p.y <= height);
 }
 for (let i = 1; i < desktopSamples.length; i++) assert.ok(desktopSamples[i].y >= desktopSamples[i - 1].y - 1e-9, "route only moves down the page");
+const desktopXs = desktop.points.map((p) => p.x);
+assert.ok(Math.max(...desktopXs) - Math.min(...desktopXs) >= 20, "desktop vein bends across the open right side");
 assert.match(veinPath(desktop.points), /^M .* C /, "route is a cubic path");
 
 /* ── Phone: the same vein stays in the edge gutter and bends in the gaps
@@ -81,6 +83,8 @@ for (const p of phoneSamples) {
   assert.ok(p.x - phone.stroke / 2 > phoneRight + 1, `phone vein clear of all text at y ${p.y}`);
   assert.ok(p.x + phone.stroke / 2 < phoneWidth, "phone vein stays inside the edge");
 }
+const phoneXs = phone.points.map((p) => p.x);
+assert.ok(Math.max(...phoneXs) - Math.min(...phoneXs) >= 2, "phone vein bends in the gaps instead of collapsing to a straight line");
 const gapYs = phone.anchors.map((a) => a.y);
 const rowYs = phoneBoxes.map(mid);
 assert.ok(gapYs.some((y) => y > phoneBoxes[0].bottom && y < phoneBoxes[1].top), "a gap anchor sits between two rows");
