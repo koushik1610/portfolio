@@ -1,8 +1,9 @@
-/* Hallmark · shape: Lab (a specimen of particles turns slowly behind the name on a dark ground; a short note in mono sits at the right; below, the projects are filed as studies with area filters, then the method, one decision record, the career log and contact) · genre: atmospheric · theme: custom (owner approved 2026-12-13) · redesign: full · job: hire · idea: "a security researcher's notebook, open at the index" · vibe: "a dark lab index lit by its own specimen"
+/* Hallmark · shape: Lab (a specimen of particles opens behind the name on a dark ground and follows the scroll down the page; a short note in mono sits at the right; below, the projects are filed as studies with area filters, then the method, one decision record, the career log and contact) · genre: atmospheric · theme: custom (owner approved 2026-12-13) · redesign: full · job: hire · idea: "a security researcher's notebook, open at the index" · vibe: "a dark lab index lit by its own specimen"
  * paper: #050507 near-black with a cold cast · accent: #b9aaff violet on the Email control and focus only; the specimen carries the rest · display: IBM Plex Sans 300 for the name and heads · body: IBM Plex Sans · mono: IBM Plex Mono for notes, labels and dates only · hero: the specimen fills the screen; his name top left with the sentence as a mono note under it, one short note at the right; contact is plain links in the bar, no buttons · nav: edge-aligned, overlaid, quiet · footer: his name, still, on the colophon line · imagery: the specimen (three.js points) and seven study plates made once from the shared project pictures as dot fields, and one Hairline line vault (MIT) beside the baseline · signature: the specimen, and the studies index filtered by area
  * axes: dark/grotesque plus mono/cool · posture: open · contrast: pass (ink 17.2, muted 7.0, accent 9.9, accent-ink on accent 9.7) · fold: pass · v2.0.0
- * motion: three.js, one Points draw call: the specimen grows in over 2.2s, turns at 0.06 rad/s, breathes, and parts around a mouse pointer; it stops when off screen or when the tab is hidden; the vault turns its dial for a fine pointer only; the hero name and notes rise once in order; reduced motion: one still frame of the specimen, words in place
+ * motion: the scroll position is the only input (travel.ts). three.js, one Points draw call: scrolling flies into the shell, its points settle into each study picture as it arrives and leave after it, and the shell is whole again above the contact; the points go quiet behind words; one frame per scroll change and none at rest; reduced motion: the still shell on the first screen and the finished pictures
  * 2026-12-22 pass (hero list and Unslop audit): the rule and the availability move out of the hero; four type sizes; a switch that pauses the specimen; violet leaves the labels; the specimen sits clear of the notes; no period on the statement; no stretched footer name.
+ * 2026-12-31 pass (owner): the clock, the pointer effect, the entrance and the pause switch are gone; the specimen follows the scroll for the whole page, on phones too.
  * keyboard: skip link, KK, Studies, Decision, Career, Contact, Email me, Résumé, Ask an AI, Next theme, the motion switch, four area filters, the decision's disclosure, Email me, Résumé, three contact links, Copy email, four Ask links
  * references: MotionSites AXON (free design), studied from its public preview video; no code, prompt text or assets taken */
 /* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
@@ -42,12 +43,21 @@
 [data-theme="lab"] .lb-root a.lb-contact-link:first-child { color: var(--color-accent); }
 [data-theme="lab"] .lb-contact-link:hover { text-decoration-thickness: 2px; }
 
-/* The hero: the specimen fills the frame; the name and a note sit top left, one note top right, the motion switch bottom left. */
+/* The hero: the specimen fills the frame; the name and a note sit top left and one note top right. */
 [data-theme="lab"] .lb-hero { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto; gap: var(--space-xl) var(--gap-columns); height: 100svh; min-height: 620px; padding: 112px max(var(--gutter), calc((100% - var(--container)) / 2)) var(--space-2xl); box-sizing: border-box; overflow: clip; isolation: isolate; }
-[data-theme="lab"] .lb-specimen { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-[data-theme="lab"] .lb-specimen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--color-scrim) 0%, transparent 38%), linear-gradient(to right, var(--color-scrim-soft) 0%, transparent 45%), linear-gradient(to left, var(--color-scrim) 0%, var(--color-scrim) 24%, transparent 36%), linear-gradient(to bottom, var(--color-scrim) 0%, transparent 14%); }
-[data-theme="lab"] .lb-specimen canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 900ms var(--ease-out); }
+/* The specimen: one canvas behind the whole page. It holds still on the screen
+   and the scroll position moves what it draws (useSpecimen.ts). Under reduced
+   motion it stays on the first screen. lvh, so a phone's folding address bar
+   never resizes it. */
+[data-theme="lab"] .lb-specimen { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 0; pointer-events: none; }
+[data-theme="lab"] .lb-root[data-lb-live="still"] .lb-specimen { position: absolute; height: 100svh; }
+[data-theme="lab"] .lb-specimen canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 600ms var(--ease-out); }
 [data-theme="lab"] .lb-specimen canvas.is-ready { opacity: 1; }
+[data-theme="lab"] .lb-root main, [data-theme="lab"] .lb-footer { position: relative; z-index: 1; }
+/* The empty stretch where the specimen is whole again. */
+[data-theme="lab"] .lb-gather { height: 100svh; }
+[data-theme="lab"] .lb-root[data-lb-live="still"] .lb-gather, [data-theme="lab"] .lb-root:not([data-lb-live]) .lb-gather { height: 0; }
+[data-theme="lab"] .lb-root[data-lb-live="scroll"] .lb-study__plate { background: none; }
 [data-theme="lab"] .lb-hero__copy { grid-column: 1 / span 5; grid-row: 1; align-self: start; display: grid; gap: var(--space-lg); }
 [data-theme="lab"] .lb-name { margin: 0; max-width: 9ch; font-size: var(--text-display); font-weight: 300; line-height: 0.98; letter-spacing: var(--tracking-display); }
 [data-theme="lab"] .lb-notes--lede { max-width: 28ch; }
@@ -62,31 +72,13 @@
 [data-theme="lab"] .lb-notes dd { margin: 0; color: var(--color-ink-2); }
 [data-theme="lab"] .lb-notes--hero dd { color: var(--color-ink); }
 [data-theme="lab"] .lb-notes--hero { grid-column: 9 / -1; grid-row: 1; align-self: start; max-width: 26ch; justify-self: end; }
-/* The motion switch: a quiet text control at the foot of the hero. The wrapper takes the entrance, so the press state keeps its own transform. */
-[data-theme="lab"] .lb-motion { grid-column: 1 / span 5; grid-row: 2; justify-self: start; align-self: end; }
-[data-theme="lab"] .lb-motion button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-muted); font-family: var(--font-mono); font-size: var(--text-body); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; cursor: pointer; transition: transform 150ms var(--ease-out); }
-[data-theme="lab"] .lb-motion button:active { transform: scale(0.97); }
-[data-theme="lab"] .lb-motion button:focus-visible { color: var(--color-ink); }
-@media (hover: hover) and (pointer: fine) {
-  [data-theme="lab"] .lb-motion button:hover { color: var(--color-ink); }
-}
-
-/* The one entrance: hero words rise in order, once. The resting state is the revealed state. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-theme="lab"] .lb-in { animation: lb-rise 900ms var(--ease-out) both; animation-delay: calc(280ms + var(--i, 0) * 90ms); }
-}
-@keyframes lb-rise { from { opacity: 0; transform: translateY(18px); } }
-
 /* What I own: the method as a statement, the baseline under it. */
 [data-theme="lab"] .lb-own, [data-theme="lab"] .lb-studies, [data-theme="lab"] .lb-decision, [data-theme="lab"] .lb-career, [data-theme="lab"] .lb-contact { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); box-sizing: content-box; }
 [data-theme="lab"] .lb-own { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-2xl) var(--gap-columns); padding-block: var(--section-gap-s) 0; }
 [data-theme="lab"] .lb-statement { grid-column: 1 / span 10; margin: 0; font-size: var(--text-section); font-weight: 300; line-height: 1.12; letter-spacing: -0.015em; }
 [data-theme="lab"] .lb-own__base { grid-column: 5 / -1; grid-row: 2; display: grid; gap: var(--space-md); }
-/* The vault: a small line figure beside the baseline, in the page's greys, not the accent. It answers only a fine pointer, and holds still under reduced motion. */
+/* The vault: a small line figure beside the baseline, in the page's greys, not the accent. It holds still. */
 [data-theme="lab"] .lb-vault { grid-column: 1 / span 3; grid-row: 2; align-self: start; width: 100%; max-width: 240px; pointer-events: none; }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  [data-theme="lab"] .lb-vault { pointer-events: auto; }
-}
 [data-theme="lab"] .lb-own__base h3 { margin: 0; font-size: var(--text-title); font-weight: 500; }
 [data-theme="lab"] .lb-own__base > p { margin: 0; max-width: 62ch; color: var(--color-ink-2); }
 [data-theme="lab"] .lb-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); margin: var(--space-lg) 0 0; padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
@@ -172,11 +164,11 @@
   [data-theme="lab"] .lb-bar { grid-template-columns: auto 1fr; }
   [data-theme="lab"] .lb-hero { grid-template-rows: auto 1fr auto; padding-top: 88px; }
   [data-theme="lab"] .lb-hero__copy { grid-column: 1 / -1; grid-row: 1; }
-  [data-theme="lab"] .lb-specimen::after { background: linear-gradient(to bottom, var(--color-scrim) 0%, transparent 26%), linear-gradient(to top, var(--color-scrim) 0%, transparent 42%); }
   [data-theme="lab"] .lb-notes--hero { grid-column: 1 / -1; grid-row: 3; align-self: end; justify-self: start; max-width: 40ch; }
-  [data-theme="lab"] .lb-motion { grid-column: 1 / -1; grid-row: 3; justify-self: end; }
   [data-theme="lab"] .lb-statement, [data-theme="lab"] .lb-own__base { grid-column: 1 / -1; }
   [data-theme="lab"] .lb-own__base { grid-row: auto; }
+  /* Room to see the shell close round the statement on the way in. */
+  [data-theme="lab"] .lb-root[data-lb-live="scroll"] .lb-own__base { margin-top: 34svh; }
   /* One column leaves nothing for the vault to sit beside. */
   [data-theme="lab"] .lb-vault { display: none; }
   [data-theme="lab"] .lb-rail { grid-column: 1 / -1; position: static; }
@@ -198,7 +190,7 @@
   [data-theme="lab"] .th-btn { padding: 0 var(--space-md); }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="lab"] .th-btn, [data-theme="lab"] .lb-tag, [data-theme="lab"] .lb-links a, [data-theme="lab"] .lb-motion button { transition: none; }
+  [data-theme="lab"] .th-btn, [data-theme="lab"] .lb-tag, [data-theme="lab"] .lb-links a{ transition: none; }
   [data-theme="lab"] .lb-specimen canvas { transition: none; }
 }
 
