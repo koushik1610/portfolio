@@ -69,7 +69,7 @@ The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlo
 * [![Next][Next.js]][Next-url]
 * [![TypeScript][TypeScript]][TypeScript-url]
 
-Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal runs its scroll stage with GSAP and smooth scroll with Lenis, both in its own chunk, and honours reduced motion. Hours runs its pinned scroll stage on the shared `watchStage` helper (`components/layouts/_shared/scrollStage.ts`), with no extra dependency, and shows the three drawings stacked under reduced motion. Lab draws its particle specimen with three.js in one draw call, stops it when off screen, and shows one still frame under reduced motion. Marble draws its ground with one WebGL2 shader, under the same two rules, and shows a still gradient without WebGL2.
+Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal pins its scroll stage at every size and runs the planes with GSAP; Lenis smooths the scroll on wide screens with a mouse only, both in its own chunk, and reduced motion leaves everything in place. Horizon's circular reveal uses a CSS view timeline where supported and the same transform from the scroll position through `watchCover` where not. Hours runs its pinned scroll stage on the shared `watchStage` helper (`components/layouts/_shared/scrollStage.ts`), with no extra dependency, and shows the three drawings stacked under reduced motion. Lab draws its particle specimen with three.js in one draw call, stops it when off screen, and shows one still frame under reduced motion. Marble draws its ground with one WebGL2 shader, under the same two rules, and shows a still gradient without WebGL2.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -97,7 +97,7 @@ lib/profile.ts, lib/stats.ts      every sentence and every number
 lib/resume.ts                     generated from the Ascend master by scripts/sync-resume.py
 lib/themes.ts                     the slugs, names, and Hallmark genres
 lib/rotation.ts                   which theme a visitor sees, and the pre-paint <head> script
-components/layouts/_shared/scrollStage.ts   shared scroll progress for a pinned stage (Hours)
+components/layouts/_shared/scrollStage.ts   shared scroll progress for a pinned stage or cover range (Hours, Horizon)
 components/layouts/hours/scene.ts  the Hours scene and wipes as a pure function of scroll progress
 lib/fonts.ts                      every face, self-hosted
 components/Hero.tsx               slug to rendered theme (a Record, so a missing theme fails the build)

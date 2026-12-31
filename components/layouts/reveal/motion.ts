@@ -4,12 +4,12 @@ import Lenis from "lenis";
 
 /* Reveal's motion: the scroll stage.
 
-   On wide screens with a mouse the hero sticks for one screen of scroll
-   (CSS sticky, not a GSAP pin, so the h1 keeps the focus that "Next theme"
-   gives it) while Lenis smooths it: the background drifts and darkens, the
-   person comes toward you, the two names slide apart at different speeds and
-   the small type leaves first. On phones and tablets the same planes drift at
-   a smaller scale with no pin.
+   The hero sticks for one screen of scroll at every size when motion is
+   allowed (CSS sticky, not a GSAP pin, so the h1 keeps the focus that "Next
+   theme" gives it). The background drifts and darkens, the person comes
+   toward you, the two names slide apart and the small type leaves first. On
+   wide screens with a mouse Lenis smooths the scroll; touch screens keep
+   native scrolling and get the same planes without it.
 
    There is no preloader. The page as written in the markup is the first frame
    and the resting state: the photograph, name, sentence and figure are all in
@@ -18,8 +18,12 @@ import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const WIDE = "(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (pointer: fine)";
-const NARROW = "(prefers-reduced-motion: no-preference) and (not ((min-width: 1024px) and (pointer: fine)))";
+const MOTION = "(prefers-reduced-motion: no-preference)";
+const WIDE = `${MOTION} and (min-width: 1024px) and (pointer: fine)`;
+const SIDEWAYS = `${MOTION} and (max-width: 1023px) and (max-height: 499px)`;
+const NARROW = `${MOTION} and (not ((min-width: 1024px) and (pointer: fine))) and (not ((max-width: 1023px) and (max-height: 499px)))`;
+
+type StageMode = "wide" | "narrow" | "sideways";
 
 const part = <T extends Element = HTMLElement>(root: HTMLElement, key: string): T => {
   const el = root.querySelector<T>(`[data-rv="${key}"]`);
@@ -31,16 +35,20 @@ const parts = (root: HTMLElement, key: string) => Array.from(root.querySelectorA
 /** Starts the motion for the page under `root`. Returns the cleanup. */
 export function startReveal(root: HTMLElement): () => void {
   const mm = gsap.matchMedia(root);
-  mm.add(WIDE, () => scrollStage(root, true));
-  mm.add(NARROW, () => scrollStage(root, false));
+  mm.add(WIDE, () => scrollStage(root, "wide"));
+  mm.add(SIDEWAYS, () => scrollStage(root, "sideways"));
+  mm.add(NARROW, () => scrollStage(root, "narrow"));
   return () => mm.revert();
 }
 
-/* The planes, slowest to fastest: background, name, person, small type. */
-function scrollStage(root: HTMLElement, wide: boolean) {
-  const hero = part(root, "hero");
+/* The planes, slowest to fastest: background, name, person, small type.
+   Wide screens with a mouse smooth the scroll with Lenis; touch screens keep
+   native scrolling. A phone held sideways (under 500px tall) keeps the face
+   whole in the short frame, so its person plane grows less. */
+function scrollStage(root: HTMLElement, mode: StageMode) {
+  const wide = mode === "wide";
+  const sideways = mode === "sideways";
   const [first, last] = parts(root, "line");
-  const k = wide ? 1 : 0.5;
   let lenis: Lenis | null = null;
   let tick: ((time: number) => void) | null = null;
   if (wide) {
@@ -52,21 +60,17 @@ function scrollStage(root: HTMLElement, wide: boolean) {
     gsap.ticker.lagSmoothing(0);
   }
   const stage = part(root, "stage");
-  if (wide) stage.setAttribute("data-staged", "");
   gsap
     .timeline({
       defaults: { ease: "none" },
-      scrollTrigger: wide
-        ? { trigger: stage, start: "top top", end: "bottom bottom", scrub: true }
-        : { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+      scrollTrigger: { trigger: stage, start: "top top", end: "bottom bottom", scrub: true },
     })
-    .to(part(root, "plate"), { scale: 1 + 0.12 * k, yPercent: 6 * k, opacity: 1 - 0.55 * k }, 0)
-    .to(part(root, "subject"), { scale: 1 + 0.22 * k, yPercent: -3 * k }, 0)
-    .to(first, { xPercent: -28 * k, yPercent: -30 * k }, 0)
-    .to(last, { xPercent: 22 * k, yPercent: -55 * k }, 0)
+    .to(part(root, "plate"), { scale: 1.12, yPercent: 6, opacity: 0.45 }, 0)
+    .to(part(root, "subject"), { scale: sideways ? 1 : wide ? 1.22 : 1.16, yPercent: sideways ? 0 : -3 }, 0)
+    .to(first, { xPercent: wide ? -28 : -14, yPercent: -30 }, 0)
+    .to(last, { xPercent: wide ? 22 : 14, yPercent: -55 }, 0)
     .to(part(root, "hud"), { opacity: 0, yPercent: -60, duration: 0.45 }, 0);
   return () => {
-    stage.removeAttribute("data-staged");
     if (tick) gsap.ticker.remove(tick);
     gsap.ticker.lagSmoothing(500, 33);
     lenis?.destroy();
