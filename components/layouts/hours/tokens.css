@@ -1,4 +1,4 @@
-/* hours tokens: the owner's ink sketch on its own warm paper. By day the page is that paper, so the drawing sits in it with no edge. In the evening the light drops and the sheet shows against a dimmer page. At night the page goes dark and the sheet stays lit. One face, EB Garamond. The Email control takes two of the sketch's own colours: its dark wash by day and in the evening, and the light centre of its paper at night. data-daypart names the scene and comes from the scroll stage (HoursHero.tsx); the head script sets day before first paint so the attribute is defined from the start. */
+/* hours tokens: ink on the warm paper of the owner's sketch. The ground goes from that paper through a brown dusk to a near-black night; the sheets that carry the text stay lit paper all the way, so their ink never changes. One face, EB Garamond. data-daypart names the light and comes from the scroll position (useFall.ts); the head script sets day before first paint so the attribute is defined from the start. */
 :root[data-theme="hours"] {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
@@ -8,7 +8,8 @@
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 900ms;
   --container: 1240px; --gutter: 48px; --gap-columns: 40px; --section-gap-s: 112px; --section-gap: 160px; --section-gap-l: 200px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-sheet: #ede6d7; --color-art-paper: #f0eadd;
+  --color-sheet: #f6f1e5; --color-sheet-ink: #17140f; --color-sheet-ink-2: #3a342b; --color-sheet-muted: #5f574a; --color-sheet-rule: rgb(23 20 15 / 0.16); --color-sheet-rule-strong: rgb(23 20 15 / 0.55); --color-sheet-fill: #2b2721; --color-shade: rgb(23 20 15 / 0.22);
+  --color-day: #ede6d7; --color-dusk-top: #d9cdb6; --color-dusk-low: #a98a63; --color-night-top: #0d0d0f; --color-night-low: #1e1b18; --color-moon: #e9e2d1;
   --color-paper: #ede6d7; --color-paper-2: #e4dccb; --color-ink: #17140f; --color-ink-2: #3a342b; --color-muted: #5f574a;
   --color-rule: rgb(23 20 15 / 0.16); --color-rule-strong: rgb(23 20 15 / 0.55);
   --color-accent: #2b2721; --color-accent-ink: #ede6d7; --color-focus: #17140f;
@@ -16,7 +17,7 @@
   --radius-card: 0px; --radius-pill: 0px; --rule-hair: 1px; --tracking-display: -0.01em; --display-weight: 400;
 }
 :root[data-theme="hours"][data-daypart="evening"] {
-  --color-paper: #d5ccb9; --color-paper-2: #cbc1ad; --color-ink-2: #332e26; --color-muted: #4a4338;
+  --color-paper: #cdbfa5; --color-paper-2: #c2b394; --color-ink-2: #332e26; --color-muted: #4a4338;
   --color-rule: rgb(23 20 15 / 0.18);
 }
 :root[data-theme="hours"][data-daypart="night"] {

@@ -1,186 +1,80 @@
 import "./styles.css";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
-import { watchStage } from "@/components/layouts/_shared/scrollStage";
-import { SCENE_LABEL, sceneAt, type Scene } from "./scene";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
-import { BigName } from "@/components/layouts/_shared/BigName";
-import { HoursSky } from "./HoursSky";
+import { Disc, Ground } from "./HoursSky";
+import { useFall } from "./useFall";
 import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* Hours: the three ink drawings (desk, standing, falling) are one sheet that
-   changes with the scroll position and with nothing else. The stage is 340svh
-   tall with a sticky 100svh child; the scroll progress across the stage moves
-   the sheet from desk to standing to falling and turns the ground from day to
-   evening to night. After the stage the page stays at night to the end. The
-   text at the left stays still while the drawings change at the right. Under
-   reduced motion the three drawings rest one under another on the day ground,
-   with no pinning. Reference, study only: brandonyasin.com. No code or assets
-   taken. */
-
-const PLATES: Record<Scene, { file: string; label: string; alt: string; height: number }> = {
-  day: { file: "desk", label: SCENE_LABEL.day, alt: "Ink sketch of Koushik at a desk, typing on a laptop, a mug beside it", height: 657 },
-  evening: { file: "standing", label: SCENE_LABEL.evening, alt: "Ink sketch of Koushik standing, one hand in a pocket, looking up", height: 647 },
-  night: { file: "falling", label: SCENE_LABEL.night, alt: "Ink sketch of Koushik falling backwards through empty space, arms flung out", height: 657 },
-};
-const ORDER: Scene[] = ["day", "evening", "night"];
-const PLATE_WIDTH = 1500;
-const SCROLL_KEY = "hours-scroll";
-const WIDTHS = [390, 780, 1280, 1500];
-const srcSet = (file: string) => WIDTHS.map((w) => `/hours/${file}-${w}.webp ${w}w`).join(", ");
-/* The 8:5 sheet crops the picture with object-fit: cover, so the picture is
-   wider than its box. About 90vw on a wide screen, 170vw on a phone. */
-const PLATE_SIZES = "(min-width: 1024px) 90vw, 170vw";
+/* Hours: one day in one fall. The owner's three ink drawings are cut out of
+   their paper and travel with the text. He works at the desk in front of his
+   name, stands up beside the statement while its words fill in, goes over,
+   and falls past every project and role while day turns to night. He lands
+   back at the desk, next to the letter. The scroll position is the only input
+   (travel.ts, useFall.ts). Under reduced motion nothing is pinned or moved and
+   each drawing rests in the text. References, study only, no code, art or text
+   taken: "My portfolio is a free fall" and "The chair passed QA" (saved reels). */
 
 const DECISION = decisionById("d-11");
-const BASELINE = projectById("baseline");
-const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
-const [FIRST] = IDENTITY.name.split(" ");
-const CASES = PROJECTS.map((p) => ({ ...p, why: PROJECT_WHY[p.id] }));
+const FIGURES = [STATS.signatures, STATS.awsDetectionScope];
+const [FIRST, ...REST] = IDENTITY.name.split(" ");
+const WORDS = IDENTITY.method.split(" ");
 
-function Proof({ where }: { where: "stage" | "below" }) {
+const ART = {
+  desk: { w: 990, h: 607, half: 495, alt: "Ink drawing of Koushik at a desk, typing on a laptop, a mug beside it" },
+  standing: { w: 505, h: 633, half: 252, alt: "Ink drawing of Koushik standing, one hand in a pocket, looking up" },
+  falling: { w: 1015, h: 627, half: 507, alt: "Ink drawing of Koushik falling backwards through empty space, arms flung out" },
+} as const;
+type Drawing = keyof typeof ART;
+
+/** One drawing: the cut-out, over its loose ink. The ink is a mask filled with
+ *  the text colour, so splashes stay visible when the ground goes dark. */
+function Ink({ of, sizes, first, still, alt = true }: { of: Drawing; sizes: string; first?: boolean; still?: boolean; alt?: boolean }) {
+  const a = ART[of];
   return (
-    <p className={`hr-proof hr-proof--${where}`}>
-      <span className="hr-num">{FIGURES[1].value}</span> {FIGURES[1].label} across <span className="hr-num">{FIGURES[0].value}</span> {FIGURES[0].label}. The <a href="/resume/">résumé</a> has the rest.
-    </p>
+    <span className={still ? "hr-ink hr-ink--still" : "hr-ink"} style={{ "--ink": `url(/hours/${of}-ink.webp)`, aspectRatio: `${a.w} / ${a.h}` } as CSSProperties}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
+      <img src={`/hours/${of}-cut-${a.w}.webp`} srcSet={`/hours/${of}-cut-${a.half}.webp ${a.half}w, /hours/${of}-cut-${a.w}.webp ${a.w}w`} sizes={sizes} width={a.w} height={a.h} alt={alt ? a.alt : ""} fetchPriority={first ? "high" : undefined} loading={still ? "lazy" : undefined} decoding="async" />
+    </span>
   );
 }
 
-/** The work as one index. Opening a project turns the reading pane into its
- *  case study in place, with no page load (an accordion: heading, button,
- *  region). One case is always open. */
-function Work() {
-  const [open, setOpen] = useState(CASES[0].id);
+/** A sheet of paper and, beside it, the open space the figure falls through. */
+function Row({ side, turn, tilt, wide, children }: { side: "left" | "right"; turn: number; tilt: number; wide?: boolean; children: ReactNode }) {
   return (
-    <section id="hr-work" className="hr-work" aria-labelledby="hr-work-h">
-      <div className="hr-work__head">
-        <h2 id="hr-work-h">Work</h2>
-        <p>Open one to read it here.</p>
-      </div>
-      <div className="hr-cases" style={{ "--n": CASES.length } as CSSProperties}>
-        {CASES.map((c) => {
-          const on = c.id === open;
-          return (
-            <div key={c.id} className="hr-case" data-open={on ? "" : undefined}>
-              <h3 className="hr-case__h">
-                <button type="button" id={`hr-btn-${c.id}`} className="hr-case__btn" aria-expanded={on} aria-controls={`hr-case-${c.id}`} onClick={() => setOpen(c.id)}>
-                  <span className="hr-case__name">{c.name}</span>
-                  <span className="hr-case__status">{STATUS_LABEL[c.status]}</span>
-                </button>
-              </h3>
-              <div id={`hr-case-${c.id}`} role="region" aria-labelledby={`hr-btn-${c.id}`} className="hr-case__body" hidden={!on}>
-                <p className="hr-case__why"><strong>{c.why.wrong}</strong> {c.why.mattered}</p>
-                <p className="hr-case__text">{c.prose.medium}</p>
-                <dl className="hr-facts">
-                  <div><dt>Status</dt><dd>{STATUS_LABEL[c.status]}</dd></div>
-                  {c.stat ? <div><dt>Figure</dt><dd><span className="hr-num">{c.stat.value}</span> {c.statLabel ?? c.stat.label}</dd></div> : null}
-                  {c.caveat ? <div><dt>Caveat</dt><dd>{c.caveat}</dd></div> : null}
-                </dl>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </section>
+    <div className="hr-row" data-side={side} data-wide={wide ? "" : undefined}>
+      <span className="hr-slot" data-r={turn} aria-hidden="true" />
+      <div className="hr-row__sheet"><div className="hr-sheet" data-tilt={tilt}>{children}</div></div>
+    </div>
   );
 }
+
+const TURNS = [18, -14, 24, -20, 12, -26, 16];
 
 export default function HoursHero() {
-  const stageRef = useRef<HTMLElement>(null);
-  const captionRef = useRef<HTMLSpanElement>(null);
-  /* All three drawings mount at once under reduced motion, where they stack
-     in the page and the other two would otherwise shift it a frame later. */
-  const [loaded, setLoaded] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-
-  /* Desk loads with the first paint and high priority. Standing and falling
-     start right after that first paint, so a wipe never lands on empty paper. */
-  useEffect(() => {
-    if (loaded) return;
-    const id = window.requestAnimationFrame(() => setLoaded(true));
-    return () => window.cancelAnimationFrame(id);
-  }, [loaded]);
-
-  /* The static export starts at one screen tall, so the browser's own scroll
-     restoration on reload or Back clamps to the top. Remember where the stage
-     was and put it back before the first theme paint. */
-  useEffect(() => {
-    const save = () => {
-      try {
-        sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY)));
-      } catch {
-        /* Storage blocked: the reload opens at the top, as before. */
-      }
-    };
-    window.addEventListener("pagehide", save);
-    return () => window.removeEventListener("pagehide", save);
-  }, []);
-
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    const stage = stageRef.current;
-    if (!stage) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    /* A fragment link or a restored reload lands on its scene before paint. */
-    try {
-      if (window.location.hash.length > 1) {
-        const id = decodeURIComponent(window.location.hash.slice(1));
-        document.getElementById(id)?.scrollIntoView({ block: "start" });
-        sessionStorage.removeItem(SCROLL_KEY);
-      } else {
-        const saved = sessionStorage.getItem(SCROLL_KEY);
-        sessionStorage.removeItem(SCROLL_KEY);
-        const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-        if (saved !== null && nav && (nav.type === "reload" || nav.type === "back_forward")) {
-          window.scrollTo(0, Number(saved) || 0);
-        }
-      }
-    } catch {
-      /* Blocked storage or a malformed hash: the scene still follows scroll. */
-    }
-
-    const apply = (p: number) => {
-      const next = sceneAt(p);
-      stage.style.setProperty("--hr-stand", next.standingWipe.toFixed(4));
-      stage.style.setProperty("--hr-fall", next.fallingWipe.toFixed(4));
-      stage.style.setProperty("--hr-move", next.fallMove.toFixed(4));
-      stage.style.setProperty("--hr-p", p.toFixed(4));
-      if (root.dataset.daypart !== next.scene) root.dataset.daypart = next.scene;
-      const caption = captionRef.current;
-      const label = SCENE_LABEL[next.scene];
-      if (caption && caption.textContent !== label) caption.textContent = label;
-    };
-
-    let stop: (() => void) | undefined;
-    const start = () => {
-      stop?.();
-      stop = undefined;
-      if (reduced.matches) {
-        root.dataset.daypart = "day";
-        stage.style.setProperty("--hr-p", "0");
-        if (captionRef.current) captionRef.current.textContent = SCENE_LABEL.day;
-        return;
-      }
-      stop = watchStage(stage, apply);
-    };
-
-    start();
-    reduced.addEventListener("change", start);
-    return () => {
-      reduced.removeEventListener("change", start);
-      stop?.();
-    };
-  }, []);
+  const root = useRef<HTMLDivElement>(null);
+  useFall(root);
 
   return (
-    <div className="hr-root">
+    <div className="hr-root" ref={root}>
       <SkipLink targetId="hours-main" />
+
+      <div className="hr-sky" aria-hidden="true">
+        <span className="hr-sky__dusk" data-hr="dusk" />
+        <span className="hr-sky__night" data-hr="night" />
+        <span className="hr-sky__disc" data-hr="sun"><Disc className="hr-sun" /></span>
+        <span className="hr-sky__disc" data-hr="moon"><Disc className="hr-moon" /></span>
+      </div>
+      <div className="hr-fall">
+        <div className="hr-faller" data-hr="faller"><Ink of="falling" sizes="(min-width: 768px) 40vw, 70vw" /></div>
+      </div>
+
       <header className="hr-bar">
-        <a className="hr-mark" href="#hours-main">{FIRST}<span className="visually-hidden"> Kotamraju, home</span></a>
+        <a className="hr-mark" href="#hours-main">{FIRST}<span className="visually-hidden"> {REST.join(" ")}, home</span></a>
         <nav className="hr-links" aria-label="Sections">
           <a href="#hr-work">Work</a>
           <a href="#hr-decision">Decision</a>
@@ -196,78 +90,57 @@ export default function HoursHero() {
       </header>
 
       <main {...skipTarget("hours-main")}>
-        <section className="hr-stage" ref={stageRef} aria-labelledby="hr-name">
-          <div className="hr-sticky">
-            <div className="hr-hero">
-              <div className="hr-hero__text">
-                <h1 id="hr-name" className="hr-name">{IDENTITY.name}</h1>
-                <p className="hr-lede">{IDENTITY.lede}</p>
-                <Proof where="stage" />
-                {/* One action in the hero. Résumé is the link above, and both sit together again in Write to me. */}
-                <a className="th-btn th-btn--primary" href={EMAIL_HREF}>Email me</a>
-              </div>
-              <figure className="hr-plate">
-                <div className="hr-sheet">
-                  {ORDER.map((scene) => {
-                    const plate = PLATES[scene];
-                    const late = scene !== "day";
-                    return (
-                      <div key={scene} className="hr-layer" data-plate={plate.file}>
-                        {!late || loaded ? (
-                          /* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */
-                          <img
-                            className="hr-layer__art"
-                            src={`/hours/${plate.file}-1280.webp`}
-                            srcSet={srcSet(plate.file)}
-                            sizes={PLATE_SIZES}
-                            width={PLATE_WIDTH}
-                            height={plate.height}
-                            alt={plate.alt}
-                            fetchPriority={scene === "day" ? "high" : undefined}
-                            decoding="async"
-                          />
-                        ) : null}
-                        <p className="hr-layer__caption">{plate.label}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-                <figcaption className="hr-caption">
-                  <span className="hr-caption__name" ref={captionRef}>{SCENE_LABEL.day}</span>
-                  <span className="hr-progress" aria-hidden="true">
-                    <span className="hr-progress__fill" />
-                  </span>
-                </figcaption>
-              </figure>
+        <section className="hr-hero" aria-labelledby="hr-name">
+          <h1 id="hr-name" className="hr-name" data-hr="name"><span className="hr-name__first">{FIRST}</span> <span className="hr-name__last">{REST.join(" ")}</span></h1>
+          <div className="hr-hero__desk"><Ink of="desk" sizes="(min-width: 768px) 66vw, 118vw" first /></div>
+          <div className="hr-hero__text">
+            <p className="hr-lede">{IDENTITY.lede}</p>
+            {/* One action in the hero. Both sit together again in Write to me. */}
+            <a className="th-btn th-btn--primary" href={EMAIL_HREF}>Email me</a>
+          </div>
+        </section>
+
+        <section className="hr-own" data-hr="own" aria-labelledby="hr-own-h">
+          <div className="hr-own__pin" data-hr="pin">
+            <div className="hr-own__text">
+              <h2 id="hr-own-h" className="hr-statement" data-hr="words" style={{ "--n": WORDS.length } as CSSProperties}>
+                {WORDS.map((word, i) => <span key={i} style={{ "--i": i } as CSSProperties}>{word}{i < WORDS.length - 1 ? " " : ""}</span>)}
+              </h2>
+              <dl className="hr-figures">
+                {FIGURES.map((s) => (
+                  <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>
+                ))}
+              </dl>
+            </div>
+            <div className="hr-stand" data-hr="stand">
+              <span className="hr-stand__shade" data-hr="shade" aria-hidden="true" />
+              <div className="hr-stand__body" data-hr="body"><Ink of="standing" sizes="(min-width: 768px) 40vw, 60vw" /></div>
             </div>
           </div>
         </section>
-        <Proof where="below" />
 
-        <section className="hr-own" aria-labelledby="hr-own-h">
-          <h2 id="hr-own-h" className="hr-statement">{IDENTITY.method}</h2>
-          <div className="hr-own__base">
-            <h3>{BASELINE.name}</h3>
-            <p>{BASELINE.prose.medium}</p>
-            <dl className="hr-figures">
-              {FIGURES.map((s) => (
-                <div key={s.label}>
-                  <dt><span className="hr-figures__n">{s.value}</span> {s.label}</dt>
-                  <dd>{s.context}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        <section id="hr-work" className="hr-work" data-hr="work" aria-labelledby="hr-work-h">
+          <h2 id="hr-work-h">Work</h2>
+          <Ink of="falling" sizes="60vw" still alt={false} />
+          {PROJECTS.map((p, i) => (
+            <Row key={p.id} side={i % 2 ? "right" : "left"} turn={TURNS[i % TURNS.length]} tilt={i % 2 ? 0.8 : -0.8}>
+              <article className="hr-case" aria-labelledby={`hr-case-${p.id}`}>
+                <h3 id={`hr-case-${p.id}`}>{p.name}</h3>
+                <p className="hr-case__why"><strong>{PROJECT_WHY[p.id].wrong}</strong> {PROJECT_WHY[p.id].mattered}</p>
+                <p className="hr-case__text">{p.prose.medium}</p>
+                <dl className="hr-facts">
+                  <div><dt>Status</dt><dd>{STATUS_LABEL[p.status]}</dd></div>
+                  {p.stat ? <div><dt>Figure</dt><dd><span className="hr-num">{p.stat.value}</span> {p.statLabel ?? p.stat.label}</dd></div> : null}
+                  {p.caveat ? <div><dt>Caveat</dt><dd>{p.caveat}</dd></div> : null}
+                </dl>
+              </article>
+            </Row>
+          ))}
         </section>
 
-        <Work />
-
         <section id="hr-decision" className="hr-decision" aria-labelledby="hr-decision-h">
-          <div className="hr-decision__lead">
+          <Row side="right" turn={34} tilt={0.5} wide>
             <h2 id="hr-decision-h">{DECISION.title}</h2>
-            {DECISION.quote ? <p className="hr-quote">&ldquo;{DECISION.quote.text}&rdquo;</p> : null}
-          </div>
-          <div>
             <dl className="hr-record">
               <div><dt>The problem</dt><dd>{DECISION.problem}</dd></div>
               <div><dt>I chose</dt><dd>{DECISION.decided}</dd></div>
@@ -281,29 +154,32 @@ export default function HoursHero() {
                 {DECISION.limitation ? <div><dt>Limit</dt><dd>{DECISION.limitation}</dd></div> : null}
               </dl>
             </details>
-          </div>
+          </Row>
         </section>
 
-        <section id="hr-career" className="hr-career" aria-labelledby="hr-career-h">
+        <section id="hr-career" className="hr-career" data-hr="career" aria-labelledby="hr-career-h">
+          <span className="hr-slot hr-slot--lead" data-r={-10} aria-hidden="true" />
           <h2 id="hr-career-h">Where I have worked</h2>
-          <ol className="hr-roles">
-            {CAREER.map((r) => (
-              <li key={r.id}>
-                <p className="hr-roles__when">{period(r.period)}</p>
+          <div className="hr-career__path">
+            <svg className="hr-thread" data-hr="line" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path pathLength="1" d="M50 0C50 30 24 24 24 50S76 110 76 150S24 210 24 250S76 310 76 350S50 380 50 400" />
+            </svg>
+            {CAREER.map((r, i) => (
+              <Row key={r.id} side={i % 2 ? "right" : "left"} turn={[372, 340, 384, 366][i % 4]} tilt={i % 2 ? 1.1 : -1.1}>
+                <p className="hr-role__when">{period(r.period)}</p>
                 <h3>{r.title}</h3>
-                <p className="hr-roles__org">{r.org}</p>
-              </li>
+                <p className="hr-role__org">{r.org}</p>
+                {r.note ? <p className="hr-role__note">{r.note}</p> : null}
+              </Row>
             ))}
-          </ol>
+          </div>
         </section>
 
         <section id="hr-contact" className="hr-contact" aria-labelledby="hr-contact-h">
-          <div className="hr-contact__lead">
+          <div className="hr-contact__sheet"><div className="hr-sheet" data-tilt={-0.6}>
             <h2 id="hr-contact-h">Write to me</h2>
             <p>{AVAILABILITY}.</p>
             <CtaRow />
-          </div>
-          <div>
             <ul className="hr-contact__list">
               {CONTACT.map((c) => (
                 <li key={c.k}>
@@ -316,14 +192,14 @@ export default function HoursHero() {
               ))}
             </ul>
             <AskAI id="hr-ask" />
-          </div>
+          </div></div>
+          <div className="hr-contact__desk" data-hr="desk"><Ink of="desk" sizes="(min-width: 1024px) 46vw, 100vw" alt={false} /></div>
         </section>
         <SrSummary />
       </main>
 
       <footer className="hr-footer">
-        <HoursSky />
-        <BigName name={FIRST} className="hr-big" />
+        <Ground />
         <div className="hr-footer__line"><p>{IDENTITY.name}</p><p>{CONTENT_REVISION.label}</p></div>
       </footer>
     </div>

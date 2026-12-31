@@ -204,11 +204,12 @@ Radius 0 throughout is a legitimate and strong choice.
   or state transition. "It looked cool" is not one.
 - Use `lib/settle.ts`. A throttled rAF ticker in a background tab leaves `autoAlpha: 0`
   content permanently invisible; a wall-clock timer still fires when rAF does not.
-- A scroll-pinned stage reads its progress through `watchStage` in
-  `components/layouts/_shared/scrollStage.ts`: passive scroll and resize listeners, one
-  requestAnimationFrame at most per burst, no rAF when the progress value has not changed, and
-  no timer. Scene state is a pure function of progress (Hours: `components/layouts/hours/scene.ts`);
-  under reduced motion the stage is not pinned and rests in its first state.
+- Scroll-driven motion takes the scroll position as its only input: no clock and
+  no timer. The same position gives the same picture in both directions. The state
+  is a pure function with a unit test (Hours: `components/layouts/hours/travel.ts`;
+  Horizon: `coverProgress` in `components/layouts/_shared/scrollStage.ts`).
+- A picture moves with the text beside it. A pinned picture that changes next to
+  text that stands still does not pass review (owner, 2026-12-30).
 - **No element's visibility, opacity, or in-flow position may depend on a non-completing
   animation.** This classifies the cases: a CSS marquee starting at `translate: 0` is legal, a
   GSAP reveal from `autoAlpha: 0` needs a settle timer, a physics tick is illegal outright.
