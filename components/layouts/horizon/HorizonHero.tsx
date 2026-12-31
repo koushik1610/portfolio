@@ -25,7 +25,7 @@ const ARCS = ROUTE.slice(1).map((role, i) => {
   const to = rimAngle(i + 1, ROUTE.length, SPAN);
   return { id: role.id, d: `M ${onRim(from, 500)} Q ${onRim((from + to) / 2, 534)} ${onRim(to, 500)}` };
 });
-const DECISION = decisionById("d-12");
+const DECISION = decisionById("d-11");
 
 export default function HorizonHero() {
   return (

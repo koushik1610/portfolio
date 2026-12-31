@@ -16,7 +16,7 @@ import { Specimen } from "./Specimen";
    from its public preview; no code, prompt text or assets taken.
    This file is the page; sphere.ts draws the specimen. */
 
-const DECISION = decisionById("d-01");
+const DECISION = decisionById("d-05");
 const BASELINE = projectById("baseline");
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
 /* Headings end without a period; the same sentence keeps its period where

@@ -13,7 +13,7 @@ import { Marble } from "./Marble";
    first screen, and the work follows on plain paper. */
 
 const PROOF = [STATS.signatures, STATS.awsDetectionScope, STATS.agentControls, STATS.securityReviews];
-const DECISION = decisionById("d-12");
+const DECISION = decisionById("d-05");
 
 export default function MarbleHero() {
   return (

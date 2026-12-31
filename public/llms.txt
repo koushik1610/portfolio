@@ -18,32 +18,32 @@ Principal Technical Security Engineer, Yahoo, Cloud Security (Oct 2026 to presen
 
 ## What he built
 
-**Security controls over MCP.** Proposed and built MCP tools that put 600+ AWS, GCP, Kubernetes, and Docker security controls in front of Claude and other AI coding agents before they write infrastructure code. In the first production test, agents used the tools in 0 of 24 builds. After 19 rounds of evals and over 1,000 agent sessions, they used them in 32 of 33. The final design was the team's.
+**Security controls over MCP.** Proposed and built MCP tools that put 600+ AWS, GCP, Kubernetes, and Docker security controls in front of Claude and other AI coding agents before they write infrastructure code. In the first production test, agents looked up the controls in 0 of 24 sessions. A one-line hint made it 22 of 24, and the team's final design reached 32 of 33. The work took 19 rounds of evals and over 1,000 agent sessions. With the winning reply design, generated code met 99 of 108 company requirements, up from 86 of 108. It is not proven yet that this lowers the number of cloud alerts.
 
 **Security controls for AI agents.** Wrote 16 controls for an AI-agent runtime, covering identity, memory, tools, and logging, alongside 47 other new AWS controls. Ran a security-first workshop on the runtime with the cloud provider's engineers.
 
-**AI-assisted review workspace.** Runs cloud security reviews through a workspace built for a coding assistant (skills, hooks, rules, commands) that assembles each dossier, pulls detected state, walks the control checklist, and drafts findings. Nothing is written until he approves the exact text. It was tested running unattended against a pass mark set first. It failed on asking the right questions, so that mode stayed off.
+**AI-assisted review workspace.** Runs cloud security reviews through a workspace built for a coding assistant (skills, hooks, rules, commands) that assembles each dossier, pulls detected state, walks the control checklist, and drafts findings. Nothing is posted outside the workspace until he approves the exact text. It was tested running unattended against a pass mark set first. It caught all 13 must-catch issues but failed on asking the right questions, so that mode stayed off.
 
-**AI-assisted toxic-combination correlation engine.** Identifies toxic combinations in cloud misconfigurations, which carry higher risk than the individual findings: for example, a missing IMDSv2 requirement and an over-privileged IAM role on the same instance form one privilege-escalation path. Defined 20+ AWS toxic combinations in total, with documented paths from DataDog's public pathfinding.cloud catalog included. Measured and validated, rollout pending.
+**AI-assisted toxic-combination correlation engine.** Joins separate AWS findings into one attack path. For example, an instance that still accepts IMDSv1 and an over-privileged IAM role on it: an attacker who can make an app on that instance fetch a URL can steal the role's credentials. Defined 20+ AWS toxic combinations in total, with documented paths from Datadog's public pathfinding.cloud catalog included. Another engineer rebuilt it from the document alone, and 93% of the findings were invisible to the old name-matching method. Measured and validated, rollout pending.
 
-**review-aws-iam-policies.** An IAM analysis tool covering 10 privilege-escalation classes. Pairs deterministic checks with a model pass, tags each finding with its source, and maps paths to pathfinding.cloud (65+ paths, DataDog's catalog). Benchmarked against 32 ground-truth findings in 11 synthetic Terraform fixtures written before the evaluation.
+**IAM policy review tool.** An IAM analysis tool covering 10 privilege-escalation classes. Pairs deterministic checks with a model pass, tags each finding with its source, and maps paths to pathfinding.cloud (65+ paths, Datadog's catalog). Benchmarked against 32 ground-truth findings in 11 synthetic Terraform fixtures written before the evaluation.
 
-**Attack-research pipeline.** Proposed and built an LLM pipeline that turns new AWS, GCP, Docker, and Kubernetes attack techniques from public bulletins and research blogs into draft baseline controls. A cheap model triages, a stronger one analyzes, and every draft waits for human review. A partner detection team adopted its staged design. It wrote 279 drafts and one was promoted, so he rebuilt the review experience as an app.
+**Attack-research pipeline.** Proposed and built an LLM pipeline that turns new AWS, GCP, Docker, and Kubernetes attack techniques from public bulletins and research blogs into draft baseline controls. A cheap model triages, a stronger one analyzes, and every draft waits for human review. A partner detection team adopted its staged design. It wrote 279 drafts and one was promoted, so he rebuilt the review experience as an app. The company's penetration test found a request-forgery hole; he fixed it and the fix was confirmed within a day. Its tests caught all 171 deliberately planted bugs.
 
-**AI-enabled GCP attack-path analysis.** Analyzes GCP attack-path simulation and toxic combinations from Security Command Center. Proposed and built on Cloud Run, BigQuery, and Terraform to rotate resources through the platform's simulation limit, so simulation covers the full resource set and its results reach resource owners. Built and piloted, now on hold. The AWS side is designed, not built.
+**AI-enabled GCP attack-path analysis.** Analyzes GCP attack-path simulation and toxic combinations from Security Command Center. Proposed and built on Cloud Run, BigQuery, and Terraform to rotate resources through the platform's simulation limit, designed so that simulation covers the full resource set and its results reach resource owners. Built and piloted, now on hold. The AWS side is designed, not built.
 
-**Suppression advisor.** A deterministic advisory engine for alert-suppression requests: scores each request on four signals, caps confidence so it never reads as certain, and hard-blocks exceptions in categories where none is allowed. Rules over a model, because the decision gates access.
+**Suppression advisor.** A deterministic advisory engine for alert-suppression requests: scores each request on four signals, caps confidence so it never reads as certain, and hard-blocks exceptions in categories where none is allowed. Rules over a model, because the decision lets a failed control stand.
 
 ## Reviews and influence
 
 - 100+ cloud security architecture reviews across AWS, GCP, and Azure for every business unit. Each objection is tied to a named written control; each accepted risk has an owner and an expiry.
 - Co-authored the largest control release in the baseline program's history as one of a small senior group, writing most of it and running its gap analysis.
-- Mentored six colleagues, mostly non-engineers, through two AI skills programs. Serves on the critical-incident commander rotation.
+- Mentored six colleagues, mostly non-engineers, through two AI skills programs. Designed a hiring exercise that tests whether candidates catch the AI's mistakes. Expanded alert-exception audits from a 20% sample to every ticket, 299 in one month. Serves on the critical-incident commander rotation.
 - Four internal technical talks (2023 to 2025). Taught assistant-driven development to a partner team whose engineers now ship into a platform he owns.
 
 ## Research and in progress
 
-- A research pipeline routing work across 19 models from 5 providers: cheap-model triage, a mid-tier evaluation council, and anonymized peer review before synthesis. Full sweeps run from $1.40 on metered pricing.
+- A research pipeline routing work across 19 models from 5 providers: cheap-model triage, a mid-tier evaluation council, and anonymized peer review before synthesis.
 - In progress: a context correlation engine for security incidents, bringing complete context around an asset's configuration history and how to kill the attack chain, based on AI triage of the incident.
 
 ## Earlier

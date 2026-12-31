@@ -92,7 +92,7 @@ export const IDENTITY = {
      it in the second. Twelve words. */
   lede: "Principal security engineer at Yahoo. I\u00a0build cloud defenses, then test them.",
   /* The first line under the hero. */
-  method: "I own the security rules for 1,400+ AWS accounts, and I built the tools that let AI coding agents look them up.",
+  method: "I own the AWS security baseline for 1,400+ accounts, and I built the tools that let AI coding agents look up security rules.",
   bio: assertProse("IDENTITY.bio", {
     short: "Principal security engineer. I build and test cloud defenses.",
     medium:
@@ -173,21 +173,20 @@ export interface Project {
   caveat?: string;
 }
 
-/* Ordered by what a hiring manager should meet first (updated 2026-12-30, against
-   49 saved job postings): AI agents' security rules, then the AWS security
-   baseline, then reviews, identity and the rest. Facts from the owner's work
-   record of December 2026 and master v8. */
+/* Ordered by what a hiring manager should meet first (council review, 2026-12-30):
+   measured or reviewed results first, then the controls and the benchmark. Facts
+   from the owner's work record of December 2026 and master v9. */
 export const PROJECTS: ReadonlyArray<Project> = [
   {
     id: "security-mcp", // PR8
     name: "Security rules AI coding agents look up",
     shortName: "Rules for coding agents",
     prose: assertProse("PROJECTS.security-mcp", {
-      short: "At first agents ignored them, so I kept testing.",
+      short: "AI agents ignored our security rules at first. I kept testing.",
       medium:
-        "In the first production test, agents used my rules in 0 of 24 builds. A one-line hint made it 22 of 24. After 19 rounds of testing, the team's final design reached 32 of 33.",
+        "I proposed and built tools that let AI coding agents look up 600+ security rules before they write code. In production tests, use went from 0 of 24 sessions to 32 of 33 with the team's final design.",
       full:
-        "I proposed and built tools that hand AI coding agents 600+ cloud security rules before they write code. In the first production test they used them in 0 of 24 builds. The tools worked, and nothing told an agent to look. A one-line hint made it 22 of 24. After 19 rounds and over 1,000 test sessions, the team's final design reached 32 of 33.",
+        "I proposed and built tools that let AI coding agents look up 600+ cloud security rules before they write code. In the first production test, they looked in 0 of 24 sessions. The tools worked, but nothing told an agent to look. A one-line hint made it 22 of 24, and the team's final design reached 32 of 33. That took 19 rounds and over 1,000 test sessions. It is not proven yet that this means fewer cloud alerts.",
     }),
     stat: STATS.mcpBaselines,
     stack: ["MCP", "Claude", "Evals", "Terraform"],
@@ -200,7 +199,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
     prose: assertProse("PROJECTS.baseline", {
       short: "I decide which rules ship and when they are enforced.",
       medium:
-        "I own Yahoo's AWS security baseline. I designed the program that turns each high-severity finding into a ticket with a deadline, set by what an attacker would gain.",
+        "I own Yahoo's AWS security baseline. I designed the program that gives each high-severity finding a deadline, set by what an attacker would gain. On the noisiest checks, I cut false alarms by over 90% before enforcement.",
       full:
         "I own Yahoo's AWS security baseline: 200+ detections across 1,400+ accounts. I decide which rules ship, when they are enforced, and when they retire. I also designed the program behind it: each high-severity finding becomes a ticket, and its deadline depends on what an attacker would gain. Saying no to a fix takes a written exception, and every exception expires.",
     }),
@@ -215,12 +214,43 @@ export const PROJECTS: ReadonlyArray<Project> = [
     prose: assertProse("PROJECTS.review-assistant", {
       short: "It drafts, and a person decides what gets sent.",
       medium:
-        "It gathers the evidence and drafts the questions for a cloud security review. I tested it working alone, against a bar I set first. It asked the wrong questions, so that mode stays off.",
+        "It gathers evidence and drafts questions for a cloud security review. Working alone, it caught all 13 must-catch issues but asked the wrong questions. I had set the bar first, so that mode stays off.",
       full:
-        "It opens a file for each cloud security review, pulls live evidence and drafts the questions. A person approves everything that goes out. I wanted to know if it could work alone, so I set the pass mark first and tested it. It failed on asking the right questions, so that mode stays off.",
+        "It opens a file for each cloud security review, pulls live evidence and drafts the questions. A person approves everything that goes out. I wanted to know if it could work alone, so I set the pass mark first and tested it. It caught all 13 must-catch issues but failed on asking the right questions, so that mode stays off.",
     }),
     stat: STATS.securityReviews,
     stack: ["Claude Code", "Guardrails", "Human approval"],
+    status: "shipped",
+  },
+  {
+    id: "toxic-combinations", // PR7
+    name: "Two findings, one attack path",
+    shortName: "Correlation engine",
+    prose: assertProse("PROJECTS.toxic-combinations", {
+      short: "Separate findings that add up to one attack path.",
+      medium:
+        "A scanner reports a weak server setting and a powerful role as two findings. My engine joins them into one attack path. The old method missed 93% of what it found. It is validated, and rollout is pending.",
+      full:
+        "Say a server still accepts the old metadata service, IMDSv1, and its role can do too much. If an attacker can trick an app on it into fetching a URL, they can steal the role's credentials. A scanner shows two findings. My engine shows one attack path, for 20+ combinations on AWS. Another engineer rebuilt it from the document alone, and 93% of the findings were invisible to the old name-matching method. It is validated, and rollout is pending.",
+    }),
+    stat: STATS.awsToxicCombinations,
+    statLabel: "AWS combinations",
+    stack: ["AWS", "IAM", "Attack paths"],
+    status: "partial",
+    caveat: "Validated, not rolled out yet. Some of the paths come from Datadog's public pathfinding.cloud catalog.",
+  },
+  {
+    id: "attack-research-pipeline", // PR2, PR2m
+    name: "From attack news to draft controls",
+    shortName: "Attack-research pipeline",
+    prose: assertProse("PROJECTS.attack-research-pipeline", {
+      short: "My pipeline drafts the rules. A person decides which count.",
+      medium:
+        "It reads about two dozen security feeds a day and drafts new rules. None counts until a person approves it. A company penetration test found a request-forgery hole, and I fixed it. A partner team adopted the design.",
+      full:
+        "It reads about two dozen security feeds a day, looking for new attacks on AWS, Google Cloud, Docker and Kubernetes, and drafts security rules from them. A cheap model sorts, a stronger one writes, and a person approves each draft. It wrote 279 and people promoted one, so I rebuilt the review as an app. A partner detection team adopted the design.",
+    }),
+    stack: ["Python", "LLM pipelines", "Human review"],
     status: "shipped",
   },
   {
@@ -239,32 +269,15 @@ export const PROJECTS: ReadonlyArray<Project> = [
     status: "shipped",
   },
   {
-    id: "toxic-combinations", // PR7
-    name: "Two small problems, one attack",
-    shortName: "Correlation engine",
-    prose: assertProse("PROJECTS.toxic-combinations", {
-      short: "Findings that are harmless apart and a way in together.",
-      medium:
-        "Two low-severity findings can add up to one attack. My engine finds 20+ such combinations on AWS. It is measured and validated, and rollout is pending.",
-      full:
-        "A server with one weak setting is a small problem. So is a role with too much access. Put them on the same machine and they are a way in. I built an engine that looks for 20+ of these combinations on AWS, with documented paths from DataDog's public pathfinding.cloud catalog included, and shows them as one attack path. It is measured and validated, and rollout is pending.",
-    }),
-    stat: STATS.awsToxicCombinations,
-    statLabel: "AWS combinations",
-    stack: ["AWS", "IAM", "Attack paths"],
-    status: "partial",
-    caveat: "Measured and validated. Documented paths from DataDog's public catalog are included.",
-  },
-  {
     id: "iam-review", // Y9
-    name: "Who can do what in AWS",
+    name: "How a small permission becomes a big one",
     shortName: "IAM policy review",
     prose: assertProse("PROJECTS.iam-review", {
-      short: "10 ways to gain access, tested before I trusted it.",
+      short: "Checks AWS policies for 10 kinds of privilege escalation.",
       medium:
-        "It checks AWS policies for 10 kinds of privilege escalation. I planted 32 problems before I ran it, so its score means something. It is only tested on the kinds I planted.",
+        "It checks AWS policies for 10 kinds of privilege escalation. I benchmarked it against 32 ground-truth findings that I wrote first. It is only tested on the kinds I planted.",
       full:
-        "It reads AWS access policies and looks for 10 kinds of privilege escalation, the ways a small permission turns into a big one. Fixed rules and a model check the same policy, and every finding says which of them found it. I wrote the answer key first: 32 problems planted in 11 test setups. The paths map to DataDog's public pathfinding.cloud catalog.",
+        "It reads AWS access policies and looks for 10 kinds of privilege escalation, the ways a small permission turns into a big one. Fixed rules and a model check the same policy, and every finding says which of them found it. I wrote the answer key first: 32 problems planted in 11 test setups. The paths map to Datadog's public pathfinding.cloud catalog.",
     }),
     stat: STATS.goatFindings,
     statLabel: "problems planted first",
@@ -272,43 +285,19 @@ export const PROJECTS: ReadonlyArray<Project> = [
     status: "shipped",
     caveat: "The test covers the kinds I planted, and nothing outside them.",
   },
-  {
-    id: "attack-research-pipeline", // PR2, PR2m
-    name: "From attack news to draft controls",
-    shortName: "Attack-research pipeline",
-    prose: assertProse("PROJECTS.attack-research-pipeline", {
-      short: "It drafts the rules. People decide which ones count.",
-      medium:
-        "It reads about two dozen security feeds a day and drafts new rules. A cheap model sorts, a stronger one writes, and a person approves each before it counts.",
-      full:
-        "It reads about two dozen security feeds a day, looking for new attacks on AWS, Google Cloud, Docker and Kubernetes, and drafts the rule that would stop them. A cheap model sorts, a stronger one writes, and a person approves each draft. It wrote 279 and people promoted one, so I rebuilt the review as an app. A partner detection team adopted the design.",
-    }),
-    stack: ["Python", "LLM pipelines", "Human review"],
-    status: "shipped",
-  },
 ] as const;
 
 /* Each project as two short lines: what was wrong, then why that mattered. Most
    themes show only these, so they carry the story alone. */
 export const PROJECT_WHY: Readonly<Record<string, { wrong: string; mattered: string }>> = {
-  baseline: { wrong: "A serious finding with no deadline can sit for months.", mattered: "So each one becomes a ticket, and its deadline depends on what an attacker would gain." },
-  "security-mcp": { wrong: "AI coding agents ignored my security rules.", mattered: "They used them in 0 of 24 builds. After 19 rounds of testing, it was 32 of 33." },
+  baseline: { wrong: "A serious finding with no deadline can sit for months.", mattered: "So I designed the program that makes each one a ticket, with a deadline set by what an attacker would gain." },
+  "security-mcp": { wrong: "AI coding agents ignored our security rules.", mattered: "The tools worked, but nothing told an agent to look. A one-line hint took it from 0 of 24 test sessions to 22 of 24." },
   "review-assistant": { wrong: "An AI can spot the problem and still ask the wrong question.", mattered: "So mine drafts, and a person decides what gets sent." },
-  "agent-controls": { wrong: "An AI agent has its own identity, memory and tools.", mattered: "Each one is something an attacker could use, so I wrote 16 controls to cover them." },
-  "toxic-combinations": { wrong: "Two findings can each look harmless.", mattered: "Together they can be a way in. I built an engine that finds those pairs." },
-  "iam-review": { wrong: "When a scanner finds nothing, is it clean or broken?", mattered: "You cannot tell, so I wrote the answer key first." },
-  "attack-research-pipeline": { wrong: "New attacks turn up in dozens of blogs and bulletins.", mattered: "Reading about one protects nothing, so mine drafts the rule and a person decides." },
+  "agent-controls": { wrong: "An AI agent has its own identity, memory and tools.", mattered: "Each one is something an attacker could use, so I wrote 16 controls for an AI-agent runtime." },
+  "toxic-combinations": { wrong: "A scanner reports a weak setting and a powerful role as two findings.", mattered: "An attacker can use them as one path, so I built an engine that joins them." },
+  "iam-review": { wrong: "When a scanner finds nothing, is the account clean or the scanner broken?", mattered: "You cannot tell, so I wrote the answer key first." },
+  "attack-research-pipeline": { wrong: "New attacks turn up in dozens of blogs and bulletins.", mattered: "Reading about an attack protects nothing, so my pipeline drafts a rule and a person decides." },
 };
-
-/* The correlation engine's worked example, from master bullet PR7 ("a missing IMDSv2 requirement
-   and an over-privileged IAM role on the same instance"). Themes that draw it
-   read it from here so the example exists once. */
-export const TOXIC_COMBINATION_EXAMPLE = {
-  resource: "One instance",
-  findings: ["IMDSv2 not required", "Over-privileged IAM role"],
-  findingNote: "Low severity alone",
-  path: "Together, one privilege-escalation path",
-} as const;
 
 /* The attack-research pipeline as its stages, restated from
    PROJECTS.attack-research-pipeline (PR2, PR2m) and nothing else. It has no cycle
@@ -351,7 +340,7 @@ export const CAREER: ReadonlyArray<Role> = [
     org: "Yahoo, Cloud Security",
     title: "Principal Technical Security Engineer",
     period: "Oct 2026 – now",
-    note: "Owns the AWS security baseline and the 200+ detections behind it. Writes the security rules AI agents look up, and the ones that bind the agents.",
+    note: "Owns the AWS security baseline and the 200+ detections behind it. Built the tools that let AI agents look up security rules, and wrote 16 controls for an AI-agent runtime.",
     current: true,
   },
   {
@@ -359,7 +348,7 @@ export const CAREER: ReadonlyArray<Role> = [
     org: "Yahoo, Cloud Security",
     title: "Senior Technical Security Engineer",
     period: "Feb 2022 – Sep 2026",
-    note: "Took the baseline at month three. Designed the high-severity enforcement program and reviewed cloud designs for every business unit.",
+    note: "Took ownership of the AWS baseline at month three. Designed the high-severity enforcement program and reviewed cloud designs for every business unit.",
   },
   {
     id: "cyr3con",
@@ -573,45 +562,6 @@ export const decisionById = (id: string): Decision & Required<Pick<Decision, "de
 };
 export const heldDecisions = () => DECISIONS.filter((d) => !d.published);
 
-/* ── The miss ────────────────────────────────────────────────────────────── */
-
-/* Deliberately NOT a Decision. E1 is not a choice between two options, it is a
-   failure the system could not have surfaced, and forcing it into the decision
-   shape would have required inventing a rejected alternative that never existed.
-   It gets its own type instead.
-
-   Cleared in full by the owner on 2026-08-29. The extraction's own note is that
-   it costs nothing to publish, because every detail is a detection-engineering
-   failure mode with no incident, no service and no team attached. It is the
-   highest trust-per-word item in the document: the general problem it names is a
-   health signal that measured whether a detection RAN rather than whether its
-   output ARRIVED, and the reason it is credible is `stillExposed`, where he
-   found the class of bug and then did not build the control that catches it next
-   time, and says so. Do not soften that field. It is the whole point. */
-
-export interface Miss {
-  source: string;
-  /** One line a theme can head the record with. */
-  title: string;
-  supposedToCatch: string;
-  whyItDidnt: string;
-  howFound: string;
-  blastRadius: string;
-  structuralFix: string;
-  /** Never edit this to sound resolved. It is not resolved. */
-  stillExposed: string;
-}
-
-export const THE_MISS: Miss = {
-  source: "E1",
-  title: "Two controls ran correctly and delivered nothing",
-  supposedToCatch: "Two configuration controls, evaluated continuously across the estate. One covers key management on a secrets store, the other covers end-of-life language runtimes on serverless functions. Both had working detections, both were enabled, and both appeared healthy in every operational view.",
-  whyItDidnt: "During earlier debugging of each detection, the call that delivers findings to the consuming system had been commented out and a debug print left in its place. The commenting was never reverted. Both detections then ran on schedule, executed correctly, and produced correct findings, which went to a log stream and nowhere else. The mechanism is not \"we had no coverage\". The mechanism is that the pipeline's health signal was \"the detection ran\", and nothing anywhere checked \"the detection's output arrived\". A detection producing zero delivered findings is indistinguishable from a detection covering a clean estate, and there was no control that could tell the difference.",
-  howFound: "By me, and not by looking. I was doing an unrelated hygiene pass across the detection fleet, cleaning up module-level imports that were only needed by test paths, and read the production path of these two while I was in the file. Nothing surfaced it. Nothing would have.",
-  blastRadius: "Two controls, no enforcement coverage, for a period measured in months rather than weeks, and the two periods differed. Bounded honestly: the findings were being generated correctly the whole time, so nothing was mis-evaluated and no wrong conclusion was drawn. What was lost is that no remediation obligation was ever created for any finding either control produced during that window, so the underlying conditions persisted with nobody assigned to them and no record that they existed.",
-  structuralFix: "Restored the delivery path in both. Then, because the failure mode was scaffolding surviving into production rather than a bug in either detection, audited the same pattern across the rest of the fleet: separating test-only imports from the production path in every detection where the two were mixed, so that a debug modification is visibly a debug modification rather than a one-character difference from correct.",
-  stillExposed: "The audit was manual and one-time. There is still no automated check that a detection which ran actually delivered, and no alert on a detection whose delivered volume drops to zero. The same failure can happen again tomorrow in a different detection and would be found the same way, which is to say by accident. The metric that would close this does not exist yet.",
-};
 /* ── Depth boundaries ────────────────────────────────────────────────────── */
 
 /* The limits, in his own framing, said out loud rather than left for an

@@ -25,7 +25,7 @@ import { clampTilt, lockAxis, shouldFlick, throwDirection, wrapIndex } from "./d
    Front card is the owner portrait, condensed name, and one-line lede;
    project cards sit fanned behind it. */
 
-const DECISION = decisionById("d-12");
+const DECISION = decisionById("d-11");
 const BASELINE = projectById("baseline");
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
 const [FIRST] = IDENTITY.name.split(" ");

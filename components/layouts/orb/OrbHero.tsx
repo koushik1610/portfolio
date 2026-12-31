@@ -11,7 +11,7 @@ import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components
 /* Orb, restored 2026-12-10 from 0fd182b^. Same page, same look; the facts now
    come from lib/profile.ts and lib/stats.ts like every other theme's. */
 
-const DECISION = decisionById("d-04");
+const DECISION = decisionById("d-11");
 const AREAS = [
   { name: "Cloud detection", id: "baseline" },
   { name: "AI agent security", id: "agent-controls" },
@@ -118,7 +118,7 @@ export default function OrbHero() {
               <h2 id="orb-decision-h" className="ath-bio-quote">{DECISION.title}</h2>
             </div>
             <div>
-              <h3 className="ath-dec-head">I built</h3>
+              <h3 className="ath-dec-head">I chose</h3>
               <p className="ath-bio-text">{DECISION.decided}</p>
               <h3 className="ath-dec-head">I turned down</h3>
               <p className="ath-bio-text">{DECISION.rejected}</p>
