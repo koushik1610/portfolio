@@ -2,7 +2,8 @@
  * gate, with scroll-driven walk frames and station plates, then draft controls,
  * work, decision, career and contact · genre: modern-minimal · theme: custom ·
  * redesign: full · job: hire
- * motion: canvas walk advances by scroll and gate plays on Approve/Send back.
+ * motion: the walk frames and the gate frames follow the scroll position, both
+ * ways, on every screen size. Nothing else moves the picture.
  * Reduced motion, Save-Data or no script: static pictures, no sequence load.
  * keyboard: skip link, hall, belt, gate, work, decision, career, contact, Ask an
  * AI, Experiments, In a hurry, Next theme, Email me, Résumé, contact links,
@@ -259,9 +260,10 @@
   line-height: 1.5;
 }
 
-/* Gate: same sticky picture, plate overlays bottom. */
+/* Gate: same sticky picture, plate overlays bottom. The height sets how long
+   the gate takes to open. */
 [data-theme="line"] .ln-stage__step--gate {
-  min-height: 160svh;
+  min-height: 260svh;
   display: flex;
   align-items: flex-end;
   padding: 0 20px;
@@ -286,7 +288,7 @@
 
 [data-theme="line"] .ln-gate__headline {
   max-width: 100%;
-  margin: 0 0 var(--space-lg);
+  margin: 0;
   font-family: var(--font-display);
   font-size: 48px;
   font-weight: 400;
@@ -305,10 +307,34 @@
   visibility: hidden;
 }
 
-[data-theme="line"] .ln-gate__btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
+/* Without the frame sequence (reduced motion, Save-Data, no script) each step
+   shows its own still picture behind its plate. */
+[data-theme="line"] .ln-step__still {
+  position: absolute;
+  inset: auto 0 0;
+  height: 100svh;
+}
+
+[data-theme="line"] .ln-step__still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="line"] .ln-stage__step--station,
+  [data-theme="line"] .ln-stage__step--gate {
+    min-height: 100svh;
+    padding-bottom: 32px;
+  }
+
+  [data-theme="line"] .ln-plate-wrap,
+  [data-theme="line"] .ln-gate__overlay {
+    position: relative;
+    bottom: 0;
+    margin-top: 0;
+  }
 }
 
 /* Draft controls (station 5) */
@@ -388,47 +414,6 @@
   [data-theme="line"] .ln-plate__title {
     font-size: 26px;
   }
-}
-
-[data-theme="line"] .ln-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  padding: 0 24px;
-  border: 1px solid var(--color-ink);
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-ink);
-  font-size: 18px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-[data-theme="line"] .ln-btn:hover {
-  background: var(--color-hover-light);
-}
-
-[data-theme="line"] .ln-btn--main {
-  background: var(--color-accent);
-  border: 0;
-  color: var(--color-accent-ink);
-}
-
-[data-theme="line"] .ln-btn--main:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-accent-ink);
-}
-
-[data-theme="line"] .ln-btn:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-[data-theme="line"] .ln-btn[aria-pressed="true"] {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
 }
 
 /* Section 5: the work rows. */
@@ -769,7 +754,7 @@
   color: var(--color-on-dark);
 }
 
-/* Yellow is only for the Approve button and the gate arm. */
+/* Yellow is only for the gate arm, so the buttons stay neutral. */
 [data-theme="line"] .th-btn:hover {
   border-color: var(--color-ink);
   background: var(--color-hover-light);
@@ -1017,3 +1002,53 @@
 }
 
 /* Reduced motion: no sequence animation. */
+
+/* A phone held sideways: the copy stays on the pale upper wall, and the plates
+   leave the machine visible. */
+@media (orientation: landscape) and (max-height: 500px) {
+  [data-theme="line"] .ln-hall__copy {
+    padding-top: 16px;
+  }
+
+  [data-theme="line"] .ln-hall__copy .ln-inner {
+    gap: 8px;
+  }
+
+  [data-theme="line"] .ln-hall__copy h1 {
+    font-size: 36px;
+  }
+
+  [data-theme="line"] .ln-hall__role {
+    max-width: 38ch;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  [data-theme="line"] .ln-plate-wrap,
+  [data-theme="line"] .ln-gate__overlay {
+    bottom: 16px;
+  }
+
+  [data-theme="line"] .ln-plate,
+  [data-theme="line"] .ln-gate__plate {
+    width: min(340px, calc(100vw - 40px));
+    padding: 20px;
+  }
+
+  [data-theme="line"] .ln-plate__name,
+  [data-theme="line"] .ln-plate__title {
+    margin-bottom: 8px;
+  }
+
+  [data-theme="line"] .ln-plate__title {
+    font-size: 24px;
+  }
+
+  [data-theme="line"] .ln-plate__text {
+    font-size: 16px;
+  }
+
+  [data-theme="line"] .ln-gate__headline {
+    font-size: 32px;
+  }
+}

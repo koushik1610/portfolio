@@ -21,18 +21,16 @@ import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
 /* Line: one continuous sticky picture from hall opening through gate, with
-   scroll-driven walk frames, station plates, gate playback, then draft/work/
-   decision/career/contact. */
+   scroll-driven walk frames, station plates and gate frames, then draft/work/
+   decision/career/contact. The scroll position is the only thing that moves
+   the picture. Scrolling back plays it backwards. */
 
 const DECISION = decisionById("d-12");
 
-const GATE_HEADLINE: Record<string, string> = {
-  stopped: "The line has stopped.",
-  moving: "The line moves.",
-  sentBack: "Sent back. The line waits.",
-};
-
-type GateState = "stopped" | "moving" | "sentBack";
+const GATE_STOPPED = "The line has stopped.";
+const GATE_MOVING = "You kept going, so it moves.";
+/* The arm starts to lift at this frame, so the headline changes with it. */
+const GATE_LIFT_FRAME = 2;
 
 type Station = {
   id: string;
@@ -90,9 +88,8 @@ function SectionHead({ id, children }: { id: string; children: React.ReactNode }
 }
 
 export default function LineHero() {
-  const [gate, setGate] = useState<GateState>("stopped");
+  const [moving, setMoving] = useState(false);
   const [enhanced, setEnhanced] = useState(false);
-  const [gateFrame, setGateFrame] = useState(0);
 
   const stageRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -111,7 +108,6 @@ export default function LineHero() {
   const walkVisible = useRef(false);
   const gateRaf = useRef(0);
   const gateCurrent = useRef(0);
-  const gatePlaying = useRef<null | { from: number; to: number; start: number; dur: number }>(null);
   const gateLoaded = useRef(false);
   const inflight = useRef(0);
 
@@ -251,7 +247,7 @@ export default function LineHero() {
       const diff = target - cur;
       const next = Math.abs(diff) < 0.35 ? target : cur + diff * 0.2;
       walkShown.current = next;
-      (window as unknown as { __lineWalkFrame?: number }).__lineWalkFrame = next;
+      stage.dataset.walkFrame = next.toFixed(1);
       draw(next);
       if (Math.abs(walkTarget.current - walkShown.current) >= 0.35 && walkVisible.current) {
         walkRaf.current = requestAnimationFrame(tick);
@@ -313,6 +309,7 @@ export default function LineHero() {
       const h = Math.max(1, Math.round(r.height * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     };
+    let near = false;
     const nearestReady = (frame: number) => {
       const f = Math.round(frame);
       if (gateBitmaps.current.has(f)) return f;
@@ -325,8 +322,8 @@ export default function LineHero() {
       const idx = nearestReady(frame); if (idx < 0) return;
       const bmp = gateBitmaps.current.get(idx); if (!bmp) return;
       drawCover(ctx, bmp, canvas.width, canvas.height);
+      canvas.classList.toggle("is-ready", near);
     };
-    const showGate = () => { canvas.classList.add("is-ready"); };
     const loadFrame = (n: number) => {
       if (n < 0 || n >= GATE_FRAMES) return;
       if (gateBitmaps.current.has(n) || gateLoading.current.has(n)) return;
@@ -341,45 +338,45 @@ export default function LineHero() {
       [0, 24, 12, 6, 18].forEach(loadFrame);
       setTimeout(() => { for (let i = 0; i < GATE_FRAMES; i++) loadFrame(i); }, 80);
     };
-    const stopRaf = () => { if (gateRaf.current) { cancelAnimationFrame(gateRaf.current); gateRaf.current = 0; } };
-    const tick = (now: number) => {
+    /* The plate settles first. Then the frames follow the scroll, and the last
+       stretch holds the open gate. */
+    const target = () => {
+      const vh = window.innerHeight;
+      const r = section.getBoundingClientRect();
+      const from = vh * 0.25;
+      const to = r.height - vh * 1.1;
+      return Math.min(1, Math.max(0, (-r.top - from) / Math.max(1, to - from))) * (GATE_FRAMES - 1);
+    };
+    const tick = () => {
       gateRaf.current = 0;
-      const p = gatePlaying.current;
-      if (!p) { draw(gateCurrent.current); return; }
-      const t = Math.min(1, (now - p.start) / p.dur);
-      const frame = p.from + (p.to - p.from) * t;
-      gateCurrent.current = frame;
-      setGateFrame(Math.round(frame));
-      (window as unknown as { __lineGateFrame?: number }).__lineGateFrame = Math.round(frame);
-      draw(frame);
-      if (t < 1) { gateRaf.current = requestAnimationFrame(tick); }
-      else { gatePlaying.current = null; gateCurrent.current = p.to; setGateFrame(p.to); (window as unknown as { __lineGateFrame?: number }).__lineGateFrame = p.to; draw(p.to); }
+      const goal = target();
+      const diff = goal - gateCurrent.current;
+      const settled = Math.abs(diff) < 0.2;
+      gateCurrent.current = settled ? goal : gateCurrent.current + diff * 0.25;
+      section.dataset.gateFrame = String(Math.round(gateCurrent.current));
+      setMoving(gateCurrent.current >= GATE_LIFT_FRAME);
+      draw(gateCurrent.current);
+      if (!settled) gateRaf.current = requestAnimationFrame(tick);
     };
-    const playTo = (to: number, dur: number) => {
-      ensureLoaded();
-      showGate();
-      const from = gateCurrent.current;
-      gatePlaying.current = { from, to, start: performance.now(), dur };
-      stopRaf();
-      gateRaf.current = requestAnimationFrame(tick);
-    };
-    (window as unknown as { __lineGatePlay?: (to: number, dur: number) => void }).__lineGatePlay = playTo;
-    (window as unknown as { __lineGateFrame?: number }).__lineGateFrame = Math.round(gateCurrent.current);
-
-    const onGate = (e: Event) => {
-      const detail = (e as CustomEvent<{ action: string }>).detail;
-      if (detail.action === "approve") playTo(24, 1400);
-      else if (detail.action === "sendback") playTo(0, 900);
-    };
-    window.addEventListener("line-gate", onGate);
+    const onScroll = () => { if (near && !gateRaf.current) gateRaf.current = requestAnimationFrame(tick); };
+    const onResize = () => { resize(); draw(gateCurrent.current); onScroll(); };
 
     const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { ensureLoaded(); loadFrame(0); showGate(); draw(gateCurrent.current); }
-      else { if (!gatePlaying.current) { canvas.classList.remove("is-ready"); } }
+      near = entries[entries.length - 1].isIntersecting;
+      if (near) { ensureLoaded(); onScroll(); }
+      else canvas.classList.remove("is-ready");
     }, { rootMargin: "200px 0px" });
     io.observe(section);
-    window.addEventListener("resize", () => { resize(); draw(gateCurrent.current); });
-    return () => { stopRaf(); io.disconnect(); window.removeEventListener("line-gate", onGate); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    window.addEventListener("line-gate-near", ensureLoaded);
+    return () => {
+      if (gateRaf.current) cancelAnimationFrame(gateRaf.current);
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("line-gate-near", ensureLoaded);
+    };
   }, [enhanced]);
 
   // load gate frames when station 3 reached (scroll proxy)
@@ -399,19 +396,6 @@ export default function LineHero() {
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, [enhanced]);
-
-  const onApprove = () => {
-    setGate("moving");
-    if (enhanced) window.dispatchEvent(new CustomEvent("line-gate", { detail: { action: "approve" } }));
-    else setGateFrame(24);
-  };
-  const onSendBack = () => {
-    setGate("sentBack");
-    if (enhanced) window.dispatchEvent(new CustomEvent("line-gate", { detail: { action: "sendback" } }));
-    else setGateFrame(0);
-  };
-
-  useEffect(() => { (window as unknown as { __lineGateFrame?: number }).__lineGateFrame = gateFrame; }, [gateFrame]);
 
   return (
     <div className="ln-root">
@@ -440,7 +424,7 @@ export default function LineHero() {
           <div className="ln-stage__sticky" aria-hidden="true">
             <Picture station={{ file: "open", alt: "A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk." }} fetchPriority="high" className="ln-stage__open" />
             <canvas ref={canvasRef} className="ln-stage__canvas" />
-            <canvas ref={gateCanvasRef} className={`ln-gate__canvas${gateFrame >= 0 && enhanced ? "" : ""}`} />
+            <canvas ref={gateCanvasRef} className="ln-gate__canvas" />
           </div>
           <div className="ln-stage__steps">
             <div id="line-hall" className="ln-stage__step ln-stage__step--hall" ref={hallRef}>
@@ -455,6 +439,7 @@ export default function LineHero() {
             <div className="ln-walk-steps">
               {WALK_STATIONS.map((s, i) => (
                 <div key={s.id} className="ln-stage__step ln-stage__step--station" data-step={i} ref={(el) => { stepRefs.current[i] = el; }}>
+                  {enhanced ? null : <Picture station={s} loading="lazy" className="ln-step__still" />}
                   <div id={i === 0 ? "line-belt" : undefined} className={`ln-plate-wrap ${i % 2 === 0 ? "is-left" : "is-right"}`}>
                     <div className="ln-plate">
                       {i === 0 ? <p className="ln-plate__note">The sequence is an illustration.</p> : null}
@@ -468,18 +453,15 @@ export default function LineHero() {
               ))}
             </div>
 
-            <div className="ln-stage__step ln-stage__step--gate" ref={gateSectionRef} data-gate-frame={gateFrame}>
+            <div className="ln-stage__step ln-stage__step--gate" ref={gateSectionRef}>
+              {enhanced ? null : <Picture station={WALK_STATIONS[3]} loading="lazy" className="ln-step__still" />}
               <div id="line-gate" className="ln-gate__overlay">
                 <div className="ln-gate__plate">
                   <h2 id="line-gate-h" className="visually-hidden">The gate</h2>
-                  <p className="ln-gate__headline" aria-live="polite">
-                    <span className="ln-gate__headline-sizer" aria-hidden="true">Sent back. The line waits.</span>
-                    <span className="ln-gate__headline-live">{GATE_HEADLINE[gate]}</span>
+                  <p className="ln-gate__headline">
+                    <span className="ln-gate__headline-sizer" aria-hidden="true">{GATE_MOVING}</span>
+                    <span className="ln-gate__headline-live">{moving ? GATE_MOVING : GATE_STOPPED}</span>
                   </p>
-                  <div className="ln-gate__btns">
-                    <button type="button" className="ln-btn ln-btn--main" aria-pressed={gate === "moving"} onClick={onApprove}>Approve</button>
-                    <button type="button" className="ln-btn" aria-pressed={gate === "sentBack"} onClick={onSendBack}>Send back</button>
-                  </div>
                 </div>
               </div>
             </div>

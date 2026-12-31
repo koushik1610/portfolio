@@ -1,6 +1,6 @@
 /* Line tokens: wall #f3f1ec, belt #1b1c1a, green #2f4a3f, concrete #dedbd3,
    ink #1b1c1a, secondary text #55564f, cardboard #b08d62 and one accent:
-   safety yellow #f2b705 on the Approve button and the gate arm only.
+   safety yellow is on the gate arm in the pictures only.
    IBM Plex Sans for every role, IBM Plex Mono for the small tags. */
 :root[data-theme="line"] {
   color-scheme: light;
