@@ -56,12 +56,6 @@ export const STATS = {
     label: "cloud detections",
     context: "Written in Python. Each failed check tells the owner which resource is wrong and how to fix it.",
   },
-  newDetections: {
-    /* 2026-12-10, owner's work record: the 2026 release. */
-    value: "57",
-    label: "new detections in 2026",
-    context: "Run across every account before release, with the alert total forecast to within about 1%.",
-  },
   agentControls: {
     value: "16",
     label: "AI-agent controls",
@@ -151,7 +145,7 @@ const S = STATS;
 export const SR_SUMMARY =
   "Koushik Kotamraju is a Principal Technical Security Engineer at Yahoo, on the cloud security team (the Paranoids). " +
   `${S.experience.value} in engineering, ${S.cloudYears.value} of them in cloud security on AWS. ` +
-  `He owns the AWS security baseline for every engineering team and maintains ${S.signatures.value} detections across ${S.awsDetectionScope.value} AWS accounts, with ${S.newDetections.value} new ones released in 2026. ` +
+  `He owns the AWS security baseline for every engineering team and maintains ${S.signatures.value} detections across ${S.awsDetectionScope.value} AWS accounts. ` +
   `He builds security for AI agents: MCP tools that give coding agents ${S.mcpBaselines.value} AWS, GCP, Kubernetes, and Docker controls, used in 0 of 24 builds at first and 32 of 33 after 19 rounds of evaluation, and ${S.agentControls.value} controls for an AI-agent runtime. ` +
   `He built a correlation engine for ${S.awsToxicCombinations.value} AWS toxic combinations in total, with documented paths from DataDog's public pathfinding.cloud catalog included (validated, rollout pending), an IAM policy review tool benchmarked against ${S.goatFindings.value} ground-truth findings he wrote first, and an attack-research pipeline with human review. ` +
   `He has led ${S.securityReviews.value} cloud security architecture reviews, and earlier led infrastructure and security teams of up to ${S.teamLed.value} engineers at CYR3CON. ` +

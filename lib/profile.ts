@@ -173,25 +173,11 @@ export interface Project {
   caveat?: string;
 }
 
-/* Ordered by what a hiring manager should meet first (council, 2026-12-10, against
-   49 saved job postings): real tests with real results, then AI agents, then
-   identity. Facts from the owner's work record of December 2026 and master v8. */
+/* Ordered by what a hiring manager should meet first (updated 2026-12-30, against
+   49 saved job postings): AI agents' security rules, then the AWS security
+   baseline, then reviews, identity and the rest. Facts from the owner's work
+   record of December 2026 and master v8. */
 export const PROJECTS: ReadonlyArray<Project> = [
-  {
-    id: "baseline", // PR1, PR6, Y4, Y5, and the 2026 release
-    name: "Turning on 57 new alarms",
-    shortName: "AWS baseline",
-    prose: assertProse("PROJECTS.baseline", {
-      short: "I tested every alarm before anyone had to hear it.",
-      medium:
-        "I own Yahoo's AWS security baseline. I ran 57 new detections across 1,400+ accounts before release and forecast the alerts. The total landed within about 1%.",
-      full:
-        "I own Yahoo's AWS security baseline: 200+ detections across 1,400+ accounts. I decide which rules ship, when they are enforced, and when they retire. Before releasing 57 new detections I ran each one across every account, fixed what that found, and forecast the alerts. The total landed within about 1%, false alarms on the noisiest fell by over 90%, and 55 were enforced on the date we announced.",
-    }),
-    stat: STATS.newDetections,
-    stack: ["AWS", "Python", "IAM", "CSPM"],
-    status: "shipped",
-  },
   {
     id: "security-mcp", // PR8
     name: "Security rules AI coding agents look up",
@@ -205,6 +191,21 @@ export const PROJECTS: ReadonlyArray<Project> = [
     }),
     stat: STATS.mcpBaselines,
     stack: ["MCP", "Claude", "Evals", "Terraform"],
+    status: "shipped",
+  },
+  {
+    id: "baseline", // PR1, PR6, Y4, Y5
+    name: "A deadline for every serious finding",
+    shortName: "AWS baseline",
+    prose: assertProse("PROJECTS.baseline", {
+      short: "I decide which rules ship and when they are enforced.",
+      medium:
+        "I own Yahoo's AWS security baseline. I designed the program that turns each high-severity finding into a ticket with a deadline, set by what an attacker would gain.",
+      full:
+        "I own Yahoo's AWS security baseline: 200+ detections across 1,400+ accounts. I decide which rules ship, when they are enforced, and when they retire. I also designed the program behind it: each high-severity finding becomes a ticket, and its deadline depends on what an attacker would gain. Saying no to a fix takes a written exception, and every exception expires.",
+    }),
+    stat: STATS.awsDetectionScope,
+    stack: ["AWS", "Python", "IAM", "CSPM"],
     status: "shipped",
   },
   {
@@ -290,7 +291,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
 /* Each project as two short lines: what was wrong, then why that mattered. Most
    themes show only these, so they carry the story alone. */
 export const PROJECT_WHY: Readonly<Record<string, { wrong: string; mattered: string }>> = {
-  baseline: { wrong: "A bad cloud alarm floods every account owner.", mattered: "A broken one looks exactly like good news. So I ran all 57 on the live accounts first." },
+  baseline: { wrong: "A serious finding with no deadline can sit for months.", mattered: "So each one becomes a ticket, and its deadline depends on what an attacker would gain." },
   "security-mcp": { wrong: "AI coding agents ignored my security rules.", mattered: "They used them in 0 of 24 builds. After 19 rounds of testing, it was 32 of 33." },
   "review-assistant": { wrong: "An AI can spot the problem and still ask the wrong question.", mattered: "So mine drafts, and a person decides what gets sent." },
   "agent-controls": { wrong: "An AI agent has its own identity, memory and tools.", mattered: "Each one is something an attacker could use, so I wrote 16 controls to cover them." },
