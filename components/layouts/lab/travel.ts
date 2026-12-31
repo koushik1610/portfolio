@@ -53,7 +53,7 @@ export interface State {
 /** Camera distance while the page is read from inside the shell. */
 export const INSIDE = 1.15;
 /** How lit the inside is. It faces the reader, so it has no bright rim and needs more light. */
-export const INSIDE_LIGHT = 1.3;
+export const INSIDE_LIGHT = 2.4;
 /** The pose that turns the opening to the reader. */
 const FACE = { rx: 0.42, ry: 0.1, rz: -0.18 };
 const THROUGH = { rx: 0.52, ry: 0.42, rz: 0.75 };
