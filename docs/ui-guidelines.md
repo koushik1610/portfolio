@@ -277,7 +277,7 @@ Each item says where it applies on koushik.io today, or says "not used". The liv
 
 | Item | What it is | Where on koushik.io |
 |---|---|---|
-| Dark-mode wipe | The new mode spreads from the toggle like ink | Applies to the Hours theme, for its move from light to dark. Use a circular `clip-path` or the View Transitions API, which `lib/rotation.ts` already uses for Next theme |
+| Dark-mode wipe | The new mode spreads from the toggle like ink | Applies to the Hours theme, where the scene moves from day to evening to night with scroll. Use a circular `clip-path` or the View Transitions API, which `lib/rotation.ts` already uses for Next theme |
 | Number odometer | Digits roll into place | Applies to the figures in Orb, Reveal and Lab, once, when they enter. Keep `tabular-nums` so the width holds |
 | Text decode | Letters scramble, then resolve | A candidate for the Hours name reveal. Reveal builds its name with split letters instead |
 | Drag lift | The shadow grows and the list parts around the dragged row | Not used. Nothing on the site is dragged |
@@ -301,7 +301,7 @@ Source: saved post [DhROXkSNxSZ](https://www.instagram.com/p/DhROXkSNxSZ/), read
 | No white flash | The page paints in its own colours from the first frame | In place. The `<head>` script from `rotationScript()` in `lib/rotation.ts` sets `data-theme` before first paint, and `app/layout.tsx` loads every theme's colour tokens up front |
 | Streaming results | Results appear one by one as they arrive | Not used. The site is a static export with no results to stream |
 | Honest progress | A progress bar shows the real amount done | Not used. The site has no progress bar and no action long enough to need one |
-| Preload the next batch | The next group of items loads before the visitor reaches the end of the list | Not used. No list loads in batches. Hours does load and decode its next drawing before the wipe to a new part of the day (`preload` in `components/layouts/hours/HoursHero.tsx`) |
+| Preload the next batch | The next group of items loads before the visitor reaches the end of the list | Not used. No list loads in batches. Hours loads its first drawing at high priority with the first paint, then mounts the standing and falling drawings right after that paint so each wipe lands on a loaded sheet (`components/layouts/hours/HoursHero.tsx`) |
 | Auto-retry countdown | A failed load says when it will try again, and then tries | Not used. When a theme's code does not arrive, `lib/reload.ts` reloads the page with no countdown, at most once in 30 seconds. If that does not help, `components/Hero.tsx` shows the basic text page |
 | Leave and get notified | A long job lets the visitor leave and tells them when it ends | Not used. The site runs no long jobs |
 

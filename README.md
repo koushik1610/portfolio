@@ -69,7 +69,7 @@ The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlo
 * [![Next][Next.js]][Next-url]
 * [![TypeScript][TypeScript]][TypeScript-url]
 
-Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal runs its scroll stage with GSAP and smooth scroll with Lenis, both in its own chunk, and honours reduced motion. Lab draws its particle specimen with three.js in one draw call, stops it when off screen, and shows one still frame under reduced motion. Marble draws its ground with one WebGL2 shader, under the same two rules, and shows a still gradient without WebGL2.
+Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-hosted woff2 files in `public/fonts` (all SIL OFL), loaded through `next/font/local` with preloading off, so a visitor downloads only the active theme's faces. Reveal runs its scroll stage with GSAP and smooth scroll with Lenis, both in its own chunk, and honours reduced motion. Hours runs its pinned scroll stage on the shared `watchStage` helper (`components/layouts/_shared/scrollStage.ts`), with no extra dependency, and shows the three drawings stacked under reduced motion. Lab draws its particle specimen with three.js in one draw call, stops it when off screen, and shows one still frame under reduced motion. Marble draws its ground with one WebGL2 shader, under the same two rules, and shows a still gradient without WebGL2.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -82,7 +82,7 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 | `orb` | Own, from before Hallmark | A film of drifting light behind translucent sheets, serif type, no accent | Grey |
 | `reveal` | Custom | A full-bleed photograph with their name set between them and the background on the first frame, and the planes part on scroll | Black |
 | `lab` | Custom | A particle specimen turns behind the name on a dark ground, short mono notes sit at the right, and the projects below are filed as studies with area filters | Near-black |
-| `hours` | Custom | The page follows the visitor's clock, with the owner's ink sketch for that part of the day beside the name | Warm paper, dim in the evening, dark at night |
+| `hours` | Custom | Three ink drawings of one working day (desk, standing, falling) change only with the scroll position beside the name, as the ground turns from day to evening to night | Warm paper, dim in the evening, dark at night |
 | `card` | Custom | A deck of printed cards to flick through, the portrait card in front | Warm neutral |
 | `horizon` | Custom | The career is a route along a planet's rim, and daylight opens out of the horizon on scroll | Night navy, then daylight |
 | `marble` | Custom | A slow sheet of marbled colour sweeps in from the top right behind a very large name | White |
@@ -96,8 +96,9 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 lib/profile.ts, lib/stats.ts      every sentence and every number
 lib/resume.ts                     generated from the Ascend master by scripts/sync-resume.py
 lib/themes.ts                     the slugs, names, and Hallmark genres
-lib/daypart.ts                    the part of the day that Hours follows
 lib/rotation.ts                   which theme a visitor sees, and the pre-paint <head> script
+components/layouts/_shared/scrollStage.ts   shared scroll progress for a pinned stage (Hours)
+components/layouts/hours/scene.ts  the Hours scene and wipes as a pure function of scroll progress
 lib/fonts.ts                      every face, self-hosted
 components/Hero.tsx               slug to rendered theme (a Record, so a missing theme fails the build)
 components/themeLoaders.ts        slug to theme chunk (a Record too)
