@@ -103,6 +103,12 @@
   background: var(--color-belt);
 }
 
+/* Without the camera walk the opening picture scrolls away, so it never shows
+   again between the station pictures. */
+[data-theme="line"] .ln-stage:not(.is-enhanced) .ln-stage__sticky {
+  position: relative;
+}
+
 [data-theme="line"] .ln-stage__open,
 [data-theme="line"] .ln-stage__open img {
   display: block;
@@ -208,7 +214,8 @@
     z-index: -1;
     inset: 0 0 -96px;
     pointer-events: none;
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-paper-2) 62%, transparent), color-mix(in srgb, var(--color-paper-2) 58%, transparent) 62%, transparent);
+    background: linear-gradient(to bottom, var(--color-paper-2) 62%, transparent);
+    opacity: 0.6;
   }
 }
 
@@ -416,10 +423,6 @@
 
   [data-theme="line"] .ln-gate__headline {
     font-size: 34px;
-  }
-
-  [data-theme="line"] .ln-stage__step--station {
-    min-height: 220svh;
   }
 }
 
