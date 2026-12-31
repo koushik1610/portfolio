@@ -19,14 +19,14 @@ export const jobs: Job[] = [
     bullets: [
       "Own the AWS security baseline for every engineering team on AWS, a role taken at month three in 2022: decide which controls ship, when each becomes enforced, and which are merged or retired.",
       "Own deployment and maintenance of 200+ Python detection signatures that monitor the AWS baseline across 1,400+ AWS accounts, covering AWS service controls and IAM, each turning a failed control into a per-resource finding with remediation steps the account owner can act on.",
-      "Test new cloud detections, AI-agent controls included, across 1,400+ AWS accounts before release, and cut false alarms on the noisiest controls by over 90% before enforcement.",
-      "Proposed and built MCP tools that put 600+ AWS, GCP, Kubernetes, and Docker security controls in front of AI coding agents before they write infrastructure. Ran 19 rounds of evaluation over 1,000+ agent sessions: use in production went from 0 of 24 builds to 32 of 33 with the team's final design.",
+      "Test new cloud detections across 1,400+ AWS accounts before release, and cut false alarms on the noisiest controls by over 90% before enforcement.",
+      "Proposed and built MCP tools that put 600+ AWS, GCP, Kubernetes, and Docker security controls in front of AI coding agents before they write infrastructure. Ran 19 rounds of evaluation over 1,000+ agent sessions: in production tests, agents looked up the controls in 0 of 24 sessions at first, 22 of 24 with a one-line hint, and 32 of 33 with the team's final design.",
       "Wrote 47 new AWS security controls and 16 for an AI-agent runtime, covering identity, memory, tools, and logging, and ran a security-first workshop on the runtime with the cloud provider's engineers.",
-      "Built an AI-assisted correlation engine that identifies toxic combinations in cloud misconfigurations: higher risk together than alone, such as a missing IMDSv2 requirement and an over-privileged IAM role on the same instance. Defined 20+ AWS toxic combinations in total, with documented paths from DataDog's public pathfinding.cloud catalog included. Measured and validated, rollout pending.",
-      "Run cloud security reviews through an AI-assisted workspace I built for a coding assistant (skills, hooks, rules, commands) that assembles each dossier, pulls detected state, walks the control checklist, and drafts findings. Nothing is written until I approve the exact text.",
+      "Built an AI-assisted correlation engine that joins separate AWS findings into one attack path, such as an instance that still accepts IMDSv1 and an over-privileged role on it, which together expose the role's credentials to a request-forgery attack. Defined 20+ AWS toxic combinations in total, with documented paths from Datadog's public pathfinding.cloud catalog included. Measured and validated, rollout pending.",
+      "Run cloud security reviews through an AI-assisted workspace I built for a coding assistant (skills, hooks, rules, commands) that assembles each dossier, pulls detected state, walks the control checklist, and drafts findings. Nothing is posted outside the workspace until I approve the exact text.",
       "Proposed and built an LLM pipeline that turns new cloud and container attack research into draft baseline controls for human review. A partner detection team adopted its staged design for their own workflow, and I fixed two configuration weaknesses in their deployment during the handoff.",
-      "Merged 34 policy repositories into one with full verified history, and turned 439 past review comments into automatic checks.",
-      "Proposed and built AI-enabled analysis of GCP attack-path simulation and Security Command Center toxic combinations (Cloud Run, BigQuery, Terraform), so simulation covers the full resource set and results reach resource owners. AWS side designed, not built. Built and piloted, now on hold.",
+      "Merged 34 policy repositories into one with full verified history, and turned review rules mined from 439 past review comments into automatic checks.",
+      "Proposed and built AI-enabled analysis of GCP attack-path simulation and Security Command Center toxic combinations (Cloud Run, BigQuery, Terraform), designed so that simulation covers the full resource set and results reach resource owners. Built and piloted, now on hold. AWS side designed, not built.",
     ],
   },
   {
@@ -40,12 +40,13 @@ export const jobs: Job[] = [
       "Defined posture metrics that resist gaming: the remediation clock follows detection state, not ticket state, and exception volume and expiry are reported on their own, so suppressing a finding cannot improve the chart.",
       "Led 100+ cloud security architecture reviews since February 2022 across AWS, GCP, and Azure for every business unit, tying each objection to a named written control and recording accepted risk with an owner and an expiry.",
       "Co-authored the largest control release in the baseline program's history as one of a small senior group, writing most of the release and running its gap analysis.",
-      "Built a deterministic advisory engine for alert-suppression requests that scores each request on four signals, caps confidence so it never reads as certain, and hard-blocks exceptions in control categories where none is allowed. Chose rules over a model because the decision gates access.",
-      "Built an IAM analysis tool covering 10 privilege-escalation classes that pairs deterministic checks with a model pass, tags each finding with its source, and maps paths to DataDog's public pathfinding.cloud catalog (65+ paths). Benchmarked it against 32 ground-truth findings in 11 synthetic Terraform fixtures written before evaluation.",
+      "Mentored six colleagues, mostly non-engineers, through two AI skills programs, taught an operations team to use AI coding tools on a platform they now extend, and designed a hiring exercise that tests whether candidates catch the AI's mistakes.",
+      "Expanded alert-exception audits from a 20% sample to every ticket, 299 in one month.",
+      "Built a deterministic advisory engine for alert-suppression requests that scores each request on four signals, caps confidence so it never reads as certain, and hard-blocks exceptions in control categories where none is allowed. Chose rules over a model because the decision lets a failed control stand.",
+      "Built an IAM analysis tool covering 10 privilege-escalation classes that pairs deterministic checks with a model pass, tags each finding with its source, and maps paths to Datadog's public pathfinding.cloud catalog (65+ paths). Benchmarked it against 32 ground-truth findings in 11 synthetic Terraform fixtures written before evaluation.",
       "Owned detection correctness across the signature fleet: fixed two controls whose findings never reached the ticketing system for months, and a shared policy-evaluation helper that hid real access along with the fleet-scale false positives it had been masking, then audited the fleet for the same pattern.",
       "Trained engineers across the company through four internal technical talks (2023 to 2025), and taught assistant-driven development to a partner team whose engineers now ship features into a platform I own without pairing.",
       "Authored enforced container controls for image scanning, image lifecycle, admission control on the managed scheduler, and task-role scoping, with the detections that evaluate them.",
-      "Built an AI-assisted remediation validator for cloud alert tickets in review: a model judges the submitted remediation evidence and validated tickets close automatically, removing a manual verification step from the remediation workflow.",
     ],
   },
   {
@@ -73,7 +74,7 @@ export const jobs: Job[] = [
 ];
 
 export const projects: string[] = [
-  "Personal security research pipeline routing work across 19 models from 5 providers, with cheap-model triage, a mid-tier evaluation council, and anonymized peer review before a final synthesis. Full sweeps run from $1.40 on metered pricing.",
+  "Personal security research pipeline routing work across 19 models from 5 providers, with cheap-model triage, a mid-tier evaluation council, and anonymized peer review before a final synthesis.",
   "Building a context correlation engine for security incidents (in progress): complete context around an asset's configuration history, and how to kill the attack chain based on AI triage of the incident.",
 ];
 

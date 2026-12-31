@@ -18,7 +18,7 @@ import { ContactLabel } from "@/components/icons/SiteIcon";
    index of the work; the decision is the one slab of proof red. */
 
 const [FIRST, LAST] = IDENTITY.name.split(" ");
-const DECISION = decisionById("d-12");
+const DECISION = decisionById("d-05");
 
 const METRICS = [
   { key: "cap", label: "710" },
