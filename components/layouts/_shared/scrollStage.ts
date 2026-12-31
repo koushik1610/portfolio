@@ -1,6 +1,7 @@
-/* Scroll progress for a pinned stage, shared by themes that move a picture
-   with the scroll position. No dependency and no timers: the scroll position is
-   the only input.
+/* Scroll progress helpers shared by themes that move a picture with the scroll
+   position: a pinned stage (watchStage) and a CSS view-timeline range
+   (coverProgress/watchCover). No dependency and no timers: the scroll position
+   is the only input.
 
    Progress is 0 while the stage's top is at the top of the viewport and 1 when
    the stage's end has reached the bottom of the sticky child (the point where
