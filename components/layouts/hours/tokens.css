@@ -8,7 +8,7 @@
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 900ms;
   --container: 1240px; --gutter: 48px; --gap-columns: 40px; --section-gap-s: 112px; --section-gap: 160px; --section-gap-l: 200px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-sheet: #ede6d7;
+  --color-sheet: #ede6d7; --color-art-paper: #f0eadd;
   --color-paper: #ede6d7; --color-paper-2: #e4dccb; --color-ink: #17140f; --color-ink-2: #3a342b; --color-muted: #5f574a;
   --color-rule: rgb(23 20 15 / 0.16); --color-rule-strong: rgb(23 20 15 / 0.55);
   --color-accent: #2b2721; --color-accent-ink: #ede6d7; --color-focus: #17140f;

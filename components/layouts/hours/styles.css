@@ -3,7 +3,7 @@
  * axes: light-to-dark/serif · posture: restrained · contrast: pass (day ink 14.8, ink-2 9.9, muted 5.7, Email label 11.9; evening ink 11.5, ink-2 8.4, muted 6.1, Email control on page 9.3; night ink 15.0, ink-2 11.2, muted 6.8, Email control on page 16.0) · fold: pass · v2.0.0
  * motion: the scroll position is the only input. The stage is 340svh with a sticky 100svh child; progress p runs 0 to 1 across it. Standing wipes in from the bottom edge (clip-path) from 0.18 to 0.42; falling wipes in from the top edge from 0.58 to 0.82 and moves down 6% and turns 3 degrees during its part; the ground colours cross in 200ms at p 0.30 and 0.70; the caption hairline fills with p; opening a case crossfades its pane in 200ms; hover moves only with a fine pointer; reduced motion: no pinning, no wipes, the three drawings rest one under another on the day ground
  * keyboard: skip link, Koushik, Work, Decision, Career, Contact, Ask an AI, Next theme, Email me, Résumé, seven case buttons, the decision's disclosure, Email me, Résumé, three contact links, Copy email, four Ask links
- * references: brandonyasin.com (scroll-led light to dark), study only; no code, text or assets taken */
+ * references: brandonyasin.com (clock-led light to dark), study only; no code, text or assets taken */
 /* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
 /* Hallmark · waive 23 · .hr-plate__sheet · at night the Email control takes the colour of the sketch's paper, so the drawing's own paper matches it; the Email button is the only accent fill */
 /* Hallmark · waive 39b · button.hr-case__btn · a case name that wraps to two lines makes its row 68px; the button is a row of the work index, not a marketing control */
@@ -19,12 +19,41 @@
 [data-theme="hours"] .hr-root p, [data-theme="hours"] .hr-root dd { text-wrap: pretty; }
 [data-theme="hours"] .hr-num { font-variant-numeric: lining-nums tabular-nums; }
 
-/* The ground and its text cross in 200ms when the scene changes. Specific
-   transform transitions below keep their own property lists. */
+/* The ground and its text cross in 200ms when the scene changes. Only the
+   elements that set a colour token themselves transition it; descendants with
+   inherited colour follow their parent in the same 200ms, so no line splits. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-theme="hours"] .hr-root, [data-theme="hours"] .hr-root * { transition-property: color, background-color, border-color, fill, stroke, text-decoration-color; transition-duration: 200ms; transition-timing-function: ease; }
+  [data-theme="hours"] .hr-root,
+  [data-theme="hours"] .hr-lede,
+  [data-theme="hours"] .hr-proof,
+  [data-theme="hours"] .hr-caption__name,
+  [data-theme="hours"] .hr-progress,
+  [data-theme="hours"] .hr-progress__fill,
+  [data-theme="hours"] .hr-own__base > p,
+  [data-theme="hours"] .hr-figures dt,
+  [data-theme="hours"] .hr-figures__n,
+  [data-theme="hours"] .hr-figures dd,
+  [data-theme="hours"] .hr-work__head p,
+  [data-theme="hours"] .hr-cases,
+  [data-theme="hours"] .hr-case__btn,
+  [data-theme="hours"] .hr-case__status,
+  [data-theme="hours"] .hr-case__text,
+  [data-theme="hours"] .hr-facts dt,
+  [data-theme="hours"] .hr-quote,
+  [data-theme="hours"] .hr-record dt,
+  [data-theme="hours"] .hr-roles__when,
+  [data-theme="hours"] .hr-roles__org,
+  [data-theme="hours"] .hr-contact__lead > p,
+  [data-theme="hours"] .hr-contact__list .ic-label,
+  [data-theme="hours"] .sc-ask-note,
+  [data-theme="hours"] .hr-sky,
+  [data-theme="hours"] .hr-sky__gap,
+  [data-theme="hours"] .hr-footer__line,
+  [data-theme="hours"] .hr-layer__caption { transition-property: color, background-color, border-color, fill, stroke, text-decoration-color; transition-duration: 200ms; transition-timing-function: ease; }
 }
-[data-theme="hours"] .sc-next, [data-theme="hours"] .sc-copy, [data-theme="hours"] .sc-ask-links a { transition: transform 160ms var(--ease-out), color 200ms ease, background-color 200ms ease, border-color 200ms ease; }
+[data-theme="hours"] .sc-next, [data-theme="hours"] .sc-copy { transition: transform 160ms var(--ease-out), color 200ms ease, background-color 200ms ease, border-color 200ms ease; }
+[data-theme="hours"] .sc-copy { color: var(--color-ink); }
+[data-theme="hours"] .sc-ask-links a { transition: transform 160ms var(--ease-out); }
 [data-theme="hours"] .sc-next__icon { transition: transform var(--dur-short) var(--ease-out); }
 
 /* Controls: ink for the one thing on sale, a hairline for the rest. */
@@ -68,10 +97,10 @@
 [data-theme="hours"] .hr-sheet { position: relative; width: 100%; aspect-ratio: 8 / 5; max-height: 78svh; overflow: hidden; background: var(--color-sheet); }
 /* By day the sheet's paper matches the page, so its edge fades out into it. */
 [data-theme="hours"][data-daypart="day"] .hr-sheet { mask-image: linear-gradient(to right, transparent, var(--color-ink) 5% 95%, transparent), linear-gradient(to bottom, transparent, var(--color-ink) 5% 95%, transparent); mask-composite: intersect; }
-[data-theme="hours"] .hr-layer { position: absolute; inset: 0; background: var(--color-sheet); }
+[data-theme="hours"] .hr-layer { position: absolute; inset: 0; background: var(--color-art-paper); /* sampled from the drawings' paper edge */ }
 [data-theme="hours"] .hr-layer[data-plate="standing"] { clip-path: inset(calc((1 - var(--hr-stand, 0)) * 100%) 0 0 0); }
 [data-theme="hours"] .hr-layer[data-plate="falling"] { clip-path: inset(0 0 calc((1 - var(--hr-fall, 0)) * 100%) 0); }
-[data-theme="hours"] .hr-layer__art { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 50%; }
+[data-theme="hours"] .hr-layer__art { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 50%; mask-image: linear-gradient(to right, transparent, var(--color-ink) 2.5%, var(--color-ink) 97.5%, transparent), linear-gradient(to bottom, transparent, var(--color-ink) 4%, var(--color-ink) 96%, transparent); mask-composite: intersect; }
 /* The 8:5 sheet shows about 1,050 of each panel's 1,500 px. Each panel's
    focus keeps its whole figure in that window: the desk from its left
    corner to the chair, the fall from the trailing boot to the open hand. */
@@ -112,7 +141,7 @@
 [data-theme="hours"] .hr-case__h { max-width: none; font-size: var(--text-title); }
 [data-theme="hours"] .hr-case__btn { display: flex; width: 100%; min-height: 64px; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding: var(--space-md) 0; border: 0; border-top: 1px solid var(--color-rule); background: transparent; color: var(--color-ink-2); font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
 [data-theme="hours"] .hr-case__btn[aria-expanded="true"] { color: var(--color-ink); box-shadow: inset 0 1px 0 var(--color-ink); }
-[data-theme="hours"] .hr-case__name { display: inline-block; transition: color 200ms ease, transform var(--dur-short) var(--ease-out); }
+[data-theme="hours"] .hr-case__name { display: inline-block; transition: transform var(--dur-short) var(--ease-out); }
 [data-theme="hours"] .hr-case__status { flex: none; font-size: var(--text-xs); color: var(--color-muted); }
 @media (hover: hover) and (pointer: fine) {
   [data-theme="hours"] .hr-case__btn:hover .hr-case__name { transform: translateX(6px); }
@@ -186,8 +215,12 @@
    the stage so nothing in the stage is cut off. */
 @media (max-width: 767px) {
   [data-theme="hours"] .hr-links { display: none; }
-  [data-theme="hours"] .hr-bar { grid-template-columns: auto 1fr; }
-  [data-theme="hours"] .hr-bar__end { gap: var(--space-sm); }
+  [data-theme="hours"] .hr-bar { grid-template-columns: auto 1fr; gap: var(--space-xs); }
+  [data-theme="hours"] .hr-bar__end { gap: var(--space-2xs); }
+  [data-theme="hours"] .hr-bar__end .sc-askjump,
+  [data-theme="hours"] .hr-bar__end .sc-exp,
+  [data-theme="hours"] .hr-bar__end .hu-open,
+  [data-theme="hours"] .hr-bar__end .sc-next { font-size: var(--text-xs); }
   [data-theme="hours"] .hr-hero { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-sm); padding: calc(var(--space-sm) + 44px + var(--space-xs)) 0 var(--space-sm); }
   [data-theme="hours"] .hr-hero__text { gap: var(--space-sm); align-content: start; padding-inline: var(--gutter); }
   [data-theme="hours"] .hr-name { font-size: var(--text-display); }
@@ -197,14 +230,24 @@
   [data-theme="hours"] .hr-sheet { flex: 1 1 auto; width: 100%; height: auto; min-height: 220px; aspect-ratio: auto; max-height: none; }
   [data-theme="hours"] .hr-caption { padding-inline: var(--gutter); }
 }
-@media (max-width: 900px) {
+@media (max-width: 380px) {
   [data-theme="hours"] .sc-askjump { display: none; }
 }
+@media (max-width: 820px) {
+  [data-theme="hours"] .hr-links { display: none; }
+  [data-theme="hours"] .hr-bar { grid-template-columns: auto 1fr; }
+}
 
-/* A tall, narrow sheet cannot show the whole wide falling drawing with cover.
-   Only there, fit the drawing to the width and let the paper surround it. */
-@media (max-width: 767px) and (max-aspect-ratio: 1 / 2) {
-  [data-theme="hours"] .hr-layer[data-plate="falling"] .hr-layer__art { object-fit: contain; transform: translateY(calc(var(--hr-move, 0) * 6%)) rotate(calc(var(--hr-move, 0) * 3deg)) scale(1.55); }
+/* An upright phone sheet is tall and narrow, so cover crops too much of the
+   wide drawings. There, desk and falling sit on their own paper at their own
+   aspect ratio, centred in the sheet, so the whole mug and both hands and
+   boots stay in view; the ground and edge mask hide the paper join. */
+@media (max-width: 767px) and (max-aspect-ratio: 1 / 1) and (prefers-reduced-motion: no-preference) {
+  [data-theme="hours"] .hr-layer { container-type: size; }
+  [data-theme="hours"] .hr-layer[data-plate="desk"] .hr-layer__art,
+  [data-theme="hours"] .hr-layer[data-plate="falling"] .hr-layer__art { top: 0; bottom: 0; height: auto; margin-block: auto; aspect-ratio: 1500 / 657; object-position: 50% 50%; }
+  [data-theme="hours"] .hr-layer[data-plate="desk"] .hr-layer__art { transform: scale(1.6); }
+  [data-theme="hours"] .hr-layer[data-plate="falling"] .hr-layer__art { transform: translateY(calc(var(--hr-move, 0) * 6cqh)) rotate(calc(var(--hr-move, 0) * 3deg)) scale(1.55); }
 }
 
 /* Sideways phones: text left, drawing right, name at most 44px. The bar keeps
