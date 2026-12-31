@@ -1,7 +1,7 @@
 /* Hallmark · shape: Marble (a white page with a slow sheet of marbled colour sweeping in from the top right; a very large name and lede across it, a strip of four figures closing the first screen, then work tiles, one decision, the career and contact on plain paper) · genre: playful · theme: custom · redesign: full · job: hire · idea: "layers combed into one pattern" · vibe: "bright paper marbling"
  * paper: #fbfcff · accent: #2337c6 ultramarine · display: Familjen Grotesk 700 · body: Familjen Grotesk · hero: name, lede and two buttons over the colour · nav: edge-aligned, plain links · footer: contact and colophon · imagery: the shared work pictures; the ground is a shader · signature: the marbled sweep
  * axes: light/grotesk · posture: lively · contrast: pass · fold: pass · v1.1.0
- * motion: the WebGL2 marbling and one full-page vein move only with the scroll position; one rAF per scroll change and none while still, passive scroll, transform only; rows settle with scroll; reduced motion and no WebGL2 show the still ground
+ * motion: one continuous marbled sheet runs down the page inside a static measured clip-path; a sticky 100svh WebGL2 canvas advances the pattern and comb with scroll, one rAF per scroll change and none while still, passive scroll, transform only; rows settle with scroll; reduced motion and no WebGL2 show the still ground
  * keyboard: skip link, name, Work, Career, Contact, Ask an AI, Experiments, In a hurry, Next theme, Email me, Résumé, contact links, Copy email, Ask links
  * references: stripe.com by Stripe (headline across a colour sweep, figures strip closing the first screen, as layout ideas only; no code, text or asset taken); GLSL Studies by gokayfem, MIT (marbling shader, see shader.ts) */
 /* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
@@ -122,102 +122,30 @@
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  isolation: isolate;
-}
-
-/* The one main vein: a marbled ribbon down the open right gutter, behind the
-   text. Its base ribbon stays quiet; the pulse copy is the same path clipped to
-   a soft band that travels with the scroll, so the piece at the middle of the
-   screen is always the brightest. On phones the path sits in the edge gutter. */
-[data-theme="marble"] .mb-vein {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-[data-theme="marble"] .mb-vein__base,
-[data-theme="marble"] .mb-vein__pulse {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  width: 100%;
-  overflow: hidden;
-}
-
-[data-theme="marble"] .mb-vein__pulse {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 28%, var(--color-ink) 72%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 28%, var(--color-ink) 72%, transparent);
-}
-
-[data-theme="marble"] .mb-vein path {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-[data-theme="marble"] .mb-vein__s1 { stop-color: var(--mb-pigment-1); }
-[data-theme="marble"] .mb-vein__s2 { stop-color: var(--mb-pigment-2); }
-[data-theme="marble"] .mb-vein__s3 { stop-color: var(--mb-pigment-3); }
-[data-theme="marble"] .mb-vein__s4 { stop-color: var(--mb-pigment-4); }
-[data-theme="marble"] .mb-vein__s5 { stop-color: var(--mb-pigment-5); }
-
-[data-theme="marble"] .mb-vein__halo {
-  stroke-width: calc(var(--mb-vein-w, 12px) * 1.8);
-  opacity: 0.16;
-}
-
-[data-theme="marble"] .mb-vein__core {
-  stroke-width: var(--mb-vein-w, 12px);
-  opacity: 0.68;
-}
-
-[data-theme="marble"] .mb-vein__light {
-  stroke: var(--color-paper);
-  stroke-width: calc(var(--mb-vein-w, 12px) * 0.2);
-  opacity: 0.44;
-}
-
-[data-theme="marble"] .mb-vein__pulse .mb-vein__halo {
-  stroke-width: calc(var(--mb-vein-w, 12px) * 2.2);
-  opacity: 0.32;
-}
-
-[data-theme="marble"] .mb-vein__pulse .mb-vein__core {
-  stroke-width: calc(var(--mb-vein-w, 12px) * 1.18);
-  opacity: 1;
-}
-
-[data-theme="marble"] .mb-vein__pulse .mb-vein__light {
-  stroke-width: calc(var(--mb-vein-w, 12px) * 0.28);
-  opacity: 0.85;
-}
-
-[data-theme="marble"] .mb-root[data-mb-still="true"] .mb-vein__pulse {
-  display: none;
 }
 
 [data-theme="marble"] .mb-root[data-mb-still="true"] [data-mb-settle] {
   transform: none !important;
 }
 
-/* The sweep. The clip shape is the layout; the canvas fills the whole screen
-   behind it. The gradient is the still picture when WebGL2 is missing. */
+/* The continuous marbled sheet. The static clip-path is set in page coordinates
+   on .mb-ground from the measured layout; the sticky 100svh canvas draws the
+   pattern behind it, and the gradient is the still fallback when WebGL2 is missing. */
 [data-theme="marble"] .mb-ground {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  clip-path: polygon(32.0% 0.0%, 35.7% 4.3%, 39.4% 8.4%, 43.1% 12.5%, 46.8% 16.7%, 50.4% 20.8%, 54.0% 25.0%, 57.5% 29.4%, 60.9% 34.0%, 64.2% 38.8%, 67.4% 43.8%, 70.5% 49.2%, 73.3% 55.0%, 76.0% 61.1%, 78.5% 67.8%, 80.8% 75.0%, 82.8% 82.7%, 84.5% 91.0%, 86.0% 100.0%, 100.0% 100.0%, 100.0% 0.0%);
+  z-index: 0;
+  pointer-events: none;
+  clip-path: polygon(32.0% 0px, 35.7% 4.3svh, 39.4% 8.4svh, 43.1% 12.5svh, 46.8% 16.7svh, 50.4% 20.8svh, 54.0% 25.0svh, 57.5% 29.4svh, 60.9% 34.0svh, 64.2% 38.8svh, 67.4% 43.8svh, 70.5% 49.2svh, 73.3% 55.0svh, 76.0% 61.1svh, 78.5% 67.8svh, 80.8% 75.0svh, 82.8% 82.7svh, 84.5% 91.0svh, 86.0% 100.0svh, 100.0% 100.0svh, 100.0% 0px);
   background: linear-gradient(118deg, var(--mb-pigment-3) 45%, var(--mb-pigment-1) 70%, var(--mb-pigment-2));
 }
 
 [data-theme="marble"] .mb-canvas {
+  position: sticky;
+  top: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  height: 100svh;
   visibility: hidden;
 }
 
@@ -323,10 +251,11 @@
   font-size: var(--text-sm);
 }
 
-/* The rest, on plain paper */
+/* The rest, on plain paper. It sits under the sheet, so the row rules stop at
+   the marble. The sheet keeps clear of all text and takes no pointer events. */
 [data-theme="marble"] .mb-rest {
   position: relative;
-  z-index: 1;
+  z-index: -1;
 }
 
 [data-theme="marble"] .mb-section {
@@ -475,7 +404,7 @@
 
 @media (max-width: 1100px) {
   [data-theme="marble"] .mb-root {
-    --mb-gutter: max(var(--gutter), 28px);
+    --mb-gutter: max(var(--gutter), 44px);
   }
 
   [data-theme="marble"] .mb-links {
@@ -494,7 +423,7 @@
 
 @media (max-width: 720px) {
   [data-theme="marble"] .mb-root {
-    --mb-gutter: max(var(--gutter), 22px);
+    --mb-gutter: var(--gutter);
   }
 
   [data-theme="marble"] .mb-bar {
@@ -504,11 +433,19 @@
 
   [data-theme="marble"] .mb-bar__end {
     justify-content: space-between;
-    gap: var(--space-xs);
+    gap: var(--space-sm);
   }
 
   [data-theme="marble"] .mb-ground {
-    clip-path: polygon(28.0% 0.0%, 32.1% 3.5%, 36.5% 6.9%, 41.1% 10.0%, 45.8% 13.1%, 50.7% 16.0%, 55.6% 18.9%, 60.4% 21.8%, 65.3% 24.7%, 70.0% 27.8%, 74.6% 30.9%, 79.0% 34.2%, 83.1% 37.8%, 87.0% 41.6%, 90.5% 45.7%, 93.6% 50.1%, 96.2% 55.0%, 98.4% 60.3%, 100.0% 66.0%, 100.0% 0.0%);
+    clip-path: polygon(28.0% 0px, 32.1% 3.5svh, 36.5% 6.9svh, 41.1% 10.0svh, 45.8% 13.1svh, 50.7% 16.0svh, 55.6% 18.9svh, 60.4% 21.8svh, 65.3% 24.7svh, 70.0% 27.8svh, 74.6% 30.9svh, 79.0% 34.2svh, 83.1% 37.8svh, 87.0% 41.6svh, 90.5% 45.7svh, 93.6% 50.1svh, 96.2% 55.0svh, 98.4% 60.3svh, 100.0% 66.0svh, 100.0% 0px);
+  }
+
+  [data-theme="marble"] .mb-section {
+    padding-top: clamp(96px, 16svh, 148px);
+  }
+
+  [data-theme="marble"] .mb-contact {
+    padding-bottom: clamp(104px, 16svh, 148px);
   }
 
   [data-theme="marble"] .mb-proof {
@@ -539,9 +476,5 @@
 @media (prefers-reduced-motion: reduce) {
   [data-theme="marble"] .th-btn {
     transition: none;
-  }
-
-  [data-theme="marble"] .mb-vein__pulse {
-    display: none;
   }
 }
