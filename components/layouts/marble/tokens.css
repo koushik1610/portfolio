@@ -44,7 +44,7 @@
   --color-accent-ink: #fbfcff;
   --color-focus: #2337c6;
 
-  /* Read by the shader (Marble.tsx) and by the still gradient behind it. Six-digit hex only. */
+  /* Read by the shader (useMarbleScroll.ts) and by the still gradient behind it. Six-digit hex only. */
   --mb-pigment-1: #ff9a80;
   --mb-pigment-2: #ffd166;
   --mb-pigment-3: #ffa9dd;
