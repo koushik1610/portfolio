@@ -24,38 +24,88 @@ export interface StudioPath {
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Box { x0: number; x1: number; y0: number; y1: number }
 
+/* The stops of the rendered sequences. path.json carries the same numbers; these
+   place the section anchors before it has loaded. */
+export const KEYS: Record<Kind, Record<StopKey, number>> = {
+  wide: { open: 0, terminal: 36, sheets: 66, "sheets-end": 114, "terminal-2": 148, close: 184 },
+  phone: { open: 0, terminal: 36, sheets: 64, "sheets-end": 108, "terminal-2": 142, close: 178 },
+};
 export const STOP_KEYS: ReadonlyArray<StopKey> = ["open", "terminal", "sheets", "sheets-end", "terminal-2", "close"];
 export const SHEET_COUNT = 7;
-export const SHEET_RISE_START = -0.06;
-export const SHEET_RISE_END = 0.36;
-export const SHEET_FALL_START = 0.64;
-export const SHEET_FALL_END = 1.06;
-export const SHEET_RAMP = SHEET_RISE_END - SHEET_RISE_START; // 0.42
-export const SHEET_SPAN = SHEET_COUNT - 1 + SHEET_FALL_END - SHEET_RISE_START; // 7.12
+export const SHEET_RISE_START = -0.12;
+export const SHEET_RISE_END = 0.16;
+export const SHEET_FALL_START = 0.84;
+export const SHEET_FALL_END = 1.12;
+export const SHEET_RAMP = SHEET_RISE_END - SHEET_RISE_START; // 0.28
+export const SHEET_SPAN = SHEET_COUNT - 1 + SHEET_FALL_END - SHEET_RISE_START; // 7.24
 export const TERM_ASPECT = 1.6; // logical terminal box is W by W / 1.6
 
-/* Logical page boxes, in CSS pixels before the homography. The sheet box keeps
-   the same 480 by 608 shape as the wall card in the render, so wall and forward
-   views share one undistorted sheet. */
-export const TERM_BOX: Record<Kind, { w: number; h: number; font: number; padX: number; padY: number }> = {
-  wide: { w: 760, h: 760 / TERM_ASPECT, font: 26, padX: 28, padY: 24 },
-  phone: { w: 520, h: 520 / TERM_ASPECT, font: 23.5, padX: 8, padY: 6 },
+/* Logical page boxes, in CSS pixels before the homography. They are drawn a
+   little larger than they are shown, so a browser that scales a painted layer
+   only ever makes the text smaller. `short` is a wide screen under 560 px high:
+   a phone on its side, where a tall sheet would be too small to read. */
+export type Shape = Kind | "short";
+export const TERM_BOX: Record<Kind, { w: number; h: number }> = {
+  wide: { w: 1040, h: 1040 / TERM_ASPECT },
+  phone: { w: 520, h: 520 / TERM_ASPECT },
 };
-export const SHEET_BOX: Record<Kind, { w: number; h: number }> = {
-  wide: { w: 480, h: 608 },
-  phone: { w: 320, h: 405 },
+export const SHEET_BOX: Record<Shape, { w: number; h: number }> = {
+  wide: { w: 560, h: 560 * (608 / 480) },
+  phone: { w: 360, h: 360 * (608 / 480) },
+  short: { w: 640, h: 330 },
 };
-export const SHEET_RATIO = 608 / 480;
 
 export const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const between = (x: number, a: number, b: number) => (b > a ? clamp((x - a) / (b - a)) : x >= b ? 1 : 0);
 export const ease = (t: number) => { const u = clamp(t); return u * u * (3 - 2 * u); };
 
-/* Linear frame mapping: the stop frame numbers in path.json are frame positions
-   on this line, so keys line up with rendered frames exactly. */
-export const frameAt = (p: number, n: number) => clamp(p) * Math.max(0, n - 1);
-export const progressAtFrame = (frame: number, n: number) => (n <= 1 ? 0 : clamp(frame / (n - 1)));
+/* ── Scroll to scene ──────────────────────────────────────────────────────────
+   The page gives each part the scroll length it needs to be read, in svh. The
+   camera slows down at the terminal and behind the sheets, and never stops, so
+   every step of the scroll moves the picture. */
+export interface Segment { from: number; to: number; len: number }
+export const DWELL_FRAMES = 4;
+export const segments = (keys: Record<StopKey, number>): Segment[] => [
+  { from: keys.open, to: keys.terminal, len: 130 },
+  { from: keys.terminal, to: keys.sheets, len: 60 },
+  { from: keys.sheets, to: keys["sheets-end"], len: 430 },
+  { from: keys["sheets-end"], to: keys["terminal-2"], len: 70 },
+  { from: keys["terminal-2"], to: keys["terminal-2"] + DWELL_FRAMES, len: 120 },
+  { from: keys["terminal-2"] + DWELL_FRAMES, to: keys.close, len: 80 },
+];
+export const TRAVEL_SVH = 890;
+
+export interface Scene { frame: number; u: number; log: number }
+/* p is 0 to 1 over the pinned travel. frame is fractional. u runs over the
+   sheets part and log over the slow part at the second terminal. */
+export const sceneAt = (p: number, keys: Record<StopKey, number>): Scene => {
+  const at = clamp(p) * TRAVEL_SVH;
+  const segs = segments(keys);
+  let start = 0;
+  let frame = keys.close;
+  let u = 1;
+  let log = 1;
+  for (let i = 0; i < segs.length; i++) {
+    const { from, to, len } = segs[i];
+    const t = clamp((at - start) / len);
+    if (i === 2) u = t;
+    if (i === 4) log = t;
+    if (at >= start && at <= start + len) frame = lerp(from, to, t);
+    start += len;
+  }
+  return { frame, u, log };
+};
+
+/* The scroll position, in svh from the top of the stage, where a frame shows. */
+export const svhAtFrame = (frame: number, keys: Record<StopKey, number>): number => {
+  let start = 0;
+  for (const { from, to, len } of segments(keys)) {
+    if (frame <= to) return start + between(frame, from, to) * len;
+    start += len;
+  }
+  return start;
+};
 
 /* Sheet window along the sheets section. u runs 0..1 from keys.sheets to
    keys["sheets-end"]; s shifts it so the first rise starts and the last fall
@@ -72,17 +122,6 @@ export const sheetT = (i: number, s: number): number => {
   if (s < riseEnd) return ease((s - start) / SHEET_RAMP);
   if (s <= fallStart) return 1;
   return 1 - ease((s - fallStart) / SHEET_RAMP);
-};
-
-/* Index of the sheet in front: the one with the largest t, lower index first. */
-export const frontSheet = (s: number): number => {
-  let best = 0;
-  let bestT = -1;
-  for (let i = 0; i < SHEET_COUNT; i++) {
-    const t = sheetT(i, s);
-    if (t > bestT) { best = i; bestT = t; }
-  }
-  return best;
 };
 
 /* Terminal 1 line reveal windows in frame numbers from keys.open. The whoami
@@ -105,23 +144,19 @@ export const typedAt = (frame: number, line: number): number => {
   return between(frame, r.a, r.b);
 };
 
-export const terminalPhase = (frame: number, keys: Record<StopKey, number>): 1 | 2 =>
-  frame >= keys["sheets-end"] ? 2 : 1;
+/* The first transcript clears before the log starts. On a phone a strip of the
+   screen can still show at the last sheet, so the two never swap in place. */
+export const firstAlpha = (frame: number, keys: Record<StopKey, number>): number =>
+  1 - between(frame, keys["sheets-end"] - 12, keys["sheets-end"] - 5);
+export const logAlpha = (frame: number, keys: Record<StopKey, number>): number =>
+  between(frame, keys["sheets-end"] - 2, keys["sheets-end"] + 5);
 
-/* The decision and career log scrolls while the camera leaves the terminal. */
-export const logProgress = (frame: number, keys: Record<StopKey, number>): number =>
-  between(frame, keys["terminal-2"], keys.close);
+/* The opening words leave before the camera brings the terminal up to them. */
+export const heroAlpha = (frame: number): number => 1 - ease(between(frame, 0.5, 5));
 
-export const heroAlpha = (frame: number): number => 1 - ease(between(frame, 2, 12));
-
-export const contactAlpha = (frame: number, keys: Record<StopKey, number>): number =>
-  ease(between(frame, keys.close - 14, keys.close - 4));
-
-/* On a phone the room slides up a little at the close stop so the contact panel
-   sits below the drawing and its text never covers the owner. The scene wrapper
-   (picture and all overlays) moves as one, so the terminal stays in its screen. */
-export const closeShift = (frame: number, keys: Record<StopKey, number>, kind: Kind): number =>
-  kind === "phone" ? ease(between(frame, keys.close - 12, keys.close - 3)) : 0;
+/* How far the picture is lifted at the start, 1 to 0. On a phone the words sit
+   below the desk, so the room starts a little higher and settles. */
+export const liftAt = (frame: number): number => 1 - ease(between(frame, 0, 20));
 
 /* ── Path geometry ────────────────────────────────────────────────────────── */
 
@@ -157,6 +192,43 @@ export const rectQuad = (r: Rect): Quad => [
   [r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h],
 ];
 
+/* Frames are about 10 px apart on screen. Between two of them, the nearest frame
+   is moved and scaled to where the wall would be. One sharp picture, never two
+   blended ones. The wall points come from path.json. */
+export const wallPoints = (g: FrameGeom): Pt[] => [g.screen, ...g.sheets].flat() as Pt[];
+
+export interface Fit { k: number; tx: number; ty: number }
+/* Least squares scale and shift from a to b: b = k * a + t. */
+export const fitPoints = (a: Pt[], b: Pt[]): Fit => {
+  const n = a.length;
+  let ax = 0, ay = 0, bx = 0, by = 0;
+  for (let i = 0; i < n; i++) { ax += a[i][0]; ay += a[i][1]; bx += b[i][0]; by += b[i][1]; }
+  ax /= n; ay /= n; bx /= n; by /= n;
+  let num = 0, den = 0;
+  for (let i = 0; i < n; i++) {
+    const dx = a[i][0] - ax, dy = a[i][1] - ay;
+    num += dx * (b[i][0] - bx) + dy * (b[i][1] - by);
+    den += dx * dx + dy * dy;
+  }
+  const k = den > 0 ? num / den : 1;
+  return { k, tx: bx - k * ax, ty: by - k * ay };
+};
+
+export const geomAt = (path: StudioPath, frame: number): FrameGeom => {
+  const a = Math.min(path.frames.length - 1, Math.max(0, Math.floor(frame)));
+  const b = Math.min(path.frames.length - 1, a + 1);
+  const t = clamp(frame - a);
+  const A = path.frames[a], B = path.frames[b];
+  return { screen: lerpQuad(A.screen, B.screen, t), sheets: A.sheets.map((q, i) => lerpQuad(q, B.sheets[i], t)) };
+};
+
+/* A rectangle turned by a few degrees around its centre. */
+export const turnedQuad = (r: Rect, degrees: number): Quad => {
+  const a = (degrees * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  return rectQuad(r).map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]) as Quad;
+};
+
 /* Homography from a logical W by H box to a viewport quad. Returns the CSS
    matrix3d arguments for transform-origin 0 0. */
 export const homography = (q: Quad, w: number, h: number): string => {
@@ -188,16 +260,6 @@ export const applyMatrix3d = (m: string, x: number, y: number): Pt => {
   const W = v[3] * x + v[7] * y + v[15];
   return [X / W, Y / W];
 };
-
-export const pointInQuad = (q: Quad, p: Pt, eps = 0.6): boolean => {
-  const cross = (a: Pt, b: Pt) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
-  const s0 = cross(q[0], q[1]), s1 = cross(q[1], q[2]), s2 = cross(q[2], q[3]), s3 = cross(q[3], q[0]);
-  const pos = s0 >= -eps && s1 >= -eps && s2 >= -eps && s3 >= -eps;
-  const neg = s0 <= eps && s1 <= eps && s2 <= eps && s3 <= eps;
-  return pos || neg;
-};
-
-export const quadContains = (outer: Quad, inner: Quad, eps = 0.6): boolean => inner.every((p) => pointInQuad(outer, p, eps));
 
 /* Normalised bounding box of one wall sheet over every frame where its forward
    t can be above zero. Used to place the readable page so it covers the baked
@@ -231,8 +293,8 @@ export const mapBox = (b: Box, cover: Cover): Box => ({
    stays inside the viewport, and keeps the sheet's 480:608 aspect so glyphs are
    never stretched. Desktop sizes and sides vary per index; on a phone the page
    is near full width and slides left, centre or right to cover its wall card. */
-export const forwardRect = (kind: Kind, i: number, vw: number, vh: number, union: Box): Rect => {
-  const ratio = SHEET_RATIO;
+export const forwardRect = (shape: Shape, i: number, vw: number, vh: number, union: Box): Rect => {
+  const ratio = SHEET_BOX[shape].h / SHEET_BOX[shape].w;
   /* Only the visible part of the wall card needs covering. */
   const u: Box = {
     x0: clamp(union.x0, 0, vw),
@@ -244,8 +306,10 @@ export const forwardRect = (kind: Kind, i: number, vw: number, vh: number, union
   const uh = Math.max(0, u.y1 - u.y0);
 
   let w: number;
-  if (kind === "phone") {
-    w = Math.min(vw * 0.9, 430);
+  if (shape === "short") {
+    w = Math.min(vw * 0.8, (vh - 32) / ratio);
+  } else if (shape === "phone") {
+    w = Math.min(vw * 0.9, 480);
     w = Math.min(w, Math.max(120, vh - 20) / ratio, vw);
   } else {
     const frac = [0.34, 0.32, 0.34, 0.33, 0.32, 0.34, 0.32][i] ?? 0.33;
@@ -267,30 +331,24 @@ export const forwardRect = (kind: Kind, i: number, vw: number, vh: number, union
   };
 
   const prefX = (u.x0 + u.x1) / 2 - w / 2;
-  const x = place(prefX, u.x1 - w, u.x0, 0, Math.max(0, vw - w));
-  const prefY = kind === "phone"
+  /* A turned sheet needs a little air at the edge of a phone. */
+  const air = shape === "phone" ? Math.min(12, Math.max(0, vw - w) / 2) : 0;
+  const x = clamp(place(prefX, u.x1 - w, u.x0, 0, Math.max(0, vw - w)), air, Math.max(air, vw - w - air));
+  const prefY = shape === "phone"
     ? vh * (0.47 + (i % 3 - 1) * 0.015) - h / 2
     : vh * 0.5 - h / 2;
   const y = place(prefY, u.y1 - h, u.y0, 0, Math.max(0, vh - h));
   return { x, y, w, h };
 };
 
-/* Nav anchor frame for each section inside the pinned travel. */
-export const anchorFrames = (path: StudioPath): Record<"work" | "decision" | "career" | "contact" | "ask", number> => {
-  const k = path.keys;
-  const span = k["sheets-end"] - k.sheets;
-  const work = Math.round(k.sheets + ((0.5 - SHEET_RISE_START) / SHEET_SPAN) * span);
-  const decision = k["terminal-2"];
-  const career = Math.round(k["terminal-2"] + (k.close - k["terminal-2"]) * 0.45);
-  return { work, decision, career, contact: k.close, ask: k.close };
+/* Where each section starts, in svh from the top of the stage. */
+export const anchorsSvh = (keys: Record<StopKey, number>): Record<"terminal" | "work" | "decision" | "career", number> => {
+  const sheets = svhAtFrame(keys.sheets, keys);
+  const second = svhAtFrame(keys["terminal-2"], keys);
+  return {
+    terminal: svhAtFrame(keys.terminal, keys),
+    work: sheets + ((0.35 - SHEET_RISE_START) / SHEET_SPAN) * 430,
+    decision: second,
+    career: second + 60,
+  };
 };
-
-/* Static stop frame numbers, one per path key. */
-export const stopFrames = (path: StudioPath): Record<StopKey, number> => ({
-  open: path.keys.open,
-  terminal: path.keys.terminal,
-  sheets: path.keys.sheets,
-  "sheets-end": path.keys["sheets-end"],
-  "terminal-2": path.keys["terminal-2"],
-  close: path.keys.close,
-});

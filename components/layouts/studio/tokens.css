@@ -56,8 +56,10 @@
   --color-term-cream: #f2ecdd;
 
   --color-scrim: rgb(6 8 10 / 0.72);
-  --color-scrim-soft: rgb(6 8 10 / 0.38);
-  --color-shadow: rgb(0 0 0 / 0.34);
+  --color-scrim-half: rgb(6 8 10 / 0.5);
+  --color-scrim-none: rgb(6 8 10 / 0);
+  --color-paper-none: rgb(11 13 15 / 0);
+  --color-shadow: rgb(0 0 0 / 0.45);
 
   --font-display: var(--nf-eb-garamond), "EB Garamond", Garamond, ui-serif, Georgia, serif;
   --font-body: var(--font-display);
