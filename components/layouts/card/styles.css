@@ -1,7 +1,7 @@
-/* Hallmark · shape: Card (printed deck of cards on a warm-neutral surface; front card carries the owner's portrait, condensed name and lede, with project cards fanned behind it; drag or flick sends the top card to the back, with arrow-key and button controls; below, an index of cards for the work, baseline figures, one decision record, career and contact) · genre: editorial · theme: custom · redesign: full · job: hire · idea: "printed specimen cards you can pick up and flick" · vibe: "uncoated card stock, carbon ink and one cobalt spot colour"
- * paper: #e8e4dc warm archival surface, #f7f5f0 card stock · accent: #1b4d89 cobalt spot ink · display: Familjen Grotesk 700 · body: IBM Plex Sans · mono: IBM Plex Mono (registration marks only) · hero: tilted printed owner card with fanned project cards behind it, deck controls and primary CTA · nav: edge-aligned, plain links · footer: first name set large, static, then colophon · imagery: owner photo (/profile.jpeg) and project plates (/work/<id>.webp) · signature: tactile card deck with drag-tilt, flick-to-back, paper edge, and single spot ink
+/* Hallmark · shape: Card (printed deck of cards on a warm-neutral surface; front card carries the owner's portrait, condensed name and lede, with project cards fanned behind it; the deck is pinned and the scroll takes one card off it at each step, with previous and next buttons; below, an index of cards for the work, baseline figures, one decision record, career and contact) · genre: editorial · theme: custom · redesign: full · job: hire · idea: "printed specimen cards the scroll deals one at a time" · vibe: "uncoated card stock, carbon ink and one cobalt spot colour"
+ * paper: #e8e4dc warm archival surface, #f7f5f0 card stock · accent: #1b4d89 cobalt spot ink · display: Familjen Grotesk 700 · body: IBM Plex Sans · mono: IBM Plex Mono (registration marks only) · hero: tilted printed owner card with fanned project cards behind it, deck buttons and primary CTA · nav: edge-aligned, plain links · footer: first name set large, static, then colophon · imagery: owner photo (/profile.jpeg) and project plates (/work/<id>.webp) · signature: pinned card deck dealt by the scroll, paper edge, and single spot ink
  * axes: light/condensed-grotesk · posture: tactile · contrast: pass (ink on paper 13.7, ink on card 16.5, muted on card 7.0, accent on card 7.9) · fold: pass · v1.1.0
- * motion: pointer drag tilts and translates the active card; flick sends it to the back of the fan; arrow keys and buttons cycle cards; reduced motion disables tilt/throw and crossfades card changes
+ * motion: scroll position only (deck.ts); each card rests with a slow drift and then leaves; scrolling back returns it; reduced motion shows all eight cards in normal flow
  * keyboard: skip link, Koushik, Work, Decision, Career, Contact, Ask an AI, Next theme, Previous card, Next card, card project links, Email me, Résumé, decision disclosure, contact links, Copy email, Ask links
  * references: MotionSites Racing Portfolio (card deck idea only; no code, prompt text or asset taken) */
 /* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
@@ -170,136 +170,75 @@
   gap: var(--space-md);
 }
 
-/* Hero stage */
-[data-theme="card"] .cd-hero {
+/* Hero: a tall track, one step of scroll for each card, and a stage that
+   stays on screen while the track passes. */
+[data-theme="card"] .cd-track {
+  --cd-step: 80svh;
+  --cd-bar: 72px;
+  --cd-stage: calc(100svh - var(--cd-bar));
+  height: calc(var(--cd-n) * var(--cd-step) + var(--cd-stage));
+}
+
+[data-theme="card"] .cd-stage {
+  position: sticky;
+  top: calc(var(--cd-bar) / 2);
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-xl);
-  align-items: center;
-  min-height: calc(100svh - 72px);
-  padding: var(--space-xl) max(var(--gutter), calc((100% - var(--container)) / 2)) var(--space-2xl);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--space-xl);
+  height: var(--cd-stage);
+  padding: var(--space-md) max(var(--gutter), calc((100% - var(--container)) / 2)) var(--space-lg);
 }
 
 [data-theme="card"] .cd-deck-wrap {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   gap: var(--space-lg);
-  justify-items: center;
+  min-height: 0;
 }
 
 [data-theme="card"] .cd-deck {
-  --cd-r0: -2deg;
-  --cd-r1: 3.5deg;
-  --cd-x1: 26px;
-  --cd-y1: 8px;
   position: relative;
-  width: min(100%, 440px);
-  aspect-ratio: 3 / 4;
-  perspective: 1200px;
-  touch-action: pan-y;
-  cursor: grab;
-}
-
-[data-theme="card"] .cd-deck[data-dragging="true"] {
-  cursor: grabbing;
-}
-
-/* The fanned cards reach past the deck's box, so the ring goes on the front
-   card, where nothing covers it. */
-[data-theme="card"] .cd-deck:focus-visible {
-  outline: none;
-}
-
-[data-theme="card"] .cd-deck:focus-visible .cd-card[data-depth="0"] {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 3px;
+  flex: 0 1 587px;
+  /* The fan reaches past the deck; leave it room beside the words. */
+  width: min(100% - var(--space-2xl), 440px);
+  min-height: 0;
 }
 
 [data-theme="card"] .cd-card {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  background: var(--color-card);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--color-card-2);
   border: 1px solid var(--color-edge);
   border-radius: var(--radius-card);
   box-shadow: inset 0 1px 0 var(--color-highlight), 0 1px 0 var(--color-edge), 3px 4px 0 var(--color-shadow);
   padding: var(--space-md);
   gap: var(--space-sm);
   transform-origin: 50% 60%;
+  overflow: hidden;
   user-select: none;
-  backface-visibility: hidden;
-  transition: transform var(--dur-card) var(--ease-out), background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+  pointer-events: none;
 }
 
-[data-theme="card"] .cd-deck[data-dragging="true"] .cd-card[data-depth="0"],
-[data-theme="card"] .cd-deck[data-dragging="true"] .cd-card[data-depth="1"] {
-  transition: none;
-}
-
-[data-theme="card"] .cd-deck[data-dragging="true"] .cd-card[data-depth="0"] {
-  box-shadow: inset 0 1px 0 var(--color-highlight), 0 2px 0 var(--color-edge), 8px 10px 0 var(--color-shadow);
-  transform: translate3d(var(--cd-drag-x, 0px), var(--cd-drag-lift, 0px), 24px) rotate(calc(var(--cd-r0) + var(--cd-drag-tilt, 0deg)));
-}
-
-[data-theme="card"] .cd-deck[data-dragging="true"] .cd-card[data-depth="1"] {
-  --cd-inv: calc(1 - var(--cd-drag-mix, 0));
-  transform: rotate(calc(var(--cd-r1) * var(--cd-inv) + var(--cd-r0) * var(--cd-drag-mix, 0))) translate3d(calc(var(--cd-x1) * var(--cd-inv)), calc(var(--cd-y1) * var(--cd-inv)), calc(-24px * var(--cd-inv)));
-}
-
-/* Static fan positions by stack depth */
-[data-theme="card"] .cd-card[data-depth="0"] {
-  z-index: 5;
+[data-theme="card"] .cd-card[data-front] {
+  background: var(--color-card);
   border-top: 2px solid var(--color-accent);
-  transform: rotate(var(--cd-r0)) translate3d(0, 0, 0);
+  pointer-events: auto;
 }
 
-[data-theme="card"] .cd-card[data-depth="1"] {
-  z-index: 4;
-  background: var(--color-card-2);
-  transform: rotate(var(--cd-r1)) translate3d(var(--cd-x1), var(--cd-y1), -24px);
-}
-
-[data-theme="card"] .cd-card[data-depth="2"] {
-  z-index: 3;
-  background: var(--color-card-2);
-  transform: rotate(7.2deg) translate3d(48px, 18px, -48px);
-}
-
-[data-theme="card"] .cd-card[data-depth="3"] {
-  z-index: 2;
-  background: var(--color-card-2);
-  transform: rotate(-5.5deg) translate3d(-22px, 14px, -72px);
-}
-
-[data-theme="card"] .cd-card[data-depth="throwing"] {
-  z-index: 6;
-  pointer-events: none;
-}
-
-[data-theme="card"] .cd-card[data-throw="left"] {
-  animation: cd-throw-left 320ms var(--ease-out) forwards;
-}
-
-[data-theme="card"] .cd-card[data-throw="right"] {
-  animation: cd-throw-right 320ms var(--ease-out) forwards;
-}
-
-@keyframes cd-throw-left {
-  from { opacity: 1; transform: rotate(var(--cd-r0)) translate3d(0, 0, 0); }
-  to { opacity: 0; transform: translate3d(-115%, -20px, -40px) rotate(-18deg); }
-}
-
-@keyframes cd-throw-right {
-  from { opacity: 1; transform: rotate(var(--cd-r0)) translate3d(0, 0, 0); }
-  to { opacity: 0; transform: translate3d(115%, -20px, -40px) rotate(18deg); }
-}
-
-[data-theme="card"] .cd-card[data-depth="back"] {
-  z-index: 1;
-  background: var(--color-card-2);
-  pointer-events: none;
-  transform: rotate(var(--cd-r0)) translate3d(0, 0, -96px);
-}
+/* The first card is on top, and the order never changes. */
+[data-theme="card"] .cd-card:nth-child(1) { z-index: 8; }
+[data-theme="card"] .cd-card:nth-child(2) { z-index: 7; }
+[data-theme="card"] .cd-card:nth-child(3) { z-index: 6; }
+[data-theme="card"] .cd-card:nth-child(4) { z-index: 5; }
+[data-theme="card"] .cd-card:nth-child(5) { z-index: 4; }
+[data-theme="card"] .cd-card:nth-child(6) { z-index: 3; }
+[data-theme="card"] .cd-card:nth-child(7) { z-index: 2; }
+[data-theme="card"] .cd-card:nth-child(8) { z-index: 1; }
 
 [data-theme="card"] .cd-card__head {
   display: flex;
@@ -320,7 +259,7 @@
   font-weight: 500;
 }
 
-[data-theme="card"] .cd-card[data-depth="0"] .cd-card__mark {
+[data-theme="card"] .cd-card[data-front] .cd-card__mark {
   color: var(--color-accent);
 }
 
@@ -421,7 +360,20 @@
   display: grid;
   gap: var(--space-lg);
   align-content: center;
-  max-width: 42ch;
+  max-width: 26rem;
+}
+
+/* Set from the top, so the statement stays put when the webfont arrives and
+   takes a line less than the fallback did. */
+@media (min-width: 1024px) and (min-height: 521px) {
+  [data-theme="card"] .cd-hero__side {
+    align-content: start;
+    padding-top: 18svh;
+  }
+}
+
+[data-theme="card"] .cd-hero__side[data-gone] {
+  pointer-events: none;
 }
 
 [data-theme="card"] .cd-hero__statement {
@@ -433,13 +385,6 @@
 
 [data-theme="card"] .cd-hero__proof {
   color: var(--color-ink-2);
-}
-
-@media (min-width: 1024px) {
-  [data-theme="card"] .cd-hero {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    column-gap: var(--space-2xl);
-  }
 }
 
 /* Sections */
@@ -819,46 +764,48 @@
     display: none;
   }
 
-  [data-theme="card"] .cd-hero {
-    min-height: auto;
-    padding: var(--space-md) var(--gutter) var(--space-xl);
-    gap: var(--space-lg);
+  [data-theme="card"] .cd-track {
+    --cd-bar: 60px;
+  }
+
+  [data-theme="card"] .cd-stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--gutter) var(--space-sm);
   }
 
   [data-theme="card"] .cd-deck-wrap {
-    gap: var(--space-sm);
-    justify-items: stretch;
+    flex: 1 1 0;
+    gap: var(--space-xs);
+    justify-content: flex-start;
   }
 
   [data-theme="card"] .cd-deck {
-    --cd-r0: -1deg;
-    --cd-r1: 1.8deg;
-    --cd-x1: 7px;
-    --cd-y1: 5px;
+    flex: 1 1 0;
     width: calc(100% - 16px);
-    max-width: none;
-    aspect-ratio: 5 / 6;
-    margin-bottom: var(--space-xs);
-  }
-
-  [data-theme="card"] .cd-deck__controls {
-    justify-self: center;
+    max-width: 430px;
+    max-height: 480px;
   }
 
   [data-theme="card"] .cd-card {
     padding: var(--space-sm);
-  }
-
-  [data-theme="card"] .cd-card[data-depth="2"] {
-    transform: rotate(3.8deg) translate3d(13px, 10px, -32px);
-  }
-
-  [data-theme="card"] .cd-card[data-depth="3"] {
-    transform: rotate(-2.2deg) translate3d(-4px, 11px, -48px);
+    gap: var(--space-xs);
   }
 
   [data-theme="card"] .cd-hero__side {
-    gap: var(--space-md);
+    gap: var(--space-sm);
+    max-width: none;
+  }
+
+  /* The photo box is wide and low here; keep the face in it. */
+  [data-theme="card"] .cd-card:first-child .cd-card__media img {
+    object-position: 50% 50%;
+  }
+
+  [data-theme="card"] .cd-hero__statement {
+    font-size: var(--text-title);
+    line-height: 1.25;
   }
 
   [data-theme="card"] .cd-own__card {
@@ -870,35 +817,164 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* A short, wide screen: the picture and the words share the card side by side. */
+@media (max-height: 520px) and (min-width: 600px) {
+  [data-theme="card"] .cd-links {
+    display: none;
+  }
+
+  [data-theme="card"] .cd-bar {
+    grid-template-columns: auto 1fr;
+  }
+
+  [data-theme="card"] .cd-track {
+    --cd-bar: 69px;
+  }
+
+  [data-theme="card"] .cd-stage {
+    padding-block: var(--space-xs);
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--space-lg);
+  }
+
+  [data-theme="card"] .cd-deck-wrap {
+    justify-content: center;
+    gap: var(--space-xs);
+  }
+
   [data-theme="card"] .cd-deck {
-    width: min(100%, 440px);
+    flex: 1 1 0;
+    width: calc(100% - var(--space-3xl));
+    max-width: 480px;
   }
 
   [data-theme="card"] .cd-card {
-    transition: none;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: var(--space-sm);
+    gap: var(--space-xs) var(--space-sm);
   }
 
-  [data-theme="card"] .cd-card[data-depth="0"] {
-    transform: none;
-    animation: cd-fade 180ms ease-out;
+  [data-theme="card"] .cd-card__head {
+    grid-column: 1 / -1;
   }
 
-  [data-theme="card"] .cd-card[data-depth="1"],
-  [data-theme="card"] .cd-card[data-depth="2"],
-  [data-theme="card"] .cd-card[data-depth="3"],
-  [data-theme="card"] .cd-card[data-depth="back"],
-  [data-theme="card"] .cd-card[data-depth="throwing"] {
-    z-index: 1;
-    transform: none;
-    pointer-events: none;
-    animation: none;
+  /* Set from the top, so a webfont swap does not move the title. */
+  [data-theme="card"] .cd-card__foot {
+    align-content: start;
+  }
+
+  [data-theme="card"] .cd-name {
+    font-size: var(--text-section);
+  }
+
+  [data-theme="card"] .cd-card__title {
+    font-size: var(--text-title);
+    line-height: 1.2;
+  }
+
+  [data-theme="card"] .cd-card__foot {
+    gap: var(--space-2xs);
+  }
+
+  [data-theme="card"] .cd-hero__side {
+    gap: var(--space-sm);
+  }
+
+  [data-theme="card"] .cd-hero__statement {
+    font-size: var(--text-title);
+    line-height: 1.25;
   }
 }
 
-@keyframes cd-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@media (max-width: 389px) {
+  [data-theme="card"] .cd-bar {
+    column-gap: var(--space-xs);
+    padding-inline: var(--space-md);
+  }
+
+  [data-theme="card"] .cd-bar__end {
+    gap: var(--space-xs);
+  }
+}
+
+/* Reduced motion: no pin, all eight cards in normal flow. */
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="card"] .cd-track {
+    height: auto;
+  }
+
+  [data-theme="card"] .cd-stage {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: start;
+    height: auto;
+    padding-block: var(--space-xl);
+  }
+
+  [data-theme="card"] .cd-deck {
+    display: grid;
+    gap: var(--space-lg);
+    width: min(100%, 440px);
+    max-width: 440px;
+    max-height: none;
+    flex: none;
+  }
+
+  [data-theme="card"] .cd-card {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    background: var(--color-card);
+    pointer-events: auto;
+  }
+
+  [data-theme="card"] .cd-card__media {
+    aspect-ratio: 8 / 5;
+  }
+
+  [data-theme="card"] .cd-deck__controls {
+    display: none;
+  }
+
+  [data-theme="card"] .cd-hero__side {
+    align-content: start;
+    padding-top: 0;
+  }
+}
+
+/* Phones with reduced motion: the words follow the first card. */
+@media (prefers-reduced-motion: reduce) and (max-width: 720px) {
+  [data-theme="card"] .cd-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-lg);
+  }
+
+  [data-theme="card"] .cd-deck-wrap,
+  [data-theme="card"] .cd-deck {
+    display: contents;
+  }
+
+  [data-theme="card"] .cd-card {
+    order: 2;
+  }
+
+  [data-theme="card"] .cd-card:first-child {
+    order: 0;
+  }
+
+  /* A lower photo keeps Email me on the first screen. */
+  [data-theme="card"] .cd-card:first-child .cd-card__media {
+    aspect-ratio: 5 / 2;
+  }
+
+  [data-theme="card"] .cd-hero__side {
+    order: 1;
+  }
 }
 
 /* Section links and four bar controls share one line from 721px. */
