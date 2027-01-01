@@ -15,6 +15,7 @@ import "@/components/layouts/card/tokens.css";
 import "@/components/layouts/horizon/tokens.css";
 import "@/components/layouts/marble/tokens.css";
 import "@/components/layouts/datum/tokens.css";
+import "@/components/layouts/studio/tokens.css";
 import "./resume/tokens.css";
 import "./globals.css";
 

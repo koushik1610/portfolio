@@ -1,0 +1,71 @@
+/* studio tokens: a dark studio room at night, lit by one lamp over the desk and the wall terminal. Paper on the wall is warm cream (#f1ebdc) with ink (#17140f); the terminal is three phosphor inks on near-black: green #63e895, amber #efbd66 and cream #f2ecdd. EB Garamond carries the page and the sheets; IBM Plex Mono is the terminal only. */
+:root[data-theme="studio"] {
+  color-scheme: dark;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+
+  --text-display: clamp(2.75rem, 1.4rem + 5.4vw, 6.75rem);
+  --text-section: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+  --text-title: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  --text-lead: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+
+  --container: 1240px;
+  --gutter: clamp(16px, 4vw, 64px);
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-stage: 20;
+  --z-bar: 30;
+  --z-modal: 400;
+
+  --color-paper: #0b0d0f;
+  --color-paper-2: #12161a;
+  --color-ink: #f2ecdd;
+  --color-ink-2: #ddd5c3;
+  --color-muted: #b6ad9a;
+  --color-rule: rgb(242 236 221 / 0.18);
+  --color-rule-strong: rgb(242 236 221 / 0.46);
+  --color-accent: #63e895;
+  --color-accent-ink: #0b0d0f;
+  --color-focus: #efbd66;
+
+  --color-sheet: #f1ebdc;
+  --color-sheet-ink: #17140f;
+  --color-sheet-ink-2: #3b352b;
+  --color-sheet-deep: #5c5444;
+  --color-sheet-rule: rgb(23 20 15 / 0.2);
+
+  --color-term-bg: #070908;
+  --color-term-green: #63e895;
+  --color-term-amber: #efbd66;
+  --color-term-cream: #f2ecdd;
+
+  --color-scrim: rgb(6 8 10 / 0.72);
+  --color-scrim-soft: rgb(6 8 10 / 0.38);
+  --color-shadow: rgb(0 0 0 / 0.34);
+
+  --font-display: var(--nf-eb-garamond), "EB Garamond", Garamond, ui-serif, Georgia, serif;
+  --font-body: var(--font-display);
+  --font-mono: var(--nf-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-card: 0px;
+  --radius-pill: 0px;
+  --rule-hair: 1px;
+  --tracking-display: -0.01em;
+  --display-weight: 400;
+}
