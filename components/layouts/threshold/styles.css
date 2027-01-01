@@ -64,7 +64,7 @@
 [data-theme="threshold"] .tl-pin .tl-hero,
 [data-theme="threshold"] .tl-spot { position: absolute; bottom: 44svh; }
 [data-theme="threshold"] .tl-pin .tl-hero { left: var(--gutter); width: min(44vw, 640px); }
-[data-theme="threshold"] .tl-spot { visibility: hidden; width: min(34vw, 520px); }
+[data-theme="threshold"] .tl-spot { visibility: hidden; width: min(34vw, 600px); }
 [data-theme="threshold"] .tl-spot.is-left { left: max(var(--gutter), 7vw); }
 [data-theme="threshold"] .tl-spot.is-right { right: max(var(--gutter), 7vw); }
 
@@ -97,8 +97,9 @@
 
 [data-theme="threshold"] .tl-anchor { position: absolute; left: 0; width: 1px; height: 1px; }
 
-/* Contact, below the last water */
+/* Contact: night falls on the last water */
 [data-theme="threshold"] .tl-contact { position: relative; z-index: var(--z-raised); padding: clamp(64px, 11svh, 128px) var(--gutter) var(--space-lg); background: var(--color-paper); }
+[data-theme="threshold"] .tl-stage + .tl-contact::before { content: ""; position: absolute; inset: auto 0 100%; height: 46svh; background: linear-gradient(to top in oklab, var(--color-paper), var(--color-paper-none)); pointer-events: none; }
 [data-theme="threshold"] .tl-contact__in { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--space-2xl); align-items: start; max-width: var(--container); margin: 0 auto; }
 [data-theme="threshold"] .tl-root h2 { font-family: var(--font-display); font-weight: 600; font-stretch: 122%; font-size: var(--text-section); line-height: 1; letter-spacing: -0.04em; }
 [data-theme="threshold"] .tl-contact__email { margin: var(--space-lg) 0; font-size: clamp(1.0625rem, 0.75rem + 1.25vw, 1.75rem); overflow-wrap: anywhere; }
@@ -139,12 +140,29 @@
   [data-theme="threshold"] .tl-root h3 + p { margin-top: var(--space-sm); }
   [data-theme="threshold"] .tl-spot p { line-height: 1.42; }
 }
+@media (max-aspect-ratio: 23/20) and (max-height: 720px) {
+  [data-theme="threshold"] .tl-pin .tl-hero, [data-theme="threshold"] .tl-spot { top: 52px; }
+  [data-theme="threshold"] .tl-spot, [data-theme="threshold"] .tl-hero p { font-size: 0.9375rem; line-height: 1.36; }
+  [data-theme="threshold"] .tl-fig { margin-bottom: var(--space-sm); }
+  [data-theme="threshold"] .tl-fig strong { font-size: 2.75rem; }
+  [data-theme="threshold"] .tl-spot h3 { font-size: 1.3125rem; }
+  [data-theme="threshold"] .tl-root h3 + p { margin-top: var(--space-xs); }
+  [data-theme="threshold"] .tl-spot .tl-meta { margin-top: var(--space-xs); font-size: 0.875rem; }
+}
 /* A phone on its side */
 @media (max-height: 559px) and (min-aspect-ratio: 23/20) {
-  [data-theme="threshold"] .tl-pin .tl-hero, [data-theme="threshold"] .tl-spot { bottom: 20svh; width: 46vw; }
-  [data-theme="threshold"] h1 span { font-size: min(2.75rem, 12svh); }
-  [data-theme="threshold"] .tl-hero p, [data-theme="threshold"] .tl-spot p { font-size: 0.9375rem; line-height: 1.38; margin-block: var(--space-xs); }
-  [data-theme="threshold"] .tl-fig strong { font-size: 2.75rem; }
-  [data-theme="threshold"] .tl-root h3 { font-size: 1.25rem; }
+  [data-theme="threshold"] .tl-bar { min-height: 52px; }
+  [data-theme="threshold"] .tl-pin .tl-hero, [data-theme="threshold"] .tl-spot { bottom: 37svh; width: 39vw; }
+  [data-theme="threshold"] .tl-pin .tl-hero { bottom: 26svh; }
+  [data-theme="threshold"] .tl-spot.is-left { left: var(--gutter); }
+  [data-theme="threshold"] .tl-spot.is-right { right: var(--gutter); }
+  [data-theme="threshold"] h1 span { font-size: min(2.5rem, 11svh); }
+  [data-theme="threshold"] .tl-spot, [data-theme="threshold"] .tl-hero p { font-size: 0.875rem; line-height: 1.34; }
+  [data-theme="threshold"] .tl-hero p { margin: var(--space-xs) 0 var(--space-sm); }
+  [data-theme="threshold"] .tl-fig { display: flex; align-items: baseline; gap: var(--space-xs); margin-bottom: var(--space-2xs); }
+  [data-theme="threshold"] .tl-fig strong { font-size: 2rem; }
+  [data-theme="threshold"] .tl-spot h3, [data-theme="threshold"] .tl-roles h3 { font-size: 1.0625rem; }
+  [data-theme="threshold"] .tl-root h3 + p, [data-theme="threshold"] .tl-spot .tl-meta, [data-theme="threshold"] .tl-root .tl-label { margin-top: var(--space-2xs); font-size: inherit; }
+  [data-theme="threshold"] .tl-roles { gap: var(--space-2xs); }
   [data-theme="threshold"] .th-btn { min-height: 44px; }
 }

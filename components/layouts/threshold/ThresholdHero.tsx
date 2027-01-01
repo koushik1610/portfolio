@@ -84,7 +84,7 @@ function readMode(turn = 0): Mode {
 const frameFile = (kind: Kind, n: number) => `/threshold/${kind}/${String(n).padStart(3, "0")}.webp`;
 
 /* One frame of each land, for the version that does not move. */
-const STILLS = [0, 26, 57, 88, 119] as const;
+const STILLS = [0, 31, 65, 99, 133] as const;
 const ALT = [
   "A red door stands open on still water at dusk. Through it there is a desert.",
   "The same red door stands in sand dunes under a blue sky.",
