@@ -151,7 +151,7 @@
 }
 /* On small screens the line reaches the far firs. Snow fog thickens behind it, so no branch crosses the letters. */
 @media (max-width: 1100px) {
-  [data-theme="threshold"] .tl-spot[data-land="snow"] .tl-meta { width: fit-content; background: color-mix(in srgb, var(--land) 80%, transparent); box-shadow: 0 0 8px 6px color-mix(in srgb, var(--land) 80%, transparent); }
+  [data-theme="threshold"] .tl-spot[data-land="snow"] .tl-meta { width: fit-content; background: var(--color-snow-fog); box-shadow: 0 0 8px 6px var(--color-snow-fog); }
 }
 /* A phone on its side */
 @media (max-height: 559px) and (min-aspect-ratio: 23/20) {
