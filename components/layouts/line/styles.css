@@ -1,9 +1,9 @@
-/* Hallmark · shape: Line, one continuous sticky hall picture from opening to
- * gate, with scroll-driven walk frames and station plates, then draft controls,
- * work, decision, career and contact · genre: modern-minimal · theme: custom ·
- * redesign: full · job: hire
- * motion: the walk frames and the gate frames follow the scroll position, both
- * ways, on every screen size. Nothing else moves the picture.
+/* Hallmark · shape: Line, one continuous sticky hall picture from opening
+ * through walk, gate and draft controls, then work, decision, career and contact
+ * · genre: modern-minimal · theme: custom · redesign: full · job: hire
+ * motion: one linear scroll mapping drives the walk frames, the gate frames
+ * and the draft pan, both ways, on every screen size. The scroll position is
+ * the only thing that moves the picture. Cards switch with the machines.
  * Reduced motion, Save-Data or no script: static pictures, no sequence load.
  * keyboard: skip link, hall, belt, gate, work, decision, career, contact, Ask an
  * AI, Experiments, In a hurry, Next theme, Email me, Résumé, contact links,
@@ -88,8 +88,10 @@
   color: var(--color-ink);
 }
 
-/* Section 1-3: one continuous sticky picture (opening + walk + gate). */
+/* Section 1-4: one continuous sticky picture (opening + walk + gate + draft). */
 [data-theme="line"] .ln-stage {
+  --ln-zone: clamp(208px, 27svh, 232px);
+  --ln-zone-w: clamp(240px, 34vw, 320px);
   position: relative;
   background: var(--color-belt);
 }
@@ -103,150 +105,106 @@
   background: var(--color-belt);
 }
 
-/* Without the camera walk the opening picture scrolls away, so it never shows
-   again between the station pictures. */
-[data-theme="line"] .ln-stage:not(.is-enhanced) .ln-stage__sticky {
-  position: relative;
+[data-theme="line"] .ln-stage__view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-belt);
 }
 
 [data-theme="line"] .ln-stage__open,
-[data-theme="line"] .ln-stage__open img {
+[data-theme="line"] .ln-stage__open img,
+[data-theme="line"] .ln-stage__still,
+[data-theme="line"] .ln-stage__still img,
+[data-theme="line"] .ln-draft__scene picture,
+[data-theme="line"] .ln-draft__scene img {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-[data-theme="line"] .ln-stage__open img {
+[data-theme="line"] .ln-stage__open,
+[data-theme="line"] .ln-stage__still {
+  position: absolute;
+  inset: 0;
+}
+
+[data-theme="line"] .ln-stage__open img,
+[data-theme="line"] .ln-stage__still img,
+[data-theme="line"] .ln-draft__scene img {
   object-fit: cover;
+  object-position: center center;
+}
+
+[data-theme="line"] .ln-stage__open img {
   object-position: right center;
 }
 
-[data-theme="line"] .ln-stage__canvas,
-[data-theme="line"] .ln-gate__canvas {
+[data-theme="line"] .ln-stage__canvas {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-}
-
-[data-theme="line"] .ln-stage__canvas {
   opacity: 0;
-  transition: opacity 120ms linear;
 }
 
-[data-theme="line"] .ln-stage__canvas.is-ready {
+[data-theme="line"] .ln-stage[data-ready="true"] .ln-stage__canvas {
   opacity: 1;
 }
 
-[data-theme="line"] .ln-gate__canvas {
-  opacity: 0;
+/* Draft controls: the last stretch of the same sticky view. It is cut in after
+   the gate and never shares a screen with the human review scene. */
+[data-theme="line"] .ln-draft__scene {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+[data-theme="line"] .ln-stage[data-scene="draft"] .ln-draft__scene {
+  display: block;
+}
+
+[data-theme="line"] .ln-stage[data-scene="draft"] .ln-stage__canvas {
+  visibility: hidden;
+}
+
+/* Cards float over the picture on desktop and tablet. */
+[data-theme="line"] .ln-stage__cards {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 
-[data-theme="line"] .ln-gate__canvas.is-ready {
-  opacity: 1;
-}
-
-@media (max-width: 767px) and (orientation: portrait) {
-  [data-theme="line"] .ln-stage__open img {
-    object-position: center bottom;
-  }
-}
-
-[data-theme="line"] .ln-stage__steps {
-  position: relative;
-  margin-top: -100svh;
-}
-
-[data-theme="line"] .ln-stage__step {
-  position: relative;
-}
-
-[data-theme="line"] .ln-stage__step--hall {
-  min-height: 100svh;
-  display: flex;
-  align-items: flex-start;
-}
-
-[data-theme="line"] .ln-hall__copy {
-  width: 100%;
-  padding-top: calc(clamp(24px, 6vh, 64px) + 24px);
-}
-
-[data-theme="line"] .ln-hall__copy .ln-inner {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-md);
-}
-
-[data-theme="line"] .ln-hall__copy h1 {
-  max-width: 480px;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(44px, 5.56vw, 80px);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: var(--tracking-display);
-  color: var(--color-ink);
-}
-
-[data-theme="line"] .ln-hall__role {
-  max-width: 40ch;
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  font-weight: 500;
-  line-height: 1.5;
-}
-
-/* On phones and tablets the copy sits over lamps and roof beams. A wash of the
-   paper colour keeps every line above 4.5 to 1. It scrolls with the copy. */
-@media (max-width: 1023px) {
-  [data-theme="line"] .ln-hall__copy {
-    position: relative;
-    isolation: isolate;
-  }
-
-  [data-theme="line"] .ln-hall__copy::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 -96px;
-    pointer-events: none;
-    background: linear-gradient(to bottom, var(--color-paper-2) 62%, transparent);
-    opacity: 0.6;
-  }
-}
-
-[data-theme="line"] .ln-walk-steps {
-  position: relative;
-}
-
-/* Each station: 60svh camera move + 60svh hold. */
-[data-theme="line"] .ln-stage__step--station {
-  min-height: 220svh;
-  display: flex;
-  align-items: flex-end;
-  padding: 0 20px;
-}
-
-[data-theme="line"] .ln-plate-wrap {
-  position: sticky;
+[data-theme="line"] .ln-card-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
   bottom: 32px;
-  width: 100%;
-  display: flex;
-  padding: 0 max(0px, calc((100vw - 1296px) / 2 - 20px));
-  margin-top: 160svh;
-  margin-bottom: 0;
+  display: none;
+  padding: 0 max(20px, calc((100vw - 1296px) / 2));
 }
 
-[data-theme="line"] .ln-plate-wrap.is-left {
+[data-theme="line"] .ln-card-wrap.is-left {
   justify-content: flex-start;
 }
 
-[data-theme="line"] .ln-plate-wrap.is-right {
+[data-theme="line"] .ln-card-wrap.is-right {
   justify-content: flex-end;
+}
+
+[data-theme="line"] .ln-stage[data-card="bulletins"] .ln-card-wrap[data-card="bulletins"],
+[data-theme="line"] .ln-stage[data-card="triage"] .ln-card-wrap[data-card="triage"],
+[data-theme="line"] .ln-stage[data-card="analysis"] .ln-card-wrap[data-card="analysis"],
+[data-theme="line"] .ln-stage[data-card="human-review"] .ln-card-wrap[data-card="human-review"],
+[data-theme="line"] .ln-stage[data-card="gate"] .ln-card-wrap[data-card="gate"],
+[data-theme="line"] .ln-stage[data-card="draft"] .ln-card-wrap[data-card="draft"],
+[data-theme="line"] .ln-stage--static .ln-card-wrap {
+  display: flex;
 }
 
 [data-theme="line"] .ln-plate {
@@ -285,23 +243,8 @@
   line-height: 1.5;
 }
 
-/* Gate: same sticky picture, plate overlays bottom. The height sets how long
-   the gate takes to open. */
-[data-theme="line"] .ln-stage__step--gate {
-  min-height: 260svh;
-  display: flex;
-  align-items: flex-end;
-  padding: 0 20px;
-}
-
-[data-theme="line"] .ln-gate__overlay {
-  position: sticky;
-  bottom: 32px;
-  width: 100%;
-  display: flex;
-  justify-content: flex-end;
-  padding: 0 max(0px, calc((100vw - 1296px) / 2 - 20px));
-  margin-top: 60svh;
+[data-theme="line"] .ln-draft__plate {
+  margin-bottom: 0;
 }
 
 [data-theme="line"] .ln-gate__plate {
@@ -332,108 +275,269 @@
   visibility: hidden;
 }
 
-/* Without the frame sequence (reduced motion, Save-Data, no script) each step
-   shows its own still picture behind its plate. */
-[data-theme="line"] .ln-step__still {
+/* The pinned travel. The steps layer sits over the sticky picture: the hall
+   copy scrolls away at the start, and two invisible anchors give the nav a
+   scroll target inside the walk. */
+[data-theme="line"] .ln-stage__steps {
+  position: relative;
+  height: 1240svh;
+  margin-top: -100svh;
+}
+
+[data-theme="line"] .ln-stage__anchor {
   position: absolute;
-  inset: auto 0 0;
-  height: 100svh;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
 }
 
-[data-theme="line"] .ln-step__still img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-theme="line"] .ln-stage__step--station,
-  [data-theme="line"] .ln-stage__step--gate {
-    min-height: 100svh;
-    padding-bottom: 32px;
-  }
-
-  [data-theme="line"] .ln-plate-wrap,
-  [data-theme="line"] .ln-gate__overlay {
-    position: relative;
-    bottom: 0;
-    margin-top: 0;
-  }
-}
-
-/* Draft controls (station 5) */
-[data-theme="line"] .ln-draft {
-  background: var(--color-wall);
-}
-
-[data-theme="line"] .ln-draft__media {
+[data-theme="line"] .ln-stage__step--hall {
   position: relative;
   min-height: 100svh;
-}
-
-[data-theme="line"] .ln-draft__media picture,
-[data-theme="line"] .ln-draft__media img {
-  display: block;
-  width: 100%;
   height: 100svh;
-}
-
-[data-theme="line"] .ln-draft__media img {
-  object-fit: cover;
-  object-position: center center;
-}
-
-[data-theme="line"] .ln-draft__overlay {
-  position: absolute;
-  left: max(20px, calc((100vw - 1296px) / 2));
-  bottom: 32px;
-  right: 20px;
   display: flex;
-  justify-content: flex-start;
+  align-items: flex-start;
 }
 
-[data-theme="line"] .ln-draft__plate {
-  margin-bottom: 0;
+[data-theme="line"] .ln-hall__copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-top: calc(clamp(24px, 6vh, 64px) + 24px);
 }
 
-@media (max-width: 767px) {
-  [data-theme="line"] .ln-draft__overlay {
-    left: 20px;
-    bottom: 20px;
+[data-theme="line"] .ln-hall__copy .ln-inner {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-md);
+}
+
+[data-theme="line"] .ln-hall__copy h1 {
+  max-width: 480px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 5.56vw, 80px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+
+[data-theme="line"] .ln-hall__role {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* On phones and tablets the copy sits over lamps and roof beams. A wash of the
+   paper colour keeps every line above 4.5 to 1. It scrolls with the copy. */
+@media (max-width: 1023px) {
+  [data-theme="line"] .ln-hall__copy {
+    isolation: isolate;
+  }
+
+  [data-theme="line"] .ln-hall__copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -96px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--color-paper-2) 62%, transparent);
+    opacity: 0.6;
   }
 }
 
-@media (max-width: 767px) {
-  [data-theme="line"] .ln-plate-wrap,
-  [data-theme="line"] .ln-gate__overlay {
-    bottom: 20px;
+/* The still version (reduced motion, Save-Data, no script): one picture and
+   card per step in normal flow, no pinning. */
+[data-theme="line"] .ln-stage__step--static {
+  position: relative;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--color-belt);
+}
+
+/* Phone held upright: a fixed card zone below the picture, so no card can
+   cover the chute, press, gate arm or crate. */
+@media (max-width: 767px) and (orientation: portrait) {
+  [data-theme="line"] .ln-stage__open img {
+    object-position: center center;
+  }
+
+  [data-theme="line"] .ln-stage__sticky,
+  [data-theme="line"] .ln-stage__step--card {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) var(--ln-zone);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-theme="line"] .ln-stage__sticky .ln-stage__view,
+  [data-theme="line"] .ln-stage__step--card .ln-stage__view {
+    position: relative;
+    inset: auto;
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  [data-theme="line"] .ln-stage__sticky .ln-stage__cards,
+  [data-theme="line"] .ln-stage__step--card .ln-stage__cards {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    grid-column: 1;
+    background: var(--color-wall);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  [data-theme="line"] .ln-card-wrap {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    align-items: stretch;
+  }
+
+  [data-theme="line"] .ln-card-wrap.is-left,
+  [data-theme="line"] .ln-card-wrap.is-right {
     justify-content: stretch;
   }
 
   [data-theme="line"] .ln-plate,
   [data-theme="line"] .ln-gate__plate {
     width: 100%;
+    height: 100%;
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  [data-theme="line"] .ln-plate__note {
+    margin: 0 0 3px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  [data-theme="line"] .ln-plate__name {
+    margin: 0 0 3px;
+    font-size: 14px;
+    line-height: 1.3;
   }
 
   [data-theme="line"] .ln-plate__title {
-    font-size: 28px;
-    text-wrap: balance;
+    margin: 0 0 5px;
+    font-size: 24px;
+    line-height: 1.15;
+  }
+
+  [data-theme="line"] .ln-plate__text {
+    font-size: 15px;
+    line-height: 1.4;
   }
 
   [data-theme="line"] .ln-gate__headline {
-    font-size: 34px;
+    font-size: 30px;
+    line-height: 1.1;
   }
 }
 
-@media (max-width: 400px) {
+/* Phone held sideways: the picture sits on the left and the same fixed card
+   zone on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  [data-theme="line"] .ln-stage__sticky,
+  [data-theme="line"] .ln-stage__step--card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--ln-zone-w);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  [data-theme="line"] .ln-stage__sticky .ln-stage__view,
+  [data-theme="line"] .ln-stage__step--card .ln-stage__view {
+    position: relative;
+    inset: auto;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  [data-theme="line"] .ln-stage__sticky .ln-stage__cards,
+  [data-theme="line"] .ln-stage__step--card .ln-stage__cards {
+    position: relative;
+    inset: auto;
+    grid-column: 2;
+    grid-row: 1;
+    background: var(--color-wall);
+    border-left: 1px solid var(--color-rule);
+  }
+
+  [data-theme="line"] .ln-card-wrap {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    align-items: stretch;
+  }
+
+  [data-theme="line"] .ln-card-wrap.is-left,
+  [data-theme="line"] .ln-card-wrap.is-right {
+    justify-content: stretch;
+  }
+
   [data-theme="line"] .ln-plate,
   [data-theme="line"] .ln-gate__plate {
-    padding: 20px;
+    width: 100%;
+    height: 100%;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  [data-theme="line"] .ln-plate__note {
+    margin: 0 0 3px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  [data-theme="line"] .ln-plate__name {
+    margin: 0 0 3px;
+    font-size: 14px;
+    line-height: 1.3;
   }
 
   [data-theme="line"] .ln-plate__title {
-    font-size: 26px;
+    margin: 0 0 5px;
+    font-size: 24px;
+    line-height: 1.15;
+  }
+
+  [data-theme="line"] .ln-plate__text {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  [data-theme="line"] .ln-gate__headline {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+
+  [data-theme="line"] .ln-hall__copy {
+    padding-top: 16px;
+  }
+
+  [data-theme="line"] .ln-hall__copy .ln-inner {
+    gap: 8px;
+  }
+
+  [data-theme="line"] .ln-hall__copy h1 {
+    font-size: 36px;
+  }
+
+  [data-theme="line"] .ln-hall__role {
+    max-width: 38ch;
+    font-size: 16px;
+    line-height: 1.4;
   }
 }
 
@@ -1019,57 +1123,5 @@
 @media (min-width: 1200px) {
   [data-theme="line"] .ln-career__list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-/* Reduced motion: no sequence animation. */
-
-/* A phone held sideways: the copy stays on the pale upper wall, and the plates
-   leave the machine visible. */
-@media (orientation: landscape) and (max-height: 500px) {
-  [data-theme="line"] .ln-hall__copy {
-    padding-top: 16px;
-  }
-
-  [data-theme="line"] .ln-hall__copy .ln-inner {
-    gap: 8px;
-  }
-
-  [data-theme="line"] .ln-hall__copy h1 {
-    font-size: 36px;
-  }
-
-  [data-theme="line"] .ln-hall__role {
-    max-width: 38ch;
-    font-size: 16px;
-    line-height: 1.4;
-  }
-
-  [data-theme="line"] .ln-plate-wrap,
-  [data-theme="line"] .ln-gate__overlay {
-    bottom: 16px;
-  }
-
-  [data-theme="line"] .ln-plate,
-  [data-theme="line"] .ln-gate__plate {
-    width: min(340px, calc(100vw - 40px));
-    padding: 20px;
-  }
-
-  [data-theme="line"] .ln-plate__name,
-  [data-theme="line"] .ln-plate__title {
-    margin-bottom: 8px;
-  }
-
-  [data-theme="line"] .ln-plate__title {
-    font-size: 24px;
-  }
-
-  [data-theme="line"] .ln-plate__text {
-    font-size: 16px;
-  }
-
-  [data-theme="line"] .ln-gate__headline {
-    font-size: 32px;
   }
 }

@@ -20,16 +20,17 @@ import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* Line: one continuous sticky picture from hall opening through gate, with
-   scroll-driven walk frames, station plates and gate frames, then draft/work/
-   decision/career/contact. The scroll position is the only thing that moves
-   the picture. Scrolling back plays it backwards. */
+/* Line: one continuous sticky picture from hall opening through walk, gate and
+   draft controls, then work/decision/career/contact. The scroll position is the
+   only thing that moves the picture: one linear mapping over the pinned stage,
+   with the picture cut from the gate to the draft still at the end. Scrolling
+   back gives the same frame at the same scroll position. */
 
 const DECISION = decisionById("d-12");
 
 const GATE_STOPPED = "The line has stopped.";
 const GATE_MOVING = "You kept going, so it moves.";
-/* The arm starts to lift at this frame, so the headline changes with it. */
+/* The arm starts to lift at this gate frame, so the headline changes with it. */
 const GATE_LIFT_FRAME = 2;
 
 type Station = {
@@ -58,9 +59,35 @@ const DRAFT_STATION = {
   alt: "A sealed crate leaves the conveyor belt at the end of the hall.",
 };
 
-const WALK_FRAMES = 73;
+const GATE_STATION = {
+  file: "gate",
+  alt: "A yellow gate arm lifts over the conveyor belt at the end of the hall.",
+};
+
+/* The walk uses frames 0 to 71; gate frame 0 is the same view as walk frame
+   72, so it is not played twice. That gives 72 walk states and 25 gate states. */
+const WALK_STATES = 72;
 const GATE_FRAMES = 25;
-const WALK_KEYFRAMES = [0, 18, 36, 54, 72];
+const STATE_MAX = WALK_STATES + GATE_FRAMES - 1;
+const SCENE_SPLIT = 0.86;
+const STEPS_SVH = 1240;
+const TRAVEL_SVH = STEPS_SVH - 100;
+const GATE_LIFT_STATE = WALK_STATES + GATE_LIFT_FRAME;
+
+/* Nav anchors point at scroll positions inside the pinned travel. */
+const ANCHOR_BELT_SVH = (SCENE_SPLIT * WALK_STATIONS[0].frame / STATE_MAX) * TRAVEL_SVH;
+const ANCHOR_GATE_SVH = (SCENE_SPLIT * (WALK_STATES + 12) / STATE_MAX) * TRAVEL_SVH;
+
+type CardId = "bulletins" | "triage" | "analysis" | "human-review" | "gate" | "draft";
+
+function cardFor(state: number, draft: boolean): CardId {
+  if (draft) return "draft";
+  if (state <= 26) return "bulletins";
+  if (state <= 44) return "triage";
+  if (state <= 62) return "analysis";
+  if (state <= 71) return "human-review";
+  return "gate";
+}
 
 function pad(n: number) { return String(n).padStart(3, "0"); }
 function isPhoneSet() { if (typeof window === "undefined") return false; return window.matchMedia("(max-width: 767px) and (orientation: portrait)").matches; }
@@ -74,11 +101,25 @@ function drawCover(ctx: CanvasRenderingContext2D, img: ImageBitmap, w: number, h
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
 }
 
-function Picture({ station, loading, fetchPriority, className }: { station: { file: string; alt: string }; loading?: "lazy" | "eager"; fetchPriority?: "high" | "low" | "auto"; className?: string }) {
+type PictureProps = {
+  file?: string;
+  phoneSrc?: string;
+  wideSrc?: string;
+  alt: string;
+  loading?: "lazy" | "eager";
+  fetchPriority?: "high" | "low" | "auto";
+  className?: string;
+  width?: number;
+  height?: number;
+};
+
+function Picture({ file, phoneSrc, wideSrc, alt, loading, fetchPriority, className, width, height }: PictureProps) {
+  const phone = phoneSrc ?? `/line/${file}-phone.webp`;
+  const wide = wideSrc ?? `/line/${file}-wide.webp`;
   return (
     <picture className={className}>
-      <source media="(max-width: 767px) and (orientation: portrait)" srcSet={`/line/${station.file}-phone.webp`} width={780} height={1688} />
-      <img src={`/line/${station.file}-wide.webp`} width={1920} height={1200} alt={station.alt} loading={loading} fetchPriority={fetchPriority} decoding="async" />
+      <source media="(max-width: 767px) and (orientation: portrait)" srcSet={phone} width={780} height={1688} />
+      <img src={wide} width={width ?? 1920} height={height ?? 1200} alt={alt} loading={loading} fetchPriority={fetchPriority} decoding="async" />
     </picture>
   );
 }
@@ -87,29 +128,65 @@ function SectionHead({ id, children }: { id: string; children: React.ReactNode }
   return <div className="ln-sec-head"><h2 id={`${id}-h`}>{children}</h2></div>;
 }
 
+function StationCard({ station, index, active }: { station: Station; index: number; active: boolean }) {
+  return (
+    <div className={`ln-card-wrap ${index % 2 === 0 ? "is-left" : "is-right"}${active ? " is-active" : ""}`} data-card={station.id}>
+      <div className="ln-plate">
+        {index === 0 ? <p className="ln-plate__note">The sequence is an illustration.</p> : null}
+        <p className="ln-plate__name">{station.name}</p>
+        <p className="ln-plate__title">{station.title}</p>
+        <p className="ln-plate__text">{station.text}</p>
+      </div>
+    </div>
+  );
+}
+
+function GateCard({ moving }: { moving: boolean }) {
+  return (
+    <div className={`ln-card-wrap is-right${moving ? " is-moving" : ""}`} data-card="gate">
+      <div className="ln-gate__plate">
+        <h2 id="line-gate-h" className="visually-hidden">The gate</h2>
+        <p className="ln-gate__headline">
+          <span className="ln-gate__headline-sizer" aria-hidden="true">{GATE_MOVING}</span>
+          <span className="ln-gate__headline-live">{moving ? GATE_MOVING : GATE_STOPPED}</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function DraftCard() {
+  return (
+    <div className="ln-card-wrap is-left" data-card="draft">
+      <div className="ln-plate ln-draft__plate">
+        <p className="ln-plate__name">{DRAFT_STATION.name}</p>
+        <p className="ln-plate__title">{DRAFT_STATION.title}</p>
+        <p className="ln-plate__text">{DRAFT_STATION.text}</p>
+      </div>
+    </div>
+  );
+}
+
+function HallCopy() {
+  return (
+    <div className="ln-hall__copy">
+      <div className="ln-inner">
+        <h1>{IDENTITY.name}</h1>
+        <p className="ln-hall__role">{IDENTITY.method}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function LineHero() {
   const [moving, setMoving] = useState(false);
   const [enhanced, setEnhanced] = useState(false);
 
   const stageRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const gateCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const gateSectionRef = useRef<HTMLDivElement | null>(null);
-  const hallRef = useRef<HTMLDivElement | null>(null);
-  const stepRefs = useRef<Array<HTMLDivElement | null>>([]);
-
-  const walkBitmaps = useRef<Map<number, ImageBitmap>>(new Map());
-  const gateBitmaps = useRef<Map<number, ImageBitmap>>(new Map());
-  const walkLoading = useRef<Set<number>>(new Set());
-  const gateLoading = useRef<Set<number>>(new Set());
-  const walkTarget = useRef(0);
-  const walkShown = useRef(-1);
-  const walkRaf = useRef(0);
-  const walkVisible = useRef(false);
-  const gateRaf = useRef(0);
-  const gateCurrent = useRef(0);
-  const gateLoaded = useRef(false);
-  const inflight = useRef(0);
+  const draftSceneRef = useRef<HTMLDivElement | null>(null);
+  const viewRef = useRef<HTMLDivElement | null>(null);
+  const movingRef = useRef(false);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -119,282 +196,179 @@ export default function LineHero() {
 
   useEffect(() => {
     if (!enhanced) return;
-    const canvas = canvasRef.current;
     const stage = stageRef.current;
-    const hall = hallRef.current;
-    if (!canvas || !stage || !hall) return;
+    const canvas = canvasRef.current;
+    const draftScene = draftSceneRef.current;
+    if (!stage || !canvas || !draftScene) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const dir = isPhoneSet() ? "walk-phone" : "walk-wide";
 
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let alive = true;
+    let raf = 0;
+    let sizeDirty = true;
+    let forceDraw = false;
+    let lastDrawn = -2;
+    let lastState = -1;
+    let lastScroll = Number.NaN;
+    const kind = isPhoneSet() ? "phone" : "wide";
+
+    const bitmaps = new Map<number, ImageBitmap>();
+    const loading = new Set<number>();
+    const queue: number[] = [];
+    const queued = new Set<number>();
+    let inflight = 0;
+
+    const sizeCanvas = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const r = canvas.getBoundingClientRect();
       const w = Math.max(1, Math.round(r.width * dpr));
       const h = Math.max(1, Math.round(r.height * dpr));
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        forceDraw = true;
+      }
     };
 
-    const nearestReady = (frame: number) => {
-      const fr = Math.round(frame);
-      if (walkBitmaps.current.has(fr)) return fr;
-      let best = -1; let bestDist = Infinity;
-      for (const k of walkBitmaps.current.keys()) { const d = Math.abs(k - fr); if (d < bestDist) { bestDist = d; best = k; } }
+    const nearestReady = (state: number) => {
+      if (bitmaps.has(state)) return state;
+      let best = -1;
+      let bestDist = Infinity;
+      for (const k of bitmaps.keys()) {
+        const d = Math.abs(k - state);
+        if (d < bestDist) { bestDist = d; best = k; }
+      }
       return best;
     };
 
-    const draw = (frame: number) => {
-      resize();
-      const idx = nearestReady(frame);
-      if (idx < 0) return;
-      const bmp = walkBitmaps.current.get(idx);
+    const drawState = (state: number) => {
+      if (sizeDirty) { sizeCanvas(); sizeDirty = false; }
+      const ready = nearestReady(state);
+      if (ready < 0) return;
+      const bmp = bitmaps.get(ready);
       if (!bmp) return;
       drawCover(ctx, bmp, canvas.width, canvas.height);
-      canvas.classList.add("is-ready");
+      stage.dataset.ready = "true";
+      lastDrawn = ready;
     };
 
-    const pumpQueue: number[] = [];
-    const queued = new Set<number>();
     const enqueue = (n: number) => {
-      if (n < 0 || n >= WALK_FRAMES) return;
-      if (walkBitmaps.current.has(n) || walkLoading.current.has(n) || queued.has(n)) return;
-      queued.add(n); pumpQueue.push(n);
+      if (n < 0 || n > STATE_MAX) return;
+      if (bitmaps.has(n) || loading.has(n) || queued.has(n)) return;
+      queued.add(n);
+      queue.push(n);
     };
+
     const pump = () => {
-      while (inflight.current < 6 && pumpQueue.length > 0) {
-        const n = pumpQueue.shift()!; queued.delete(n);
-        if (walkBitmaps.current.has(n) || walkLoading.current.has(n)) continue;
-        walkLoading.current.add(n); inflight.current++;
-        fetch(`/line/${dir}/${pad(n)}.webp`).then((r) => r.blob()).then((b) => createImageBitmap(b))
-          .then((bmp) => { walkBitmaps.current.set(n, bmp); walkLoading.current.delete(n); inflight.current--; draw(walkShown.current < 0 ? 0 : walkShown.current); scheduleRaf(); pump(); })
-          .catch(() => { walkLoading.current.delete(n); inflight.current--; pump(); });
+      while (alive && inflight < 6 && queue.length > 0) {
+        const n = queue.shift()!;
+        queued.delete(n);
+        if (bitmaps.has(n) || loading.has(n)) continue;
+        loading.add(n);
+        inflight++;
+        const url = n < WALK_STATES
+          ? `/line/walk-${kind}/${pad(n)}.webp`
+          : `/line/gate-${kind}/${pad(n - WALK_STATES)}.webp`;
+        fetch(url)
+          .then((r) => { if (!r.ok) throw new Error(`frame ${n}`); return r.blob(); })
+          .then((b) => createImageBitmap(b))
+          .then((bmp) => {
+            if (!alive) { bmp.close(); return; }
+            bitmaps.set(n, bmp);
+            loading.delete(n);
+            inflight--;
+            if (bitmaps.size >= STATE_MAX + 1) stage.dataset.loaded = "true";
+            forceDraw = true;
+            schedule();
+            pump();
+          })
+          .catch(() => { loading.delete(n); inflight--; pump(); });
       }
     };
-    const loadFrame = (n: number) => { enqueue(n); pump(); };
-    const loadGaps = () => {
-      const order: number[] = [];
-      for (let i = 0; i < WALK_FRAMES; i++) if (!WALK_KEYFRAMES.includes(i)) order.push(i);
-      order.sort((a, b) => {
-        const da = Math.min(...WALK_KEYFRAMES.map((k) => Math.abs(k - a)));
-        const db = Math.min(...WALK_KEYFRAMES.map((k) => Math.abs(k - b)));
-        return da - db || a - b;
-      });
-      for (const n of order) enqueue(n);
-      pump();
-    };
 
-    const scheduleRaf = () => {
-      if (walkRaf.current) return;
-      if (!walkVisible.current) return;
-      walkRaf.current = requestAnimationFrame(tick);
-    };
+    const apply = () => {
+      raf = 0;
+      if (!alive) return;
+      const rect = stage.getBoundingClientRect();
+      const stageTop = rect.top + window.scrollY;
+      const travel = Math.max(1, rect.height - window.innerHeight);
+      const p = Math.min(1, Math.max(0, (window.scrollY - stageTop) / travel));
+      if (p === lastScroll && !forceDraw) return;
+      lastScroll = p;
 
-    const computeTarget = () => {
-      const vh = window.innerHeight;
-      const hallR = hall.getBoundingClientRect();
-      const hallTop = hallR.top + window.scrollY;
-      const scroll = window.scrollY;
-      const steps = WALK_STATIONS.map((s, i) => ({ frame: s.frame, el: stepRefs.current[i] })).filter((s) => s.el) as { frame: number; el: HTMLDivElement }[];
-      if (steps.length === 0) return 0;
-      const gateStep = gateSectionRef.current;
-      const getHoldRange = (el: HTMLDivElement) => {
-        const r = el.getBoundingClientRect();
-        const top = r.top + scroll;
-        const bottom = top + el.offsetHeight;
-        const plate = el.querySelector('.ln-plate-wrap, .ln-gate__overlay') as HTMLElement | null;
-        const plateTop = plate ? (plate.getBoundingClientRect().top + scroll) : (top + vh * 0.9);
-        const plateH = plate ? plate.offsetHeight : 200;
-        // hold starts before plate enters viewport (camera must be still when plate is on screen)
-        const holdStart = plateTop - vh + 10;
-        // hold ends when plate leaves viewport / step ends
-        const holdEnd = bottom - Math.max(20, plateH * 0.15);
-        return { holdStart, holdEnd, top, bottom };
-      };
-      const stepRanges = steps.map((s) => ({ ...s, ...getHoldRange(s.el) }));
-      const gateRange = gateStep ? (() => { const r = gateStep.getBoundingClientRect(); const top = r.top + scroll; const bottom = top + gateStep.offsetHeight; return { holdStart: top + vh * 0.45, holdEnd: bottom, top, bottom }; })() : null;
-
-      // Hold at station frame while plate is on screen.
-      for (const sr of stepRanges) {
-        if (scroll >= sr.holdStart && scroll <= sr.holdEnd) return sr.frame;
+      const draft = p >= SCENE_SPLIT;
+      const state = draft
+        ? STATE_MAX
+        : Math.min(STATE_MAX, Math.max(0, Math.round((p / SCENE_SPLIT) * STATE_MAX)));
+      const scene = draft ? "draft" : state >= WALK_STATES ? "gate" : "walk";
+      if (stage.dataset.scene !== scene) stage.dataset.scene = scene;
+      if (lastState !== state) {
+        lastState = state;
+        stage.dataset.state = String(state);
       }
-      if (gateRange && scroll >= gateRange.holdStart) return 72;
+      const card = cardFor(state, draft);
+      if (stage.dataset.card !== card) stage.dataset.card = card;
 
-      // Move ranges (camera moves only when no plate on screen).
-      const ranges: { start: number; end: number; from: number; to: number }[] = [];
-      ranges.push({ start: hallTop, end: stepRanges[0].holdStart, from: 0, to: stepRanges[0].frame });
-      for (let i = 0; i < stepRanges.length - 1; i++) {
-        ranges.push({ start: stepRanges[i].holdEnd, end: stepRanges[i + 1].holdStart, from: stepRanges[i].frame, to: stepRanges[i + 1].frame });
-      }
-      if (gateRange) {
-        ranges.push({ start: stepRanges[stepRanges.length - 1].holdEnd, end: gateRange.holdStart, from: stepRanges[stepRanges.length - 1].frame, to: 72 });
+      const nextMoving = state >= GATE_LIFT_STATE;
+      if (nextMoving !== movingRef.current) {
+        movingRef.current = nextMoving;
+        setMoving(nextMoving);
       }
 
-      for (const rg of ranges) {
-        if (scroll >= rg.start && scroll <= rg.end) {
-          const span = Math.max(1, rg.end - rg.start);
-          const t = Math.min(1, Math.max(0, (scroll - rg.start) / span));
-          return rg.from + (rg.to - rg.from) * t;
+      if (!draft) {
+        const ready = nearestReady(state);
+        if (ready >= 0 && (forceDraw || lastDrawn !== ready)) {
+          forceDraw = false;
+          drawState(state);
         }
       }
-      if (scroll < ranges[0].start) return 0;
-      return 72;
+
+      const t = draft ? Math.min(1, Math.max(0, (p - SCENE_SPLIT) / (1 - SCENE_SPLIT))) : 0;
+      draftScene.style.transform = `translateY(${((0.5 - t) * 3).toFixed(3)}%) scale(${(1.12 - t * 0.07).toFixed(4)})`;
     };
 
-    const tick = () => {
-      walkRaf.current = 0;
-      const target = walkTarget.current;
-      const cur = walkShown.current < 0 ? target : walkShown.current;
-      const diff = target - cur;
-      const next = Math.abs(diff) < 0.35 ? target : cur + diff * 0.2;
-      walkShown.current = next;
-      stage.dataset.walkFrame = next.toFixed(1);
-      draw(next);
-      if (walkTarget.current !== walkShown.current && walkVisible.current) {
-        walkRaf.current = requestAnimationFrame(tick);
-      }
+    const schedule = () => {
+      if (!alive || raf) return;
+      raf = requestAnimationFrame(apply);
     };
 
-    const onScroll = () => { walkTarget.current = computeTarget(); scheduleRaf(); };
-    const onResize = () => { resize(); draw(walkShown.current < 0 ? 0 : walkShown.current); onScroll(); };
+    const onScroll = () => schedule();
+    const onResize = () => { sizeDirty = true; forceDraw = true; lastDrawn = -2; schedule(); };
 
-    const startLoading = () => {
-      for (const k of WALK_KEYFRAMES) loadFrame(k);
-      const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
-      if (idle) idle(() => loadGaps()); else setTimeout(loadGaps, 60);
-      draw(0);
-      onScroll();
-    };
-
-    // start after load event, in idle time
-    if (document.readyState === "complete") {
-      const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
-      if (idle) idle(startLoading); else setTimeout(startLoading, 0);
-    } else {
-      window.addEventListener("load", () => {
-        const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
-        if (idle) idle(startLoading); else setTimeout(startLoading, 0);
-      }, { once: true });
-    }
-
-    const io = new IntersectionObserver((entries) => {
-      walkVisible.current = entries.some((e) => e.isIntersecting);
-      if (walkVisible.current) { resize(); onScroll(); scheduleRaf(); }
-    }, { rootMargin: "200px 0px" });
-    io.observe(stage);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
+    if (ro) { ro.observe(canvas); if (viewRef.current) ro.observe(viewRef.current); }
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
 
+    const priority = [0, 18, 36, 54, 71, 72, 84, 96, 63, 27, 45];
+    for (const n of priority) enqueue(n);
+    pump();
+
+    const loadRest = () => {
+      if (!alive) return;
+      const anchors = [0, 18, 36, 54, 71, 72, 84, 96];
+      const rest: number[] = [];
+      for (let i = 0; i <= STATE_MAX; i++) if (!priority.includes(i)) rest.push(i);
+      rest.sort((a, b) => {
+        const da = Math.min(...anchors.map((k) => Math.abs(k - a)));
+        const db = Math.min(...anchors.map((k) => Math.abs(k - b)));
+        return da - db || a - b;
+      });
+      for (const n of rest) enqueue(n);
+      pump();
+    };
+    loadRest();
+
+    apply();
+
     return () => {
-      if (walkRaf.current) cancelAnimationFrame(walkRaf.current);
-      io.disconnect();
+      alive = false;
+      if (raf) cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      for (const bmp of bitmaps.values()) bmp.close();
     };
-  }, [enhanced]);
-
-  // Gate playback
-  useEffect(() => {
-    if (!enhanced) return;
-    const canvas = gateCanvasRef.current;
-    const section = gateSectionRef.current;
-    if (!canvas || !section) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const dir = isPhoneSet() ? "gate-phone" : "gate-wide";
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const r = canvas.getBoundingClientRect();
-      const w = Math.max(1, Math.round(r.width * dpr));
-      const h = Math.max(1, Math.round(r.height * dpr));
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    };
-    let near = false;
-    const nearestReady = (frame: number) => {
-      const f = Math.round(frame);
-      if (gateBitmaps.current.has(f)) return f;
-      let best = -1; let bestDist = Infinity;
-      for (const k of gateBitmaps.current.keys()) { const d = Math.abs(k - f); if (d < bestDist) { bestDist = d; best = k; } }
-      return best;
-    };
-    const draw = (frame: number) => {
-      resize();
-      const idx = nearestReady(frame); if (idx < 0) return;
-      const bmp = gateBitmaps.current.get(idx); if (!bmp) return;
-      drawCover(ctx, bmp, canvas.width, canvas.height);
-      canvas.classList.toggle("is-ready", near);
-    };
-    const loadFrame = (n: number) => {
-      if (n < 0 || n >= GATE_FRAMES) return;
-      if (gateBitmaps.current.has(n) || gateLoading.current.has(n)) return;
-      if (inflight.current >= 6) { setTimeout(() => loadFrame(n), 50); return; }
-      gateLoading.current.add(n); inflight.current++;
-      fetch(`/line/${dir}/${pad(n)}.webp`).then((r) => r.blob()).then((b) => createImageBitmap(b))
-        .then((bmp) => { gateBitmaps.current.set(n, bmp); gateLoading.current.delete(n); inflight.current--; draw(gateCurrent.current); })
-        .catch(() => { gateLoading.current.delete(n); inflight.current--; });
-    };
-    const ensureLoaded = () => {
-      if (gateLoaded.current) return; gateLoaded.current = true;
-      [0, 24, 12, 6, 18].forEach(loadFrame);
-      setTimeout(() => { for (let i = 0; i < GATE_FRAMES; i++) loadFrame(i); }, 80);
-    };
-    /* The plate settles first. Then the frames follow the scroll, and the last
-       stretch holds the open gate. */
-    const target = () => {
-      const vh = window.innerHeight;
-      const r = section.getBoundingClientRect();
-      const from = vh * 0.25;
-      const to = r.height - vh * 1.1;
-      return Math.min(1, Math.max(0, (-r.top - from) / Math.max(1, to - from))) * (GATE_FRAMES - 1);
-    };
-    const tick = () => {
-      gateRaf.current = 0;
-      const goal = target();
-      const diff = goal - gateCurrent.current;
-      const settled = Math.abs(diff) < 0.2;
-      gateCurrent.current = settled ? goal : gateCurrent.current + diff * 0.25;
-      section.dataset.gateFrame = String(Math.round(gateCurrent.current));
-      setMoving(gateCurrent.current >= GATE_LIFT_FRAME);
-      draw(gateCurrent.current);
-      if (!settled) gateRaf.current = requestAnimationFrame(tick);
-    };
-    const onScroll = () => { if (near && !gateRaf.current) gateRaf.current = requestAnimationFrame(tick); };
-    const onResize = () => { resize(); draw(gateCurrent.current); onScroll(); };
-
-    const io = new IntersectionObserver((entries) => {
-      near = entries[entries.length - 1].isIntersecting;
-      if (near) { ensureLoaded(); onScroll(); }
-      else canvas.classList.remove("is-ready");
-    }, { rootMargin: "200px 0px" });
-    io.observe(section);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
-    window.addEventListener("line-gate-near", ensureLoaded);
-    return () => {
-      if (gateRaf.current) cancelAnimationFrame(gateRaf.current);
-      io.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("line-gate-near", ensureLoaded);
-    };
-  }, [enhanced]);
-
-  // load gate frames when station 3 reached (scroll proxy)
-  useEffect(() => {
-    if (!enhanced) return;
-    const onScroll = () => {
-      const el = stepRefs.current[2];
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight * 1.2) {
-        // trigger gate load by dispatching no-op; ensureLoaded is in gate effect
-        window.dispatchEvent(new CustomEvent("line-gate-near"));
-        window.removeEventListener("scroll", onScroll);
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
   }, [enhanced]);
 
   return (
@@ -420,67 +394,74 @@ export default function LineHero() {
       </header>
 
       <main {...skipTarget("line-main")}>
-        <section className={`ln-stage${enhanced ? " is-enhanced" : ""}`} ref={stageRef} aria-label="The hall">
-          <div className="ln-stage__sticky" aria-hidden="true">
-            <Picture station={{ file: "open", alt: "A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk." }} fetchPriority="high" className="ln-stage__open" />
-            <canvas ref={canvasRef} className="ln-stage__canvas" />
-            <canvas ref={gateCanvasRef} className="ln-gate__canvas" />
-          </div>
-          <div className="ln-stage__steps">
-            <div id="line-hall" className="ln-stage__step ln-stage__step--hall" ref={hallRef}>
-              <div className="ln-hall__copy">
-                <div className="ln-inner">
-                  <h1>{IDENTITY.name}</h1>
-                  <p className="ln-hall__role">{IDENTITY.method}</p>
+        {enhanced ? (
+          <section className="ln-stage is-enhanced" ref={stageRef} aria-label="The hall">
+            <div className="ln-stage__sticky" aria-hidden="true">
+              <div className="ln-stage__view" ref={viewRef}>
+                <Picture file="open" alt="A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk." fetchPriority="high" className="ln-stage__open" />
+                <canvas ref={canvasRef} className="ln-stage__canvas" />
+                <div className="ln-draft__scene" ref={draftSceneRef}>
+                  <Picture file={DRAFT_STATION.file} alt={DRAFT_STATION.alt} loading="eager" />
                 </div>
               </div>
-            </div>
-
-            <div className="ln-walk-steps">
-              {WALK_STATIONS.map((s, i) => (
-                <div key={s.id} className="ln-stage__step ln-stage__step--station" data-step={i} ref={(el) => { stepRefs.current[i] = el; }}>
-                  {enhanced ? null : <Picture station={s} loading="lazy" className="ln-step__still" />}
-                  <div id={i === 0 ? "line-belt" : undefined} className={`ln-plate-wrap ${i % 2 === 0 ? "is-left" : "is-right"}`}>
-                    <div className="ln-plate">
-                      {i === 0 ? <p className="ln-plate__note">The sequence is an illustration.</p> : null}
-                      <p className="ln-plate__name">{s.name}</p>
-                      <p className="ln-plate__title">{s.title}</p>
-                      <p className="ln-plate__text">{s.text}</p>
-                    </div>
-                  </div>
-                  <p className="visually-hidden">{s.alt}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="ln-stage__step ln-stage__step--gate" ref={gateSectionRef}>
-              {enhanced ? null : <Picture station={WALK_STATIONS[3]} loading="lazy" className="ln-step__still" />}
-              <div id="line-gate" className="ln-gate__overlay">
-                <div className="ln-gate__plate">
-                  <h2 id="line-gate-h" className="visually-hidden">The gate</h2>
-                  <p className="ln-gate__headline">
-                    <span className="ln-gate__headline-sizer" aria-hidden="true">{GATE_MOVING}</span>
-                    <span className="ln-gate__headline-live">{moving ? GATE_MOVING : GATE_STOPPED}</span>
-                  </p>
-                </div>
+              <div className="ln-stage__cards">
+                {WALK_STATIONS.map((s, i) => <StationCard key={s.id} station={s} index={i} active={false} />)}
+                <GateCard moving={moving} />
+                <DraftCard />
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Draft controls, always visible. */}
-        <section id="line-draft" className="ln-draft">
-          <div className="ln-draft__media">
-            <Picture station={DRAFT_STATION} loading="lazy" />
-            <div className="ln-draft__overlay">
-              <div className="ln-plate ln-draft__plate">
-                <p className="ln-plate__name">{DRAFT_STATION.name}</p>
-                <p className="ln-plate__title">{DRAFT_STATION.title}</p>
-                <p className="ln-plate__text">{DRAFT_STATION.text}</p>
+            <div className="ln-stage__steps">
+              <div id="line-hall" className="ln-stage__step ln-stage__step--hall">
+                <HallCopy />
+              </div>
+              <span id="line-belt" className="ln-stage__anchor" style={{ top: `${ANCHOR_BELT_SVH.toFixed(2)}svh` }} aria-hidden="true" />
+              <span id="line-gate" className="ln-stage__anchor" style={{ top: `${ANCHOR_GATE_SVH.toFixed(2)}svh` }} aria-hidden="true" />
+              <div className="visually-hidden">
+                {WALK_STATIONS.map((s) => <p key={s.id}>{s.alt}</p>)}
+                <p>{GATE_STATION.alt}</p>
+                <p>{DRAFT_STATION.alt}</p>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        ) : (
+          <section className="ln-stage ln-stage--static" aria-label="The hall">
+            <div id="line-hall" className="ln-stage__step ln-stage__step--static ln-stage__step--hall">
+              <div className="ln-stage__view">
+                <Picture file="open" alt="A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk." fetchPriority="high" className="ln-stage__still" />
+              </div>
+              <HallCopy />
+            </div>
+            {WALK_STATIONS.map((s, i) => (
+              <div key={s.id} id={i === 0 ? "line-belt" : undefined} className="ln-stage__step ln-stage__step--static ln-stage__step--card">
+                <div className="ln-stage__view">
+                  <Picture file={s.file} alt={s.alt} loading="lazy" className="ln-stage__still" />
+                </div>
+                <div className="ln-stage__cards">
+                  <StationCard station={s} index={i} active />
+                </div>
+                <p className="visually-hidden">{s.alt}</p>
+              </div>
+            ))}
+            <div id="line-gate" className="ln-stage__step ln-stage__step--static ln-stage__step--card">
+              <div className="ln-stage__view">
+                <Picture wideSrc="/line/gate-wide/024.webp" phoneSrc="/line/gate-phone/024.webp" alt={GATE_STATION.alt} loading="lazy" width={1440} height={900} className="ln-stage__still" />
+              </div>
+              <div className="ln-stage__cards">
+                <GateCard moving={false} />
+              </div>
+              <p className="visually-hidden">{GATE_STATION.alt}</p>
+            </div>
+            <div className="ln-stage__step ln-stage__step--static ln-stage__step--card">
+              <div className="ln-stage__view">
+                <Picture file={DRAFT_STATION.file} alt={DRAFT_STATION.alt} loading="lazy" className="ln-stage__still" />
+              </div>
+              <div className="ln-stage__cards">
+                <DraftCard />
+              </div>
+              <p className="visually-hidden">{DRAFT_STATION.alt}</p>
+            </div>
+          </section>
+        )}
 
         <section id="line-work" className="ln-work">
           <div className="ln-inner">
