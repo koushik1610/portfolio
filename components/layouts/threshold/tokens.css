@@ -1,0 +1,64 @@
+/* threshold tokens: five landscapes and one red door (#8f1410 in the pictures). Words take the ink of the land they stand in: plum on the pastel water, near-black on snow and in the meadow, white on the desert sky and at night. The page after the walk is the deep violet of the water. Mona Sans in its wide cut carries everything. */
+:root[data-theme="threshold"] {
+  color-scheme: dark;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+
+  --text-display: clamp(2.625rem, 1.2rem + 4.9vw, 6rem);
+  --text-section: clamp(2rem, 1.3rem + 2.4vw, 3.5rem);
+  --text-title: clamp(1.5rem, 1.1rem + 1.15vw, 2.25rem);
+  --text-body: clamp(1rem, 0.92rem + 0.28vw, 1.1875rem);
+  --text-sm: 0.9375rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+
+  --container: 1320px;
+  --gutter: clamp(20px, 4.6vw, 72px);
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-stage: 20;
+  --z-bar: 30;
+  --z-modal: 400;
+
+  --color-paper: #1d1730;
+  --color-paper-2: #2a2242;
+  --color-ink: #fbf6f4;
+  --color-ink-2: #e0d8e4;
+  --color-muted: #b9afc6;
+  --color-rule: rgb(251 246 244 / 0.2);
+  --color-rule-strong: rgb(251 246 244 / 0.5);
+  --color-accent: #ff6a4d;
+  --color-accent-ink: #1d1730;
+  --color-focus: #ffb39f;
+
+  --color-water: #cfc6dd;
+  --color-water-ink: #1f1433;
+  --color-sand: #2f5a88;
+  --color-sand-ink: #ffffff;
+  --color-snow: #dcdfe3;
+  --color-snow-ink: #14191f;
+  --color-meadow: #b9b6c8;
+  --color-meadow-ink: #17131d;
+  --color-night: #33506b;
+  --color-night-ink: #ffffff;
+
+  --font-display: var(--nf-mona-sans), "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-display);
+
+  --radius-card: 0px;
+  --radius-pill: 0px;
+  --rule-hair: 1px;
+  --tracking-display: -0.035em;
+  --display-weight: 560;
+}

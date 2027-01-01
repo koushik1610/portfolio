@@ -55,7 +55,10 @@ const ebGaramond = localFont({
 });
 const geist = localFont({ display: "swap", preload: false, src: "../public/fonts/Geist-var.woff2", weight: "100 900", variable: "--nf-geist" });
 
+/* threshold, the wide cut for everything that stands in the landscape. */
+const monaSans = localFont({ display: "swap", preload: false, src: "../public/fonts/MonaSans-var.woff2", weight: "200 900", declarations: [{ prop: "font-stretch", value: "75% 125%" }], variable: "--nf-mona-sans" });
+
 /** All font variable classes, for <html className>. */
 export const fontVariables = [
-  plexSans, plexMono, familjen, instrumentSerif, ebGaramond, geist,
+  plexSans, plexMono, familjen, instrumentSerif, ebGaramond, geist, monaSans,
 ].map((f) => f.variable).join(" ");

@@ -33,7 +33,7 @@ Read with `PRODUCT.md`. Format modelled on the reference systems in `~/.claude/d
 
 ## Overview
 
-Nine themes, one career. Each theme is a complete, self-contained visual system: its own
+Ten themes, one career. Each theme is a complete, self-contained visual system: its own
 structure, surface language, accent, and one signature motion. They share only a floor
 (accessibility, action grammar, type family) and a spine (the artifact layer).
 
