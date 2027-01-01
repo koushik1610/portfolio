@@ -1,5 +1,4 @@
 import "./styles.css";
-import type { CSSProperties } from "react";
 import { Film } from "./Film";
 import { IDENTITY, PROJECTS, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
@@ -48,11 +47,7 @@ export default function OrbHero() {
         <section className="ath-hero">
           <Film />
           <div className="ath-hero-content">
-            <h1 className="ath-headline">
-              {IDENTITY.name.split(" ").map((w, i) => (
-                <span key={w}>{i ? " " : ""}<span className="ath-w"><span style={{ "--i": i } as CSSProperties}>{w}</span></span></span>
-              ))}
-            </h1>
+            <h1 className="ath-headline">{IDENTITY.name}</h1>
             <p className="ath-hero-desc">{IDENTITY.lede} {IDENTITY.method}</p>
             <CtaRow />
           </div>
