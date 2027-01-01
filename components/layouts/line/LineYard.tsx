@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import {
   IDENTITY,
   EMAIL,
@@ -25,18 +25,6 @@ import { ContactLabel } from "@/components/icons/SiteIcon";
 const DECISION = decisionById("d-12");
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
-
-/* A role's row is as tall as the time it covers. */
-function yearsIn(p: string): number {
-  const [from, to] = p.split("–").map((s) => s.trim());
-  const at = (s: string) => {
-    const d = new Date(`1 ${s}`);
-    return Number.isNaN(d.getTime()) ? null : d.getFullYear() + d.getMonth() / 12;
-  };
-  const a = at(from);
-  const b = at(to);
-  return a !== null && b !== null ? Math.round((b - a) * 10) / 10 : 0;
-}
 
 function workItemClass(index: number): string {
   if (index === 0) return "ln-job ln-job--lead";
@@ -140,21 +128,21 @@ export function LineYard({ enhanced }: { enhanced: boolean }) {
       </section>
 
       <section id="line-decision" className="ln-decision" aria-labelledby="line-decision-h">
-        <div className="ln-inner ln-decision__top">
-          <h2 id="line-decision-h">One decision</h2>
-          <div>
+        <div className="ln-inner ln-decision__grid">
+          <div className="ln-decision__lead">
+            <h2 id="line-decision-h">One decision</h2>
             <h3>{DECISION.title}</h3>
             <p>{DECISION.problem}</p>
           </div>
-        </div>
-        <div className="ln-inner ln-decision__sides">
-          <div className="ln-decision__no">
-            <p className="ln-decision__k">I turned down</p>
-            <p>{DECISION.rejected}</p>
-          </div>
-          <div className="ln-decision__yes">
-            <p className="ln-decision__k">I chose</p>
-            <p>{DECISION.decided}</p>
+          <div className="ln-decision__sides">
+            <div className="ln-decision__no">
+              <p className="ln-decision__k">I turned down</p>
+              <p>{DECISION.rejected}</p>
+            </div>
+            <div className="ln-decision__yes">
+              <p className="ln-decision__k">I chose</p>
+              <p>{DECISION.decided}</p>
+            </div>
           </div>
         </div>
       </section>
@@ -164,13 +152,13 @@ export function LineYard({ enhanced }: { enhanced: boolean }) {
           <h2 id="line-career-h">Career</h2>
           <ol className="ln-career__list">
             {CAREER.map((r) => (
-              <li key={r.id} className="ln-role" style={{ "--ln-years": yearsIn(r.period) } as CSSProperties}>
-                <p className="ln-role__year" aria-hidden="true"><span>{r.period.match(/\d{4}/)?.[0]}</span></p>
-                <div className="ln-role__text">
+              <li key={r.id} className="ln-role">
+                <p className="ln-role__dates">{period(r.period)}</p>
+                <div className="ln-role__who">
                   <h3>{r.title}</h3>
-                  <p className="ln-role__org">{r.org}, {period(r.period)}</p>
-                  <p>{r.note}</p>
+                  <p className="ln-role__org">{r.org}</p>
                 </div>
+                <p className="ln-role__note">{r.note}</p>
               </li>
             ))}
           </ol>
