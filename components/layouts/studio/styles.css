@@ -102,18 +102,18 @@
 [data-theme="studio"] .st-term .st-term__first { position: absolute; inset: 0; padding: 50px 56px; font-size: 32px; line-height: 50px; }
 [data-theme="studio"] .st-term .st-term__first span { display: inline-block; white-space: pre; }
 [data-theme="studio"] .st-term .st-term__first .is-gap { height: 0.8em; line-height: 0.8em; }
-[data-theme="studio"] .st-term__log { position: absolute; inset: 40px 56px; overflow: hidden; font-size: 23px; line-height: 1.5; }
+[data-theme="studio"] .st-term__log { position: absolute; inset: 22px 56px; overflow: hidden; font-size: 23px; line-height: 1.5; -webkit-mask-image: linear-gradient(to bottom, var(--color-scrim-none), var(--color-paper) 30px, var(--color-paper) calc(100% - 30px), var(--color-scrim-none)); mask-image: linear-gradient(to bottom, var(--color-scrim-none), var(--color-paper) 30px, var(--color-paper) calc(100% - 30px), var(--color-scrim-none)); }
 [data-theme="studio"] .is-cmd, [data-theme="studio"] .is-cream { color: var(--color-term-cream); }
 [data-theme="studio"] .is-out { color: var(--color-term-green); }
 [data-theme="studio"] .is-warn { color: var(--color-term-amber); }
 [data-theme="studio"] .is-label, [data-theme="studio"] .is-note { color: var(--color-muted); }
-[data-theme="studio"] .st-log { padding-bottom: 0.5em; }
+[data-theme="studio"] .st-log { padding-block: 28px; }
 [data-theme="studio"] .st-log .is-label { margin-top: 0.7em; }
 [data-theme="studio"] .st-log__role + .st-log__role { margin-top: 0.6em; }
 
 [data-theme="studio"] [data-kind="phone"] .st-term .st-term__first { padding: 14px 36px; font-size: 20.5px; line-height: 27.5px; letter-spacing: -0.01em; }
 [data-theme="studio"] [data-kind="phone"] .st-term .st-term__first .is-gap { height: 20px; line-height: 20px; }
-[data-theme="studio"] [data-kind="phone"] .st-term__log { inset: 12px 36px; font-size: 20.5px; line-height: 1.35; }
+[data-theme="studio"] [data-kind="phone"] .st-term__log { inset: 4px 36px; font-size: 20.5px; line-height: 1.35; }
 [data-theme="studio"] [data-shape="short"] .st-term__log { font-size: 28px; }
 
 /* Sheets */

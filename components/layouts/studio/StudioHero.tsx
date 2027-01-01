@@ -156,7 +156,7 @@ function readMode(): Mode {
   return { enhanced: !still, kind, shape: kind === "wide" && window.matchMedia(SHORT_QUERY).matches ? "short" : kind };
 }
 
-const frameFile = (kind: Kind, n: number) => `/studio/web/${kind}/${String(n).padStart(3, "0")}.webp`;
+const frameFile = (kind: Kind, n: number) => `/studio/${kind}/${String(n).padStart(3, "0")}.webp`;
 
 function Still({ stop, alt, eager }: { stop: "open" | "sheets" | "close"; alt: string; eager?: boolean }) {
   return (
@@ -176,6 +176,7 @@ const ALT = {
 /* Compressed frames stay in memory. Only the ones around the camera are decoded. */
 const HALF_WINDOW = 7;
 const MAX_DECODED = 18;
+const AHEAD = 45;
 
 function useStudio(mode: Mode) {
   const stageRef = useRef<HTMLElement | null>(null);
@@ -263,6 +264,7 @@ function useStudio(mode: Mode) {
       const { frame } = scene;
       centre = frame;
       pump();
+      load();
 
       const offsetY = -lift * liftAt(frame);
       poster.style.transform = `translateY(${offsetY}px)`;
@@ -314,11 +316,14 @@ function useStudio(mode: Mode) {
 
     const schedule = () => { if (alive && !raf) raf = requestAnimationFrame(apply); };
 
+    /* Nearest to the camera first. Every twelfth frame comes early, so a jump in
+       the page has a picture to start from. Far frames wait until they are near. */
+    const turnOf = (n: number) => { const d = Math.abs(n - centre); return n % 12 === 0 ? Math.min(d, 20) : d; };
     const load = () => {
       while (alive && fetching < 6 && queue.length) {
-        /* Nearest to the camera first, so a jump in the page fills in where the visitor is. */
         let pick = 0;
-        for (let i = 1; i < queue.length; i++) if (Math.abs(queue[i] - centre) < Math.abs(queue[pick] - centre)) pick = i;
+        for (let i = 1; i < queue.length; i++) if (turnOf(queue[i]) < turnOf(queue[pick])) pick = i;
+        if (turnOf(queue[pick]) > AHEAD) return;
         const [n] = queue.splice(pick, 1);
         fetching++;
         fetch(frameFile(kind, n))
@@ -358,7 +363,7 @@ function useStudio(mode: Mode) {
     window.addEventListener("resize", onResize);
     apply();
 
-    fetch(`/studio/web/${kind}/path.json`)
+    fetch(`/studio/${kind}/path.json`)
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then((json: StudioPath) => {
         if (!alive) return;
