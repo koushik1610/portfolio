@@ -14,7 +14,7 @@
 <h3 align="center">koushik.io</h3>
 
   <p align="center">
-    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Nine themes (Orb, Reveal, Lab, Hours, Card, Horizon, Marble, Datum and Line), each one a different design, all reading from one content layer.
+    Personal site for Koushik Kotamraju, Principal Technical Security Engineer at Yahoo. Eleven themes (Orb, Reveal, Lab, Hours, Card, Horizon, Marble, Datum, Studio, Threshold and Line), each one a different design, all reading from one content layer.
     <br />
     <br />
     <a href="https://koushik.io"><strong>View the live site</strong></a>
@@ -50,7 +50,7 @@
 <!-- ABOUT THE PROJECT -->
 ## About the project
 
-A personal site that shows one of nine themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who they are and at what level, the AWS baseline they own, the work with its honest build status, at least one decision record with the option they rejected, their career, and a way to reach them.
+A personal site that shows one of eleven themes. A new visitor gets the week's theme and keeps it on later visits; "Next theme" in each theme's nav moves to the next one. Every theme carries the same facts: who they are and at what level, the AWS baseline they own, the work with its honest build status, at least one decision record with the option they rejected, their career, and a way to reach them.
 
 The themes were rebuilt in October 2026 with [Hallmark](https://github.com/nutlope/hallmark), a design skill whose linter fails the defaults generated pages fall into (eyebrows, tracked capitals, a centred template, invented numbers). On 2026-12-13 the owner kept orb, an older theme brought back, and reveal, added the day before, and retired the rest. Lab was added the same day, Hours on 2026-12-23, and Card, Horizon, Marble, Datum and Line after it. The retired themes are in git history, and their old `/theme/<slug>/` links send the visitor home. Every waiver is written into the page's own stylesheet with its reason. Orb keeps the look it had before that linter arrived.
 
@@ -87,7 +87,9 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 | `horizon` | Custom | The career is a route along a planet's rim, and daylight opens out of the horizon on scroll | Night navy, then daylight |
 | `marble` | Custom | A slow sheet of marbled colour sweeps in from the top right behind a very large name | White |
 | `datum` | Custom | The owner's name sits on its own font metric hairlines with real-value tags, beside a sticky spec panel and a ruled ledger, with a proof-red decision slab below | Light paper |
-| `line` | Custom | A sticky scroll-driven hall picture with step plates, a gate that opens as you scroll on, draft controls, work, decision, career and contact | Warm paper |
+| `studio` | Custom | A dark studio room: the scroll walks a camera from the owner's desk drawing to a wall terminal that types, past seven pinned sheets that come forward one at a time, and back to the desk | Near-black room, lit sheets |
+| `threshold` | Custom | A red door stands alone on still water; the scroll walks through it into a desert, a snowfield, a meadow and a night, with the work standing beside the path, and the last door leads back to the water | Five landscapes, then deep violet |
+| `line` | Custom | The scroll walks a camera along one conveyor hall, through five stations and a gate; below it a belt seen from above carries one numbered parcel for each project | Warm paper, one green slab |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

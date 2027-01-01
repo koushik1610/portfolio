@@ -53,6 +53,8 @@ const HEROES: Record<ThemeSlug, ComponentType> = {
   horizon: dynamic(() => loadTheme("horizon").catch(missing), { ssr: false, loading: Placeholder }),
   marble: dynamic(() => loadTheme("marble").catch(missing), { ssr: false, loading: Placeholder }),
   datum: dynamic(() => loadTheme("datum").catch(missing), { ssr: false, loading: Placeholder }),
+  studio: dynamic(() => loadTheme("studio").catch(missing), { ssr: false, loading: Placeholder }),
+  threshold: dynamic(() => loadTheme("threshold").catch(missing), { ssr: false, loading: Placeholder }),
   line: dynamic(() => loadTheme("line").catch(missing), { ssr: false, loading: Placeholder }),
 };
 
