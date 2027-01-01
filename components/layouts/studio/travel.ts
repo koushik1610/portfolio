@@ -331,8 +331,8 @@ export const forwardRect = (shape: Shape, i: number, vw: number, vh: number, uni
   };
 
   const prefX = (u.x0 + u.x1) / 2 - w / 2;
-  /* A turned sheet needs a little air at the edge of a phone. */
-  const air = shape === "phone" ? Math.min(12, Math.max(0, vw - w) / 2) : 0;
+  /* A turned sheet needs a little air at the edge of a small screen. */
+  const air = shape !== "wide" ? Math.min(12, Math.max(0, vw - w) / 2) : 0;
   const x = clamp(place(prefX, u.x1 - w, u.x0, 0, Math.max(0, vw - w)), air, Math.max(air, vw - w - air));
   const prefY = shape === "phone"
     ? vh * (0.47 + (i % 3 - 1) * 0.015) - h / 2

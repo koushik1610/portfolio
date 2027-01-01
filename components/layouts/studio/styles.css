@@ -99,9 +99,9 @@
 /* Terminal */
 [data-theme="studio"] .st-term { position: absolute; top: 0; left: 0; transform-origin: 0 0; overflow: hidden; font-family: var(--font-mono); font-weight: 500; }
 [data-theme="studio"] .st-term p { white-space: pre-wrap; }
-[data-theme="studio"] .st-term__first { position: absolute; inset: 0; padding: 50px 56px; font-size: 32px; line-height: 50px; }
-[data-theme="studio"] .st-term__first span { display: inline-block; white-space: pre; }
-[data-theme="studio"] .st-term__first .is-gap { height: 0.8em; line-height: 0.8em; }
+[data-theme="studio"] .st-term .st-term__first { position: absolute; inset: 0; padding: 50px 56px; font-size: 32px; line-height: 50px; }
+[data-theme="studio"] .st-term .st-term__first span { display: inline-block; white-space: pre; }
+[data-theme="studio"] .st-term .st-term__first .is-gap { height: 0.8em; line-height: 0.8em; }
 [data-theme="studio"] .st-term__log { position: absolute; inset: 40px 56px; overflow: hidden; font-size: 23px; line-height: 1.5; }
 [data-theme="studio"] .is-cmd, [data-theme="studio"] .is-cream { color: var(--color-term-cream); }
 [data-theme="studio"] .is-out { color: var(--color-term-green); }
@@ -111,8 +111,8 @@
 [data-theme="studio"] .st-log .is-label { margin-top: 0.7em; }
 [data-theme="studio"] .st-log__role + .st-log__role { margin-top: 0.6em; }
 
-[data-theme="studio"] [data-kind="phone"] .st-term__first { padding: 14px 36px; font-size: 20.5px; line-height: 27.5px; letter-spacing: -0.01em; }
-[data-theme="studio"] [data-kind="phone"] .st-term__first .is-gap { height: 20px; line-height: 20px; }
+[data-theme="studio"] [data-kind="phone"] .st-term .st-term__first { padding: 14px 36px; font-size: 20.5px; line-height: 27.5px; letter-spacing: -0.01em; }
+[data-theme="studio"] [data-kind="phone"] .st-term .st-term__first .is-gap { height: 20px; line-height: 20px; }
 [data-theme="studio"] [data-kind="phone"] .st-term__log { inset: 12px 36px; font-size: 20.5px; line-height: 1.35; }
 [data-theme="studio"] [data-shape="short"] .st-term__log { font-size: 28px; }
 
@@ -203,6 +203,7 @@
 [data-theme="studio"] .st-flat--open .st-words { padding-top: var(--space-lg); }
 [data-theme="studio"] .st-screen { padding: clamp(20px, 3vw, 44px); background: var(--color-term-bg); border: 1px solid var(--color-rule); font-family: var(--font-mono); font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); line-height: 1.55; overflow-wrap: anywhere; }
 [data-theme="studio"] .st-wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-lg); margin-top: var(--space-lg); }
+[data-theme="studio"] .st-page:last-child { grid-column: 1 / -1; }
 [data-theme="studio"] .st-page { background: var(--color-sheet); color: var(--color-sheet-ink); }
 [data-theme="studio"] .st-page .st-sheet__in { padding: var(--space-lg); gap: var(--space-sm); }
 [data-theme="studio"] .st-page .st-sheet__fig strong { font-size: 72px; }
@@ -228,8 +229,8 @@
   [data-theme="studio"] .st-words p { max-width: 36ch; margin: var(--space-2xs) 0 var(--space-sm); font-size: 1.125rem; }
 }
 @media (max-height: 559px) and (min-aspect-ratio: 23/20) {
-  [data-theme="studio"] h1 span { font-size: 3.25rem; }
-  [data-theme="studio"] h1 span + span { font-size: 2rem; }
+  [data-theme="studio"] h1 { display: flex; column-gap: 0.18em; }
+  [data-theme="studio"] h1 span, [data-theme="studio"] h1 span + span { font-size: 2.5rem; line-height: 1; }
   [data-theme="studio"] .st-words { padding-bottom: 14px; }
   [data-theme="studio"] .st-words p { margin: 4px 0 8px; max-width: 40ch; font-size: 1.0625rem; }
 }
