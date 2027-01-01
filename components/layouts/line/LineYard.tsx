@@ -17,33 +17,14 @@ import { CtaRow } from "@/components/layouts/_shared/ThemePrimitives";
 import { AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* The page below the hall: the same belt, seen from above. A belt and the
-   parcels on it are one surface, so they always move by the same distance.
-   Every position is a function of the scroll position. Nothing runs on a timer,
-   and scrolling back gives the same picture. */
+/* The page below the hall: Work, Decision, Career, and Contact. Every picture
+   in Work sits in a fixed frame and shifts as a function of its place on the
+   screen, with its text moving 24 px against it. Nothing runs on a timer, and
+   scrolling back gives the same position. */
 
 const DECISION = decisionById("d-12");
 
-/* The belt runs this much faster than the page, so a parcel meets its text at
-   the centre of the screen. */
-const BELT_LEAD = 0.35;
-/* The belt picture is 720 by 3456 and repeats along its length. */
-const BELT_RATIO = 3456 / 720;
-
-/* How far each parcel was turned on the belt, so its paper label lies square
-   on the box. */
-const PARCEL_TURN = [-3, 7, -2, -5, 3, -9, 2];
-
-/* Three files become one: where each small box starts on the belt, and where it
-   lies in the crate. Distances are in belt widths. */
-const MERGE = [
-  { parcel: 5, start: -0.45, x: 0.19, y: -0.27 },
-  { parcel: 1, start: -1.15, x: -0.18, y: -0.24 },
-  { parcel: 3, start: -1.85, x: 0.02, y: 0.27 },
-];
-const MERGE_DROP = 0.55;
-
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 /* A role's row is as tall as the time it covers. */
 function yearsIn(p: string): number {
@@ -57,21 +38,14 @@ function yearsIn(p: string): number {
   return a !== null && b !== null ? Math.round((b - a) * 10) / 10 : 0;
 }
 
-function Parcel({ n, className }: { n: number; className?: string }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      className={className}
-      src={`/line/yard/parcel-${n}.webp`}
-      srcSet={`/line/yard/parcel-${n}-s.webp 560w, /line/yard/parcel-${n}.webp 1320w`}
-      sizes="(max-width: 767px) 190px, 690px"
-      width={1320}
-      height={1320}
-      alt=""
-      loading="lazy"
-      decoding="async"
-    />
-  );
+function workItemClass(index: number): string {
+  if (index === 0) return "ln-job ln-job--lead";
+  if (index === 1) return "ln-job ln-job--pair-a";
+  if (index === 2) return "ln-job ln-job--pair-b ln-job--offset";
+  if (index === 3) return "ln-job ln-job--split";
+  if (index === 4) return "ln-job ln-job--pair-c ln-job--offset";
+  if (index === 5) return "ln-job ln-job--pair-d";
+  return "ln-job ln-job--tail";
 }
 
 export function LineYard({ enhanced }: { enhanced: boolean }) {
@@ -80,120 +54,89 @@ export function LineYard({ enhanced }: { enhanced: boolean }) {
   useEffect(() => {
     const root = rootRef.current;
     if (!enhanced || !root) return;
-    const one = (s: string) => root.querySelector<HTMLElement>(s)!;
-    const work = one(".ln-work");
-    const lane = one(".ln-work__window");
-    const laneBelt = one(".ln-work__surface");
-    const jobs = Array.from(root.querySelectorAll<HTMLElement>(".ln-job")).map((row) => ({
-      row,
-      parcel: row.querySelector<HTMLElement>(".ln-job__parcel")!,
-    }));
-    const merge = one(".ln-merge");
-    const mergeLane = one(".ln-merge__lane");
-    const mergeBelt = one(".ln-merge__surface");
-    const mergeBoxes = Array.from(root.querySelectorAll<HTMLElement>(".ln-merge__box"));
-    const last = one(".ln-last");
-    const lastBelt = one(".ln-last__surface");
-    const lastBox = one(".ln-last__box");
+
+    const items = Array.from(root.querySelectorAll<HTMLElement>(".ln-job")).flatMap((job) => {
+      const frame = job.querySelector<HTMLElement>(".ln-work__frame");
+      const img = job.querySelector<HTMLImageElement>(".ln-work__img");
+      const body = job.querySelector<HTMLElement>(".ln-work__body");
+      if (!frame || !img || !body) return [];
+      return [{ frame, img, body }];
+    });
+
+    if (items.length === 0) return;
+
     let raf = 0;
-
-    const wrap = (n: number, size: number) => ((n % size) + size) % size;
-
     const apply = () => {
       raf = 0;
-      const vh = window.innerHeight;
-      const near = (r: DOMRect) => r.bottom > -vh && r.top < 2 * vh;
-
-      const workRect = work.getBoundingClientRect();
-      if (near(workRect)) {
-        const rows = jobs.map((j) => j.row.getBoundingClientRect());
-        const windowTop = lane.getBoundingClientRect().top;
-        const tile = lane.clientWidth * BELT_RATIO;
-        /* A point of the belt is on screen at 1.35 x its page position. The
-           window itself is pinned, so its own position is taken off. */
-        const belt = workRect.top * (1 + BELT_LEAD) - windowTop;
-        laneBelt.style.transform = `translate3d(0, ${(wrap(belt, tile) - tile).toFixed(2)}px, 0)`;
-        rows.forEach((r, i) => {
-          const shift = (r.top + r.height / 2 - vh / 2) * BELT_LEAD;
-          jobs[i].parcel.style.transform = `translate3d(-50%, calc(-50% + ${shift.toFixed(2)}px), 0)`;
-        });
-      }
-
-      const mergeRect = merge.getBoundingClientRect();
-      if (near(mergeRect)) {
-        const w = mergeLane.clientHeight;
-        const end = mergeLane.clientWidth;
-        const centre = mergeRect.top + mergeRect.height / 2;
-        const t = clamp01((vh * 0.98 - centre) / (vh * 0.62));
-        /* The last box has to run the whole belt and then drop. */
-        const run = end - MERGE[MERGE.length - 1].start * w + MERGE_DROP * w;
-        const moved = t * run;
-        const tile = w * BELT_RATIO;
-        mergeBelt.style.transform = `translate3d(${(wrap(moved, tile) - tile).toFixed(2)}px, 0, 0)`;
-        mergeBoxes.forEach((box, i) => {
-          const m = MERGE[i];
-          const x = m.start * w + moved;
-          const edge = end - 0.16 * w;
-          const d = clamp01((x - edge) / (MERGE_DROP * w));
-          const crate = end + 0.42 * w;
-          const left = x < edge ? x : edge + (crate + m.x * w - edge) * d;
-          const top = m.y * w * d;
-          box.style.transform = `translate3d(calc(-50% + ${left.toFixed(2)}px), calc(-50% + ${top.toFixed(2)}px), 0) scale(${(1 - 0.24 * d).toFixed(4)})`;
-        });
-      }
-
-      const lastRect = last.getBoundingClientRect();
-      if (near(lastRect)) {
-        const w = last.clientHeight;
-        const pageLeft = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
-        /* At the end of the page the last box stands at two thirds. */
-        const x = last.clientWidth * 0.66 - pageLeft * 0.9;
-        const tile = w * BELT_RATIO;
-        lastBelt.style.transform = `translate3d(${(wrap(x, tile) - tile).toFixed(2)}px, 0, 0)`;
-        lastBox.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), -50%, 0)`;
+      const vh = window.innerHeight || 1;
+      for (const { frame, img, body } of items) {
+        const r = frame.getBoundingClientRect();
+        const center = r.top + r.height / 2;
+        const t = clamp((center - vh / 2) / (vh / 2 + r.height / 2), -1, 1);
+        const imgShift = -t * r.height * 0.055;
+        const textShift = t * 12;
+        img.style.transform = `translate3d(0, ${imgShift.toFixed(2)}px, 0)`;
+        body.style.transform = `translate3d(0, ${textShift.toFixed(2)}px, 0)`;
       }
     };
 
     const schedule = () => { if (!raf) raf = requestAnimationFrame(apply); };
-    const ro = new ResizeObserver(schedule);
-    ro.observe(root);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    if (ro) ro.observe(root);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     apply();
+
     return () => {
       if (raf) cancelAnimationFrame(raf);
-      ro.disconnect();
+      if (ro) ro.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      for (const { img, body } of items) {
+        img.style.transform = "";
+        body.style.transform = "";
+      }
     };
   }, [enhanced]);
 
   return (
     <div className="ln-yard" ref={rootRef}>
       <section id="line-work" className="ln-work" aria-labelledby="line-work-h">
-        <div className="ln-work__lane" aria-hidden="true">
-          <div className="ln-work__window"><div className="ln-work__surface" /></div>
+        <div className="ln-inner">
+          <div className="ln-work__head"><h2 id="line-work-h">Work</h2></div>
+          <ol className="ln-work__list">
+            {PROJECTS.map((p, i) => {
+              const hasPicture = i < 6;
+              return (
+                <li key={p.id} className={workItemClass(i)}>
+                  {hasPicture ? (
+                    <div className="ln-work__frame">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        className="ln-work__img"
+                        src={`/line/work/${p.id}.webp`}
+                        width={2000}
+                        height={1250}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  ) : null}
+                  <div className="ln-work__body">
+                    <h3>{p.name}</h3>
+                    <div className="ln-work__copy">
+                      {p.stat ? <p className="ln-job__stat"><strong>{p.stat.value}</strong> {p.statLabel ?? p.stat.label}</p> : null}
+                      <p>{p.prose.medium}</p>
+                      {p.caveat ? <p className="ln-job__caveat">{p.caveat}</p> : null}
+                      <p className="ln-job__meta"><span>{STATUS_LABEL[p.status]}</span><span>{p.stack.join(", ")}</span></p>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
         </div>
-        <div className="ln-work__head"><h2 id="line-work-h">Work</h2></div>
-        <ol className="ln-work__list">
-          {PROJECTS.map((p, i) => (
-            <li key={p.id} className="ln-job">
-              <div className="ln-job__parcel" aria-hidden="true">
-                <Parcel n={i} />
-                <span className={`ln-label${p.stat ? "" : " ln-label--name"}`} style={{ "--ln-turn": `${PARCEL_TURN[i]}deg` } as CSSProperties}>
-                  {p.stat ? p.stat.value : p.shortName}
-                </span>
-              </div>
-              <div className="ln-job__text">
-                <h3>{p.name}</h3>
-                {p.stat ? <p className="ln-job__stat"><strong>{p.stat.value}</strong> {p.statLabel ?? p.stat.label}</p> : null}
-                <p>{p.prose.medium}</p>
-                {p.caveat ? <p className="ln-job__caveat">{p.caveat}</p> : null}
-                <p className="ln-job__meta"><span>{STATUS_LABEL[p.status]}</span><span>{p.stack.join(", ")}</span></p>
-              </div>
-            </li>
-          ))}
-        </ol>
       </section>
 
       <section id="line-decision" className="ln-decision" aria-labelledby="line-decision-h">
@@ -203,11 +146,6 @@ export function LineYard({ enhanced }: { enhanced: boolean }) {
             <h3>{DECISION.title}</h3>
             <p>{DECISION.problem}</p>
           </div>
-        </div>
-        <div className="ln-merge" aria-hidden="true">
-          <div className="ln-merge__lane"><div className="ln-merge__surface ln-belt-across" /></div>
-          <Parcel n={4} className="ln-merge__crate" />
-          {MERGE.map((m) => <div key={m.parcel} className="ln-merge__box"><Parcel n={m.parcel} /></div>)}
         </div>
         <div className="ln-inner ln-decision__sides">
           <div className="ln-decision__no">
@@ -257,10 +195,6 @@ export function LineYard({ enhanced }: { enhanced: boolean }) {
             </ul>
             <AskAI id="line-ask" />
           </div>
-        </div>
-        <div className="ln-last" aria-hidden="true">
-          <div className="ln-last__surface ln-belt-across" />
-          <div className="ln-last__box"><Parcel n={6} /></div>
         </div>
         <p className="ln-inner ln-colophon">{IDENTITY.name}, {CONTENT_REVISION.label}</p>
       </section>
