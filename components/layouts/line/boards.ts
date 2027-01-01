@@ -132,3 +132,32 @@ export function boardMatrix3d(
   ];
   return `matrix3d(${m.map((v) => v.toFixed(8)).join(",")})`;
 }
+
+const PHONE_BANDS: ReadonlyArray<readonly [number, number]> = [
+  [42, 66],   // bulletins (at 36) -> triage (at 72)
+  [78, 102],  // triage (at 72) -> analysis (at 108)
+  [114, 138], // analysis (at 108) -> human-review (at 144..168)
+  [174, 198], // human-review -> draft (at 204)
+];
+
+function smoothstep01(t: number): number {
+  const c = Math.min(1, Math.max(0, t));
+  return c * c * (3 - 2 * c);
+}
+
+/** Continuous cell index in [0, 4] for the portrait phone text strip as a
+ *  function of the phone frame in [0, 204]. */
+export function phoneStripIndex(frame: number): number {
+  let pos = 0;
+  for (const [start, end] of PHONE_BANDS) {
+    if (frame <= start) break;
+    if (frame >= end) {
+      pos += 1;
+    } else {
+      pos += smoothstep01((frame - start) / (end - start));
+      break;
+    }
+  }
+  return pos;
+}
+

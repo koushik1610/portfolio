@@ -9,6 +9,7 @@ import {
   boardMatrix3d,
   boardOpacity,
   coverPoint,
+  phoneStripIndex,
   type BoardsData,
 } from "./boards";
 import { IDENTITY, PIPELINE_STAGES } from "@/lib/profile";
@@ -104,16 +105,6 @@ const MAX_DECODED = 12;
 
 const PHONE_MEDIA = "(max-width: 767px) and (orientation: portrait)";
 
-type CardId = "bulletins" | "triage" | "analysis" | "human-review" | "draft";
-
-function cardForPhone(frame: number): CardId {
-  if (frame <= 52) return "bulletins";
-  if (frame <= 88) return "triage";
-  if (frame <= 124) return "analysis";
-  if (frame <= 176) return "human-review";
-  return "draft";
-}
-
 function pad(n: number) { return String(n).padStart(3, "0"); }
 function saveDataOn() { if (typeof navigator === "undefined") return false; const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection; return !!c?.saveData; }
 function drawCover(ctx: CanvasRenderingContext2D, img: ImageBitmap, w: number, h: number) {
@@ -196,6 +187,7 @@ export default function LineHero() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const viewRef = useRef<HTMLDivElement | null>(null);
   const boardsRef = useRef<HTMLDivElement | null>(null);
+  const stripRef = useRef<HTMLDivElement | null>(null);
 
   /* Before the first paint, so the still version never shows and then jumps. */
   useLayoutEffect(() => {
@@ -270,6 +262,12 @@ export default function LineHero() {
       });
     };
 
+    const syncStrip = (drawnFrame: number) => {
+      if (!phoneSet || !stripRef.current) return;
+      const idx = phoneStripIndex(drawnFrame);
+      stripRef.current.style.transform = `translate3d(0, ${(-idx * 100).toFixed(4)}%, 0)`;
+    };
+
     /* Downloaded compressed WebP blobs. Decoded bitmaps are limited to the
        window around the current position and closed when they leave it. */
     const blobs = new Map<number, Blob>();
@@ -325,6 +323,7 @@ export default function LineHero() {
       if (!bmp) {
         /* Still frame 0 is showing until the first bitmap decodes. */
         syncBoards(0);
+        syncStrip(0);
         return;
       }
       if (sizeDirty) { sizeCanvas(); sizeDirty = false; }
@@ -333,6 +332,7 @@ export default function LineHero() {
       stage.dataset.drawn = String(near);
       lastDrawn = near;
       syncBoards(near);
+      syncStrip(near);
     };
 
     /* Frames near the current position go to the front of the queue. */
@@ -446,12 +446,6 @@ export default function LineHero() {
 
       const frame = Math.round(p * frameMax);
       if (stage.dataset.state !== String(frame)) stage.dataset.state = String(frame);
-      if (phoneSet) {
-        const card = cardForPhone(frame);
-        if (stage.dataset.card !== card) stage.dataset.card = card;
-      } else if (stage.dataset.card) {
-        delete stage.dataset.card;
-      }
 
       requestWindow(frame);
       if (forceDraw || lastDrawn !== frame) {
@@ -566,7 +560,15 @@ export default function LineHero() {
               </div>
               {phoneSet ? (
                 <div className="ln-stage__cards">
-                  {STATIONS.map((s, i) => <StationCard key={s.id} station={s} index={i} active={false} />)}
+                  <div className="ln-strip" ref={stripRef}>
+                    {STATIONS.map((s) => (
+                      <div key={s.id} className="ln-strip__cell" data-card={s.id}>
+                        <p className="ln-plate__name">{s.name}</p>
+                        <p className="ln-plate__title">{s.title}</p>
+                        <p className="ln-plate__text">{s.text}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ) : null}
             </div>

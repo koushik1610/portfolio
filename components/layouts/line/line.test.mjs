@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { THEME_SLUGS, RETIRED_SLUGS } from "../../../lib/themes.ts";
-import { BOARD_DIMENSIONS, boardMatrix3d, boardOpacity, coverPoint } from "./boards.ts";
+import { BOARD_DIMENSIONS, boardMatrix3d, boardOpacity, coverPoint, phoneStripIndex } from "./boards.ts";
 
 assert.ok(THEME_SLUGS.includes("line"), "line is a live theme slug");
 assert.ok(!RETIRED_SLUGS.includes("line"), "line is not retired");
@@ -44,4 +44,13 @@ assert.ok(m && m.startsWith("matrix3d("), "boardMatrix3d returns a valid CSS mat
 assert.equal(boardOpacity(boards.frames, 0, 0, 1440, 900), 1, "bulletins starts at full opacity on frame 0");
 assert.equal(boardOpacity(boards.frames, 4, 244, 1440, 900), 1, "draft ends at full opacity on frame 244");
 assert.equal(boardOpacity(boards.frames, 2, 136, 1440, 900), 0, "analysis is hidden when seen < 0.98");
+/* Phone strip rests at 0, 1, 2, 3, 4 on stations and moves monotonically between them. */
+assert.equal(phoneStripIndex(0), 0);
+assert.equal(phoneStripIndex(36), 0);
+assert.equal(phoneStripIndex(72), 1);
+assert.equal(phoneStripIndex(108), 2);
+assert.equal(phoneStripIndex(144), 3);
+assert.equal(phoneStripIndex(168), 3);
+assert.equal(phoneStripIndex(204), 4);
+assert.ok(phoneStripIndex(54) > 0 && phoneStripIndex(54) < 1, "strip moves between stations");
 console.log("line: registration, tokens, frames, boards and stage length pass");
