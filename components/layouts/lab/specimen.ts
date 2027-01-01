@@ -35,7 +35,15 @@ export interface Specimen {
 
 /* Smooth 3D value noise and a three-octave sum. Built in JS once, at load. */
 const fract = (x: number) => x - Math.floor(x);
-const hash = (x: number, y: number, z: number) => fract(Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453);
+/* Each corner of the noise grid is worked out once. The cloud asks for the same
+   few thousand corners millions of times. Corners lie within 32 of the origin. */
+const SPAN = 64;
+const corners = new Float64Array(SPAN ** 3).fill(-1);
+const hash = (x: number, y: number, z: number) => {
+  const at = ((x + SPAN / 2) * SPAN + y + SPAN / 2) * SPAN + z + SPAN / 2;
+  if (corners[at] < 0) corners[at] = fract(Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453);
+  return corners[at];
+};
 const smooth = (t: number) => t * t * (3 - 2 * t);
 function noise(x: number, y: number, z: number): number {
   const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
@@ -141,13 +149,13 @@ const VERT = /* glsl */ `
     /* Depth: points on the near side of the shell are larger and brighter,
        points behind it smaller and dimmer, so the cloud has volume. */
     float near = clamp((uDist + 1.3 - away) / 2.6, 0.0, 1.0);
-    float grow = pow(uFar / safe, 0.42);
-    float shellSize = uGrain * aSeed.x * mix(0.55, 1.45, near) * min(grow, 2.4);
+    float grow = pow(uFar / safe, 0.4);
+    float shellSize = uGrain * aSeed.x * mix(0.55, 1.45, near) * min(grow, 2.0);
     /* Rim light: the skin glows where it turns away from the eye, so the
        shell reads as a hollow form rather than a cloud. */
     vec3 n = normalize(normalMatrix * normalize(position));
     float rim = pow(1.0 - abs(dot(n, normalize(-mv.xyz))), 2.2);
-    float shellBright = aSeed.z * (0.65 + 1.8 * rim) * mix(0.35, 1.35, near) * uLight;
+    float shellBright = pow(aSeed.z, 1.5) * (0.6 + 0.6 * rim) * mix(0.35, 1.15, near) * uLight;
     /* A point about to pass the eye fades out instead of filling the screen. */
     shellBright *= smoothstep(0.16, 0.5, away);
 
@@ -164,7 +172,7 @@ const VERT = /* glsl */ `
       at = mix(shell, home, held) + vec2(cos(turn), sin(turn)) * sin(held * 3.1416) * 0.09;
     }
     gl_Position = vec4(at, 0.0, 1.0);
-    gl_PointSize = mix(shellSize, 1.7, held) * uDpr;
+    gl_PointSize = mix(shellSize, 1.25, held) * uDpr;
     vBright = mix(shellBright, 0.62 + aSeed.x * 0.3, held);
     /* Behind words the points all but go out, with a soft edge, so the text
        keeps its contrast wherever the shell is. */
