@@ -280,7 +280,7 @@
    scroll target inside the walk. */
 [data-theme="line"] .ln-stage__steps {
   position: relative;
-  height: 1240svh;
+  height: 640svh;
   margin-top: -100svh;
 }
 

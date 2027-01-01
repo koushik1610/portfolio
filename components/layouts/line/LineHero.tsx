@@ -69,9 +69,13 @@ const GATE_STATION = {
 const WALK_STATES = 72;
 const GATE_FRAMES = 25;
 const STATE_MAX = WALK_STATES + GATE_FRAMES - 1;
-const SCENE_SPLIT = 0.86;
-const STEPS_SVH = 1240;
+const SCENE_SPLIT = 0.82;
+const STEPS_SVH = 640;
 const TRAVEL_SVH = STEPS_SVH - 100;
+/* Decode only the frames around the current position, and keep the downloaded
+   WebP bytes compressed in memory. */
+const DECODE_HALF_WINDOW = 8;
+const MAX_DECODED = 20;
 const GATE_LIFT_STATE = WALK_STATES + GATE_LIFT_FRAME;
 
 /* Nav anchors point at scroll positions inside the pinned travel. */
@@ -97,7 +101,6 @@ function drawCover(ctx: CanvasRenderingContext2D, img: ImageBitmap, w: number, h
   const scale = Math.max(w / iw, h / ih);
   const sw = w / scale, sh = h / scale;
   const sx = (iw - sw) / 2, sy = (ih - sh) / 2;
-  ctx.clearRect(0, 0, w, h);
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
 }
 
@@ -207,16 +210,38 @@ export default function LineHero() {
     let raf = 0;
     let sizeDirty = true;
     let forceDraw = false;
-    let lastDrawn = -2;
+    let lastDrawn = Number.NaN;
     let lastState = -1;
     let lastScroll = Number.NaN;
     const kind = isPhoneSet() ? "phone" : "wide";
 
+    /* Downloaded compressed WebP blobs. Decoded bitmaps are limited to the
+       window around the current position and closed when they leave it. */
+    const blobs = new Map<number, Blob>();
+    const blobLoading = new Set<number>();
+    const blobQueue: number[] = [];
+    let blobInflight = 0;
+
     const bitmaps = new Map<number, ImageBitmap>();
-    const loading = new Set<number>();
-    const queue: number[] = [];
-    const queued = new Set<number>();
-    let inflight = 0;
+    const decoding = new Set<number>();
+    let decodeInflight = 0;
+    let peakDecoded = 0;
+    let center = Number.NaN;
+
+    const syncDecoded = () => {
+      if (bitmaps.size > peakDecoded) peakDecoded = bitmaps.size;
+      stage.dataset.decoded = String(bitmaps.size);
+      stage.dataset.decodedPeak = String(peakDecoded);
+    };
+
+    const frameUrl = (n: number) => n < WALK_STATES
+      ? `/line/walk-${kind}/${pad(n)}.webp`
+      : `/line/gate-${kind}/${pad(n - WALK_STATES)}.webp`;
+
+    const windowOf = (c: number) => ({
+      lo: Math.max(0, Math.floor(c) - DECODE_HALF_WINDOW),
+      hi: Math.min(STATE_MAX, Math.ceil(c) + DECODE_HALF_WINDOW),
+    });
 
     const sizeCanvas = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -241,49 +266,129 @@ export default function LineHero() {
       return best;
     };
 
-    const drawState = (state: number) => {
+    const drawBlend = (s: number) => {
       if (sizeDirty) { sizeCanvas(); sizeDirty = false; }
-      const ready = nearestReady(state);
-      if (ready < 0) return;
-      const bmp = bitmaps.get(ready);
-      if (!bmp) return;
-      drawCover(ctx, bmp, canvas.width, canvas.height);
-      stage.dataset.ready = "true";
-      lastDrawn = ready;
-    };
-
-    const enqueue = (n: number) => {
-      if (n < 0 || n > STATE_MAX) return;
-      if (bitmaps.has(n) || loading.has(n) || queued.has(n)) return;
-      queued.add(n);
-      queue.push(n);
-    };
-
-    const pump = () => {
-      while (alive && inflight < 6 && queue.length > 0) {
-        const n = queue.shift()!;
-        queued.delete(n);
-        if (bitmaps.has(n) || loading.has(n)) continue;
-        loading.add(n);
-        inflight++;
-        const url = n < WALK_STATES
-          ? `/line/walk-${kind}/${pad(n)}.webp`
-          : `/line/gate-${kind}/${pad(n - WALK_STATES)}.webp`;
-        fetch(url)
-          .then((r) => { if (!r.ok) throw new Error(`frame ${n}`); return r.blob(); })
-          .then((b) => createImageBitmap(b))
-          .then((bmp) => {
-            if (!alive) { bmp.close(); return; }
-            bitmaps.set(n, bmp);
-            loading.delete(n);
-            inflight--;
-            if (bitmaps.size >= STATE_MAX + 1) stage.dataset.loaded = "true";
-            forceDraw = true;
-            schedule();
-            pump();
-          })
-          .catch(() => { loading.delete(n); inflight--; pump(); });
+      const w = canvas.width, h = canvas.height;
+      let a = Math.max(0, Math.min(STATE_MAX, Math.floor(s)));
+      let b = Math.min(STATE_MAX, a + 1);
+      let frac = Math.min(1, Math.max(0, s - a));
+      if (s >= STATE_MAX - 1e-6) { a = STATE_MAX; b = STATE_MAX; frac = 0; }
+      const bmpA = bitmaps.get(a);
+      const bmpB = bitmaps.get(b);
+      if (bmpA && bmpB && b !== a && frac > 0.002) {
+        ctx.clearRect(0, 0, w, h);
+        drawCover(ctx, bmpA, w, h);
+        ctx.globalAlpha = frac;
+        drawCover(ctx, bmpB, w, h);
+        ctx.globalAlpha = 1;
+      } else if (bmpA) {
+        ctx.clearRect(0, 0, w, h);
+        drawCover(ctx, bmpA, w, h);
+      } else if (bmpB) {
+        ctx.clearRect(0, 0, w, h);
+        drawCover(ctx, bmpB, w, h);
+      } else {
+        const near = nearestReady(s);
+        if (near < 0) return;
+        const bmp = bitmaps.get(near);
+        if (!bmp) return;
+        ctx.clearRect(0, 0, w, h);
+        drawCover(ctx, bmp, w, h);
       }
+      stage.dataset.ready = "true";
+      lastDrawn = s;
+    };
+
+    const enqueueBlob = (n: number) => {
+      if (n < 0 || n > STATE_MAX) return;
+      if (blobs.has(n) || blobLoading.has(n) || blobQueue.includes(n)) return;
+      blobQueue.push(n);
+    };
+
+    const pumpBlobs = () => {
+      while (alive && blobInflight < 6 && blobQueue.length > 0) {
+        const n = blobQueue.shift()!;
+        if (blobs.has(n) || blobLoading.has(n)) continue;
+        blobLoading.add(n);
+        blobInflight++;
+        fetch(frameUrl(n))
+          .then((r) => { if (!r.ok) throw new Error(`frame ${n}`); return r.blob(); })
+          .then((b) => {
+            if (!alive) return;
+            blobs.set(n, b);
+            blobLoading.delete(n);
+            blobInflight--;
+            pumpBlobs();
+            pumpDecode();
+          })
+          .catch(() => {
+            blobLoading.delete(n);
+            blobInflight--;
+            pumpBlobs();
+          });
+      }
+    };
+
+    const evictOutside = (c: number) => {
+      const { lo, hi } = windowOf(c);
+      let changed = false;
+      for (const [n, bmp] of bitmaps) {
+        if (n < lo || n > hi) {
+          bmp.close();
+          bitmaps.delete(n);
+          changed = true;
+        }
+      }
+      if (changed) syncDecoded();
+    };
+
+    const pumpDecode = () => {
+      if (!alive || Number.isNaN(center)) return;
+      const { lo, hi } = windowOf(center);
+      const want: number[] = [];
+      for (let n = lo; n <= hi; n++) {
+        if (bitmaps.has(n) || decoding.has(n)) continue;
+        if (!blobs.has(n)) { enqueueBlob(n); continue; }
+        want.push(n);
+      }
+      want.sort((a, b) => Math.abs(a - center) - Math.abs(b - center));
+      for (const n of want) {
+        if (decodeInflight >= 4) break;
+        if (decoding.has(n) || bitmaps.has(n)) continue;
+        const blob = blobs.get(n);
+        if (!blob) continue;
+        decoding.add(n);
+        decodeInflight++;
+        createImageBitmap(blob)
+          .then((bmp) => {
+            decoding.delete(n);
+            decodeInflight--;
+            if (!alive) { bmp.close(); return; }
+            const { lo: curLo, hi: curHi } = windowOf(center);
+            if (n < curLo || n > curHi || bitmaps.size >= MAX_DECODED) {
+              bmp.close();
+            } else if (!bitmaps.has(n)) {
+              bitmaps.set(n, bmp);
+              syncDecoded();
+              lastScroll = Number.NaN;
+              forceDraw = true;
+              schedule();
+            }
+            pumpDecode();
+          })
+          .catch(() => {
+            decoding.delete(n);
+            decodeInflight--;
+            pumpDecode();
+          });
+      }
+    };
+
+    const requestWindow = (c: number) => {
+      const windowChanged = Number.isNaN(center) || windowOf(center).lo !== windowOf(c).lo || windowOf(center).hi !== windowOf(c).hi;
+      center = c;
+      if (windowChanged) evictOutside(c);
+      pumpDecode();
     };
 
     const apply = () => {
@@ -297,9 +402,10 @@ export default function LineHero() {
       lastScroll = p;
 
       const draft = p >= SCENE_SPLIT;
-      const state = draft
+      const sFloat = draft
         ? STATE_MAX
-        : Math.min(STATE_MAX, Math.max(0, Math.round((p / SCENE_SPLIT) * STATE_MAX)));
+        : Math.min(STATE_MAX, Math.max(0, (p / SCENE_SPLIT) * STATE_MAX));
+      const state = draft ? STATE_MAX : Math.round(sFloat);
       const scene = draft ? "draft" : state >= WALK_STATES ? "gate" : "walk";
       if (stage.dataset.scene !== scene) stage.dataset.scene = scene;
       if (lastState !== state) {
@@ -315,25 +421,39 @@ export default function LineHero() {
         setMoving(nextMoving);
       }
 
-      if (!draft) {
-        const ready = nearestReady(state);
-        if (ready >= 0 && (forceDraw || lastDrawn !== ready)) {
-          forceDraw = false;
-          drawState(state);
+      /* Draw the nearest decoded frame first on a fast jump, so the canvas
+         never goes empty while the target frames decode. */
+      const a = Math.min(STATE_MAX, Math.floor(sFloat));
+      const b = Math.min(STATE_MAX, a + 1);
+      if (!bitmaps.has(a) && !bitmaps.has(b)) {
+        const near = nearestReady(sFloat);
+        if (near >= 0) {
+          if (sizeDirty) { sizeCanvas(); sizeDirty = false; }
+          const bmp = bitmaps.get(near);
+          if (bmp) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawCover(ctx, bmp, canvas.width, canvas.height);
+            stage.dataset.ready = "true";
+          }
         }
+      }
+      requestWindow(sFloat);
+      if (forceDraw || lastDrawn !== sFloat) {
+        forceDraw = false;
+        drawBlend(sFloat);
       }
 
       const t = draft ? Math.min(1, Math.max(0, (p - SCENE_SPLIT) / (1 - SCENE_SPLIT))) : 0;
       draftScene.style.transform = `translateY(${((0.5 - t) * 3).toFixed(3)}%) scale(${(1.12 - t * 0.07).toFixed(4)})`;
     };
 
-    const schedule = () => {
+    function schedule() {
       if (!alive || raf) return;
       raf = requestAnimationFrame(apply);
-    };
+    }
 
     const onScroll = () => schedule();
-    const onResize = () => { sizeDirty = true; forceDraw = true; lastDrawn = -2; schedule(); };
+    const onResize = () => { sizeDirty = true; forceDraw = true; lastDrawn = Number.NaN; schedule(); };
 
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
     if (ro) { ro.observe(canvas); if (viewRef.current) ro.observe(viewRef.current); }
@@ -341,23 +461,18 @@ export default function LineHero() {
     window.addEventListener("resize", onResize);
 
     const priority = [0, 18, 36, 54, 71, 72, 84, 96, 63, 27, 45];
-    for (const n of priority) enqueue(n);
-    pump();
-
-    const loadRest = () => {
-      if (!alive) return;
-      const anchors = [0, 18, 36, 54, 71, 72, 84, 96];
-      const rest: number[] = [];
-      for (let i = 0; i <= STATE_MAX; i++) if (!priority.includes(i)) rest.push(i);
-      rest.sort((a, b) => {
-        const da = Math.min(...anchors.map((k) => Math.abs(k - a)));
-        const db = Math.min(...anchors.map((k) => Math.abs(k - b)));
-        return da - db || a - b;
-      });
-      for (const n of rest) enqueue(n);
-      pump();
-    };
-    loadRest();
+    const anchors = [0, 18, 36, 54, 71, 72, 84, 96];
+    for (const n of priority) enqueueBlob(n);
+    const rest: number[] = [];
+    for (let i = 0; i <= STATE_MAX; i++) if (!priority.includes(i)) rest.push(i);
+    rest.sort((a, b) => {
+      const da = Math.min(...anchors.map((k) => Math.abs(k - a)));
+      const db = Math.min(...anchors.map((k) => Math.abs(k - b)));
+      return da - db || a - b;
+    });
+    for (const n of rest) enqueueBlob(n);
+    pumpBlobs();
+    syncDecoded();
 
     apply();
 
@@ -368,6 +483,7 @@ export default function LineHero() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       for (const bmp of bitmaps.values()) bmp.close();
+      bitmaps.clear();
     };
   }, [enhanced]);
 
