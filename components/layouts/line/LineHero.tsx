@@ -170,6 +170,33 @@ function DraftCard() {
   );
 }
 
+/* The visible cards sit inside the aria-hidden picture block, so their names,
+   titles and text are exposed here once each, in the same order as the walk. */
+function CardTextList() {
+  return (
+    <div className="visually-hidden">
+      {WALK_STATIONS.map((s, i) => (
+        <div key={s.id}>
+          {i === 0 ? <p>The sequence is an illustration.</p> : null}
+          <p>{s.name}</p>
+          <p>{s.title}</p>
+          <p>{s.text}</p>
+        </div>
+      ))}
+      <div>
+        <p>The gate</p>
+        <p>{GATE_STOPPED}</p>
+        <p>{GATE_MOVING}</p>
+      </div>
+      <div>
+        <p>{DRAFT_STATION.name}</p>
+        <p>{DRAFT_STATION.title}</p>
+        <p>{DRAFT_STATION.text}</p>
+      </div>
+    </div>
+  );
+}
+
 function HallCopy() {
   return (
     <div className="ln-hall__copy">
@@ -538,6 +565,7 @@ export default function LineHero() {
                 <p>{DRAFT_STATION.alt}</p>
               </div>
             </div>
+            <CardTextList />
           </section>
         ) : (
           <section className="ln-stage ln-stage--static" aria-label="The hall">

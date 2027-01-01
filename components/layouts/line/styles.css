@@ -41,6 +41,7 @@
   min-height: 64px;
   padding: var(--space-xs) max(var(--gutter), calc((100% - 1296px) / 2));
   border-bottom: 1px solid var(--color-rule);
+  background: var(--color-wall);
   font-size: var(--text-small);
 }
 
@@ -94,6 +95,13 @@
   --ln-zone-w: clamp(240px, 34vw, 320px);
   position: relative;
   background: var(--color-belt);
+}
+
+/* The pinned stage starts under the 64 px bar at scroll 0, so the first card
+   fits fully in the first screen and the sticky view reaches the viewport
+   bottom as soon as it pins. */
+[data-theme="line"] .ln-stage.is-enhanced {
+  margin-top: -64px;
 }
 
 [data-theme="line"] .ln-stage__sticky {
@@ -523,7 +531,7 @@
   }
 
   [data-theme="line"] .ln-hall__copy {
-    padding-top: 16px;
+    padding-top: 72px;
   }
 
   [data-theme="line"] .ln-hall__copy .ln-inner {
