@@ -142,10 +142,6 @@
   object-position: center center;
 }
 
-[data-theme="line"] .ln-stage__open img {
-  object-position: right center;
-}
-
 [data-theme="line"] .ln-stage__canvas {
   position: absolute;
   inset: 0;
@@ -159,7 +155,56 @@
   opacity: 1;
 }
 
-/* Cards float over the picture on desktop and tablet. */
+/* Perspective boards inside the desktop hall picture. */
+[data-theme="line"] .ln-stage__boards {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-theme="line"] .ln-board {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  box-sizing: border-box;
+  padding: 40px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--color-on-dark);
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+
+[data-theme="line"] .ln-board__name {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--color-on-dark);
+}
+
+[data-theme="line"] .ln-board__title {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-on-dark);
+  text-wrap: balance;
+}
+
+[data-theme="line"] .ln-board__text {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.38;
+  color: var(--color-on-dark);
+}
+
+/* Cards float over the picture in static mode and on portrait phones. */
 [data-theme="line"] .ln-stage__cards {
   position: absolute;
   inset: 0;
@@ -188,7 +233,6 @@
 [data-theme="line"] .ln-stage[data-card="triage"] .ln-card-wrap[data-card="triage"],
 [data-theme="line"] .ln-stage[data-card="analysis"] .ln-card-wrap[data-card="analysis"],
 [data-theme="line"] .ln-stage[data-card="human-review"] .ln-card-wrap[data-card="human-review"],
-[data-theme="line"] .ln-stage[data-card="gate"] .ln-card-wrap[data-card="gate"],
 [data-theme="line"] .ln-stage[data-card="draft"] .ln-card-wrap[data-card="draft"],
 [data-theme="line"] .ln-stage--static .ln-card-wrap {
   display: flex;
@@ -199,13 +243,6 @@
   padding: 32px;
   background: var(--color-wall);
   color: var(--color-ink);
-}
-
-[data-theme="line"] .ln-plate__note {
-  margin: 0 0 12px;
-  color: var(--color-muted);
-  font-size: var(--text-small);
-  line-height: 1.5;
 }
 
 [data-theme="line"] .ln-plate__name {
@@ -230,44 +267,12 @@
   line-height: 1.5;
 }
 
-[data-theme="line"] .ln-draft__plate {
-  margin-bottom: 0;
-}
-
-[data-theme="line"] .ln-gate__plate {
-  width: min(520px, calc(100vw - 40px));
-  padding: 32px;
-  background: var(--color-wall);
-  color: var(--color-ink);
-}
-
-[data-theme="line"] .ln-gate__headline {
-  max-width: 100%;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 48px;
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: var(--tracking-display);
-  color: var(--color-ink);
-  display: grid;
-}
-
-[data-theme="line"] .ln-gate__headline-sizer,
-[data-theme="line"] .ln-gate__headline-live {
-  grid-area: 1 / 1;
-}
-
-[data-theme="line"] .ln-gate__headline-sizer {
-  visibility: hidden;
-}
-
 /* The pinned travel. The steps layer sits over the sticky picture: the hall
    copy scrolls away at the start, and two invisible anchors give the nav a
    scroll target inside the walk. */
 [data-theme="line"] .ln-stage__steps {
   position: relative;
-  height: 570svh;
+  height: 690svh;
   margin-top: -100svh;
 }
 
@@ -320,6 +325,13 @@
   line-height: 1.5;
 }
 
+[data-theme="line"] .ln-hall__note {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
 /* On phones and tablets the copy sits over lamps and roof beams. A wash of the
    paper colour keeps every line above 4.5 to 1. It scrolls with the copy. */
 @media (max-width: 1023px) {
@@ -351,8 +363,8 @@
 /* Phone held upright: a fixed card zone below the picture, so no card can
    cover the chute, press, gate arm or crate. */
 @media (max-width: 767px) and (orientation: portrait) {
-  [data-theme="line"] .ln-stage__open img {
-    object-position: center center;
+  [data-theme="line"] .ln-stage__steps {
+    height: 570svh;
   }
 
   [data-theme="line"] .ln-stage__sticky,
@@ -392,8 +404,7 @@
     justify-content: stretch;
   }
 
-  [data-theme="line"] .ln-plate,
-  [data-theme="line"] .ln-gate__plate {
+  [data-theme="line"] .ln-plate {
     width: 100%;
     height: 100%;
     padding: 12px 20px;
@@ -402,12 +413,6 @@
     justify-content: center;
   }
 
-  [data-theme="line"] .ln-plate__note {
-    margin: 0 0 3px;
-    font-size: 13px;
-    line-height: 1.3;
-  }
-
   [data-theme="line"] .ln-plate__name {
     margin: 0 0 3px;
     font-size: 14px;
@@ -423,113 +428,32 @@
   [data-theme="line"] .ln-plate__text {
     font-size: 15px;
     line-height: 1.4;
-  }
-
-  [data-theme="line"] .ln-gate__headline {
-    font-size: 30px;
-    line-height: 1.1;
   }
 }
 
-/* Phone held sideways: the picture sits on the left and the same fixed card
-   zone on the right. */
+/* Landscape phones keep the desktop hall picture and boards; tighten the
+   opening copy so it clears the first board on short viewports. */
 @media (orientation: landscape) and (max-height: 500px) {
-  [data-theme="line"] .ln-stage__sticky,
-  [data-theme="line"] .ln-stage__step--card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--ln-zone-w);
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  [data-theme="line"] .ln-stage__sticky .ln-stage__view,
-  [data-theme="line"] .ln-stage__step--card .ln-stage__view {
-    position: relative;
-    inset: auto;
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  [data-theme="line"] .ln-stage__sticky .ln-stage__cards,
-  [data-theme="line"] .ln-stage__step--card .ln-stage__cards {
-    position: relative;
-    inset: auto;
-    grid-column: 2;
-    grid-row: 1;
-    background: var(--color-wall);
-    border-left: 1px solid var(--color-rule);
-  }
-
-  [data-theme="line"] .ln-card-wrap {
-    position: absolute;
-    inset: 0;
-    padding: 0;
-    align-items: stretch;
-  }
-
-  [data-theme="line"] .ln-card-wrap.is-left,
-  [data-theme="line"] .ln-card-wrap.is-right {
-    justify-content: stretch;
-  }
-
-  [data-theme="line"] .ln-plate,
-  [data-theme="line"] .ln-gate__plate {
-    width: 100%;
-    height: 100%;
-    padding: 16px 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  [data-theme="line"] .ln-plate__note {
-    margin: 0 0 3px;
-    font-size: 13px;
-    line-height: 1.3;
-  }
-
-  [data-theme="line"] .ln-plate__name {
-    margin: 0 0 3px;
-    font-size: 14px;
-    line-height: 1.3;
-  }
-
-  [data-theme="line"] .ln-plate__title {
-    margin: 0 0 5px;
-    font-size: 24px;
-    line-height: 1.15;
-  }
-
-  [data-theme="line"] .ln-plate__text {
-    font-size: 15px;
-    line-height: 1.4;
-  }
-
-  [data-theme="line"] .ln-gate__headline {
-    font-size: 30px;
-    line-height: 1.1;
-  }
-
   [data-theme="line"] .ln-hall__copy {
     padding-top: 72px;
   }
 
-  /* The wash stays on the picture and off the card beside it. */
-  [data-theme="line"] .ln-hall__copy::before {
-    right: var(--ln-zone-w);
-  }
-
   [data-theme="line"] .ln-hall__copy .ln-inner {
-    gap: 8px;
+    gap: 6px;
   }
 
   [data-theme="line"] .ln-hall__copy h1 {
-    font-size: 36px;
+    font-size: 34px;
   }
 
   [data-theme="line"] .ln-hall__role {
     max-width: 38ch;
-    font-size: 16px;
-    line-height: 1.4;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  [data-theme="line"] .ln-hall__note {
+    font-size: 13px;
   }
 }
 

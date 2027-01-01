@@ -2,6 +2,15 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./styles.css";
+import boardsData from "./boards.json";
+import {
+  BOARD_DIMENSIONS,
+  WIDE_FRAME_MAX,
+  boardMatrix3d,
+  boardOpacity,
+  coverPoint,
+  type BoardsData,
+} from "./boards";
 import { IDENTITY, PIPELINE_STAGES } from "@/lib/profile";
 import { SkipLink, skipTarget, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
 import { HurryPanel } from "@/components/HurryPanel";
@@ -14,8 +23,7 @@ import { LineYard } from "./LineYard";
    the pinned stage and one frame per position. Two frames are never mixed,
    because that shows double edges. Scrolling back gives the same frame. */
 
-const GATE_STOPPED = "The line has stopped.";
-const GATE_MOVING = "You kept going, so it moves.";
+const BOARDS = boardsData as unknown as BoardsData;
 
 type Station = {
   id: string;
@@ -23,64 +31,90 @@ type Station = {
   title: string;
   text: string;
   alt: string;
-  frame: number;
+  wideFrame: number;
+  phoneFrame: number;
 };
 
-const WALK_STATIONS: ReadonlyArray<Station> = [
-  { id: "bulletins", name: PIPELINE_STAGES[0].plate, title: PIPELINE_STAGES[0].title, text: PIPELINE_STAGES[0].text, alt: "Parcels arrive at the start of a conveyor belt inside an industrial hall.", frame: 36 },
-  { id: "triage", name: PIPELINE_STAGES[1].plate, title: PIPELINE_STAGES[1].title, text: PIPELINE_STAGES[1].text, alt: "Parcels move along the conveyor belt toward a sorting station.", frame: 72 },
-  { id: "analysis", name: PIPELINE_STAGES[2].plate, title: PIPELINE_STAGES[2].title, text: PIPELINE_STAGES[2].text, alt: "A labeled parcel sits at an analysis station on the conveyor belt.", frame: 108 },
-  { id: "human-review", name: PIPELINE_STAGES[3].plate, title: PIPELINE_STAGES[3].title, text: PIPELINE_STAGES[3].text, alt: "A yellow gate arm is down across a conveyor belt. A desk lamp lights a clipboard beside an empty stool.", frame: 144 },
+const STATIONS: ReadonlyArray<Station> = [
+  {
+    id: "bulletins",
+    name: PIPELINE_STAGES[0].plate,
+    title: PIPELINE_STAGES[0].title,
+    text: PIPELINE_STAGES[0].text,
+    alt: "Parcels arrive at the start of a conveyor belt inside an industrial hall.",
+    wideFrame: 46,
+    phoneFrame: 36,
+  },
+  {
+    id: "triage",
+    name: PIPELINE_STAGES[1].plate,
+    title: PIPELINE_STAGES[1].title,
+    text: PIPELINE_STAGES[1].text,
+    alt: "Parcels move along the conveyor belt toward a sorting station.",
+    wideFrame: 92,
+    phoneFrame: 72,
+  },
+  {
+    id: "analysis",
+    name: PIPELINE_STAGES[2].plate,
+    title: PIPELINE_STAGES[2].title,
+    text: PIPELINE_STAGES[2].text,
+    alt: "A labeled parcel sits at an analysis station on the conveyor belt.",
+    wideFrame: 138,
+    phoneFrame: 108,
+  },
+  {
+    id: "human-review",
+    name: PIPELINE_STAGES[3].plate,
+    title: PIPELINE_STAGES[3].title,
+    text: PIPELINE_STAGES[3].text,
+    alt: "A yellow gate arm is down across a conveyor belt. A desk lamp lights a clipboard beside an empty stool.",
+    wideFrame: 184,
+    phoneFrame: 144,
+  },
+  {
+    id: "draft",
+    name: PIPELINE_STAGES[4].plate,
+    title: PIPELINE_STAGES[4].title,
+    text: PIPELINE_STAGES[4].text,
+    alt: "A sealed crate leaves the conveyor belt at the end of the hall.",
+    wideFrame: 244,
+    phoneFrame: 204,
+  },
 ];
 
-const DRAFT_STATION = {
-  id: "draft-controls",
-  frame: 204,
-  name: PIPELINE_STAGES[4].plate,
-  title: PIPELINE_STAGES[4].title,
-  text: PIPELINE_STAGES[4].text,
-  alt: "A sealed crate leaves the conveyor belt at the end of the hall.",
-};
+const GATE_ALT = "A yellow gate arm lifts over the conveyor belt at the end of the hall.";
 
-const GATE_STATION = {
-  frame: 168,
-  alt: "A yellow gate arm lifts over the conveyor belt at the end of the hall.",
-};
+/* Desktop frames: walk 0 to 184, gate 185 to 208, last move 209 to 244.
+   Phone frames: walk 0 to 144, gate 145 to 168, last move 169 to 204. */
+const WIDE_STEPS_SVH = 690;
+const WIDE_GATE_START = 185;
+const WIDE_GATE_MID = WIDE_GATE_START + 12;
 
-/* One numbered sequence and one unbroken camera move: the walk is 0 to 144, the
-   gate 145 to 168, and the last move to the crate 169 to 204. */
-const FRAME_MAX = 204;
-const GATE_START = 145;
-/* The gate card comes in while the arm is still down. Its headline changes when
-   the arm has clearly left the belt. */
-const GATE_CARD = 138;
-const GATE_LIFT = 148;
-const STEPS_SVH = 570;
-const TRAVEL_SVH = STEPS_SVH - 100;
+const PHONE_FRAME_MAX = 204;
+const PHONE_STEPS_SVH = 570;
+const PHONE_GATE_START = 145;
+const PHONE_GATE_MID = PHONE_GATE_START + 12;
+
 /* Decode only the frames around the current position, and keep the downloaded
    WebP bytes compressed in memory. */
 /* A decoded frame is 9 to 10 MB, so 12 of them stay near 110 MB. */
 const DECODE_HALF_WINDOW = 5;
 const MAX_DECODED = 12;
 
-/* Nav anchors point at scroll positions inside the pinned travel. */
-const ANCHOR_BELT_SVH = (WALK_STATIONS[0].frame / FRAME_MAX) * TRAVEL_SVH;
-const ANCHOR_GATE_SVH = ((GATE_START + 12) / FRAME_MAX) * TRAVEL_SVH;
+const PHONE_MEDIA = "(max-width: 767px) and (orientation: portrait)";
 
-type CardId = "bulletins" | "triage" | "analysis" | "human-review" | "gate" | "draft";
+type CardId = "bulletins" | "triage" | "analysis" | "human-review" | "draft";
 
-/* A card changes halfway between two stations. */
-function cardFor(frame: number): CardId {
+function cardForPhone(frame: number): CardId {
   if (frame <= 52) return "bulletins";
   if (frame <= 88) return "triage";
   if (frame <= 124) return "analysis";
-  if (frame < GATE_CARD) return "human-review";
-  if (frame <= 176) return "gate";
+  if (frame <= 176) return "human-review";
   return "draft";
 }
 
 function pad(n: number) { return String(n).padStart(3, "0"); }
-function isPhoneSet() { if (typeof window === "undefined") return false; return window.matchMedia("(max-width: 767px) and (orientation: portrait)").matches; }
 function saveDataOn() { if (typeof navigator === "undefined") return false; const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection; return !!c?.saveData; }
 function drawCover(ctx: CanvasRenderingContext2D, img: ImageBitmap, w: number, h: number) {
   const iw = img.width, ih = img.height;
@@ -91,11 +125,25 @@ function drawCover(ctx: CanvasRenderingContext2D, img: ImageBitmap, w: number, h
 }
 
 /* One frame of the sequence as a still picture. */
-function Still({ frame, alt, loading, fetchPriority, className }: { frame: number; alt: string; loading?: "lazy" | "eager"; fetchPriority?: "high"; className: string }) {
+function Still({
+  wideFrame,
+  phoneFrame,
+  alt,
+  loading,
+  fetchPriority,
+  className,
+}: {
+  wideFrame: number;
+  phoneFrame: number;
+  alt: string;
+  loading?: "lazy" | "eager";
+  fetchPriority?: "high";
+  className: string;
+}) {
   return (
     <picture className={className}>
-      <source media="(max-width: 767px) and (orientation: portrait)" srcSet={`/line/phone/${pad(frame)}.webp`} width={1170} height={2048} />
-      <img src={`/line/wide/${pad(frame)}.webp`} width={1920} height={1200} alt={alt} loading={loading} fetchPriority={fetchPriority} decoding="async" />
+      <source media={PHONE_MEDIA} srcSet={`/line/phone/${pad(phoneFrame)}.webp`} width={1170} height={2048} />
+      <img src={`/line/wide/${pad(wideFrame)}.webp`} width={1920} height={1200} alt={alt} loading={loading} fetchPriority={fetchPriority} decoding="async" />
     </picture>
   );
 }
@@ -104,7 +152,6 @@ function StationCard({ station, index, active }: { station: Station; index: numb
   return (
     <div className={`ln-card-wrap ${index % 2 === 0 ? "is-left" : "is-right"}${active ? " is-active" : ""}`} data-card={station.id}>
       <div className="ln-plate">
-        {index === 0 ? <p className="ln-plate__note">The sequence is an illustration.</p> : null}
         <p className="ln-plate__name">{station.name}</p>
         <p className="ln-plate__title">{station.title}</p>
         <p className="ln-plate__text">{station.text}</p>
@@ -113,55 +160,18 @@ function StationCard({ station, index, active }: { station: Station; index: numb
   );
 }
 
-function GateCard({ moving }: { moving: boolean }) {
-  return (
-    <div className={`ln-card-wrap is-right${moving ? " is-moving" : ""}`} data-card="gate">
-      <div className="ln-gate__plate">
-        <h2 id="line-gate-h" className="visually-hidden">The gate</h2>
-        <p className="ln-gate__headline">
-          <span className="ln-gate__headline-sizer" aria-hidden="true">{GATE_MOVING}</span>
-          <span className="ln-gate__headline-live">{moving ? GATE_MOVING : GATE_STOPPED}</span>
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function DraftCard() {
-  return (
-    <div className="ln-card-wrap is-left" data-card="draft">
-      <div className="ln-plate ln-draft__plate">
-        <p className="ln-plate__name">{DRAFT_STATION.name}</p>
-        <p className="ln-plate__title">{DRAFT_STATION.title}</p>
-        <p className="ln-plate__text">{DRAFT_STATION.text}</p>
-      </div>
-    </div>
-  );
-}
-
-/* The visible cards sit inside the aria-hidden picture block, so their names,
-   titles and text are exposed here once each, in the same order as the walk. */
-function CardTextList() {
+/* The visible boards and cards sit inside the aria-hidden picture block, so
+   their names, titles and text are exposed here once each, in order. */
+function StageTextList() {
   return (
     <div className="visually-hidden">
-      {WALK_STATIONS.map((s, i) => (
+      {STATIONS.map((s) => (
         <div key={s.id}>
-          {i === 0 ? <p>The sequence is an illustration.</p> : null}
           <p>{s.name}</p>
           <p>{s.title}</p>
           <p>{s.text}</p>
         </div>
       ))}
-      <div>
-        <p>The gate</p>
-        <p>{GATE_STOPPED}</p>
-        <p>{GATE_MOVING}</p>
-      </div>
-      <div>
-        <p>{DRAFT_STATION.name}</p>
-        <p>{DRAFT_STATION.title}</p>
-        <p>{DRAFT_STATION.text}</p>
-      </div>
     </div>
   );
 }
@@ -172,32 +182,39 @@ function HallCopy() {
       <div className="ln-inner">
         <h1>{IDENTITY.name}</h1>
         <p className="ln-hall__role">{IDENTITY.method}</p>
+        <p className="ln-hall__note">The sequence is an illustration.</p>
       </div>
     </div>
   );
 }
 
 export default function LineHero() {
-  const [moving, setMoving] = useState(false);
   const [enhanced, setEnhanced] = useState(false);
+  const [phoneSet, setPhoneSet] = useState(false);
 
   const stageRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const viewRef = useRef<HTMLDivElement | null>(null);
-  const movingRef = useRef(false);
+  const boardsRef = useRef<HTMLDivElement | null>(null);
 
   /* Before the first paint, so the still version never shows and then jumps. */
   useLayoutEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (saveDataOn()) return;
-    setEnhanced(true);
+    const mq = window.matchMedia(PHONE_MEDIA);
+    setPhoneSet(mq.matches);
+    const onMq = () => setPhoneSet(mq.matches);
+    mq.addEventListener("change", onMq);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !saveDataOn()) {
+      setEnhanced(true);
+    }
+    return () => mq.removeEventListener("change", onMq);
   }, []);
 
   useEffect(() => {
     if (!enhanced) return;
     const stage = stageRef.current;
     const canvas = canvasRef.current;
-    if (!stage || !canvas) return;
+    const view = viewRef.current;
+    if (!stage || !canvas || !view) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -207,7 +224,51 @@ export default function LineHero() {
     let forceDraw = false;
     let lastDrawn = Number.NaN;
     let lastScroll = Number.NaN;
-    const kind = isPhoneSet() ? "phone" : "wide";
+    const kind = phoneSet ? "phone" : "wide";
+    const frameMax = phoneSet ? PHONE_FRAME_MAX : WIDE_FRAME_MAX;
+    const stationFrames = STATIONS.map((s) => (phoneSet ? s.phoneFrame : s.wideFrame));
+    const gateMid = phoneSet ? PHONE_GATE_MID : WIDE_GATE_MID;
+
+    const boardEls = boardsRef.current
+      ? Array.from(boardsRef.current.querySelectorAll<HTMLElement>(".ln-board"))
+      : [];
+
+    const syncBoards = (drawnFrame: number) => {
+      if (phoneSet || boardEls.length === 0) return;
+      const r = view.getBoundingClientRect();
+      const vw = r.width;
+      const vh = r.height;
+      if (vw <= 0 || vh <= 0) return;
+
+      const frameEntries = BOARDS.frames[drawnFrame];
+      boardEls.forEach((el, bi) => {
+        const opacity = boardOpacity(BOARDS.frames, bi, drawnFrame, vw, vh);
+        const entry = frameEntries?.[bi];
+        if (!entry || opacity <= 0) {
+          el.style.opacity = "0";
+          el.style.visibility = "hidden";
+          return;
+        }
+        const [x1, y1, x2, y2, x3, y3, x4, y4] = entry;
+        const dim = BOARD_DIMENSIONS[bi];
+        const matrix = boardMatrix3d(
+          coverPoint(x1, y1, vw, vh),
+          coverPoint(x2, y2, vw, vh),
+          coverPoint(x3, y3, vw, vh),
+          coverPoint(x4, y4, vw, vh),
+          dim.width,
+          dim.height,
+        );
+        if (!matrix) {
+          el.style.opacity = "0";
+          el.style.visibility = "hidden";
+          return;
+        }
+        el.style.transform = matrix;
+        el.style.opacity = opacity === 1 ? "1" : opacity.toFixed(3);
+        el.style.visibility = "visible";
+      });
+    };
 
     /* Downloaded compressed WebP blobs. Decoded bitmaps are limited to the
        window around the current position and closed when they leave it. */
@@ -232,7 +293,7 @@ export default function LineHero() {
 
     const windowOf = (c: number) => ({
       lo: Math.max(0, Math.floor(c) - DECODE_HALF_WINDOW),
-      hi: Math.min(FRAME_MAX, Math.ceil(c) + DECODE_HALF_WINDOW),
+      hi: Math.min(frameMax, Math.ceil(c) + DECODE_HALF_WINDOW),
     });
 
     const sizeCanvas = () => {
@@ -261,17 +322,22 @@ export default function LineHero() {
     const draw = (frame: number) => {
       const near = nearestReady(frame);
       const bmp = near < 0 ? undefined : bitmaps.get(near);
-      if (!bmp) return;
+      if (!bmp) {
+        /* Still frame 0 is showing until the first bitmap decodes. */
+        syncBoards(0);
+        return;
+      }
       if (sizeDirty) { sizeCanvas(); sizeDirty = false; }
       drawCover(ctx, bmp, canvas.width, canvas.height);
       stage.dataset.ready = "true";
       stage.dataset.drawn = String(near);
       lastDrawn = near;
+      syncBoards(near);
     };
 
     /* Frames near the current position go to the front of the queue. */
     const enqueueBlob = (n: number, first = false) => {
-      if (n < 0 || n > FRAME_MAX || blobs.has(n) || blobLoading.has(n)) return;
+      if (n < 0 || n > frameMax || blobs.has(n) || blobLoading.has(n)) return;
       const at = blobQueue.indexOf(n);
       if (at >= 0) {
         if (!first) return;
@@ -378,15 +444,13 @@ export default function LineHero() {
       if (p === lastScroll && !forceDraw) return;
       lastScroll = p;
 
-      const frame = Math.round(p * FRAME_MAX);
+      const frame = Math.round(p * frameMax);
       if (stage.dataset.state !== String(frame)) stage.dataset.state = String(frame);
-      const card = cardFor(frame);
-      if (stage.dataset.card !== card) stage.dataset.card = card;
-
-      const nextMoving = frame >= GATE_LIFT;
-      if (nextMoving !== movingRef.current) {
-        movingRef.current = nextMoving;
-        setMoving(nextMoving);
+      if (phoneSet) {
+        const card = cardForPhone(frame);
+        if (stage.dataset.card !== card) stage.dataset.card = card;
+      } else if (stage.dataset.card) {
+        delete stage.dataset.card;
       }
 
       requestWindow(frame);
@@ -405,17 +469,17 @@ export default function LineHero() {
     const onResize = () => { sizeDirty = true; forceDraw = true; lastDrawn = Number.NaN; schedule(); };
 
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
-    if (ro) { ro.observe(canvas); if (viewRef.current) ro.observe(viewRef.current); }
+    if (ro) { ro.observe(canvas); ro.observe(view); }
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
 
     /* First the opening and the stations, so a jump lands on a real picture.
        Then every fourth frame, then the rest, once the page has loaded. */
-    for (const n of [0, 1, 2, 3, 4, ...WALK_STATIONS.map((s) => s.frame), GATE_STATION.frame, DRAFT_STATION.frame]) enqueueBlob(n);
+    for (const n of [0, 1, 2, 3, 4, ...stationFrames, gateMid]) enqueueBlob(n);
     const queueRest = () => {
       if (!alive) return;
-      for (let n = 0; n <= FRAME_MAX; n += 4) enqueueBlob(n);
-      for (let n = 0; n <= FRAME_MAX; n++) enqueueBlob(n);
+      for (let n = 0; n <= frameMax; n += 4) enqueueBlob(n);
+      for (let n = 0; n <= frameMax; n++) enqueueBlob(n);
       pumpBlobs();
     };
     if (document.readyState === "complete") queueRest();
@@ -435,7 +499,15 @@ export default function LineHero() {
       for (const bmp of bitmaps.values()) bmp.close();
       bitmaps.clear();
     };
-  }, [enhanced]);
+  }, [enhanced, phoneSet]);
+
+  const frameMax = phoneSet ? PHONE_FRAME_MAX : WIDE_FRAME_MAX;
+  const stepsSvh = phoneSet ? PHONE_STEPS_SVH : WIDE_STEPS_SVH;
+  const travelSvh = stepsSvh - 100;
+  const beltFrame = phoneSet ? STATIONS[0].phoneFrame : STATIONS[0].wideFrame;
+  const gateMid = phoneSet ? PHONE_GATE_MID : WIDE_GATE_MID;
+  const anchorBeltSvh = (beltFrame / frameMax) * travelSvh;
+  const anchorGateSvh = (gateMid / frameMax) * travelSvh;
 
   return (
     <div className="ln-root">
@@ -464,66 +536,82 @@ export default function LineHero() {
           <section className="ln-stage is-enhanced" ref={stageRef} aria-label="The hall">
             <div className="ln-stage__sticky" aria-hidden="true">
               <div className="ln-stage__view" ref={viewRef}>
-                <Still frame={0} alt="A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk." fetchPriority="high" className="ln-stage__open" />
+                <Still
+                  wideFrame={0}
+                  phoneFrame={0}
+                  alt="A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk."
+                  fetchPriority="high"
+                  className="ln-stage__open"
+                />
                 <canvas ref={canvasRef} className="ln-stage__canvas" />
+                {!phoneSet ? (
+                  <div className="ln-stage__boards" ref={boardsRef}>
+                    {STATIONS.map((s, i) => (
+                      <div
+                        key={s.id}
+                        className={`ln-board${s.id === "human-review" ? " ln-board--review" : ""}`}
+                        data-board={s.id}
+                        style={{
+                          width: `${BOARD_DIMENSIONS[i].width}px`,
+                          height: `${BOARD_DIMENSIONS[i].height}px`,
+                        }}
+                      >
+                        <p className="ln-board__name">{s.name}</p>
+                        <p className="ln-board__title">{s.title}</p>
+                        <p className="ln-board__text">{s.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
               </div>
-              <div className="ln-stage__cards">
-                {WALK_STATIONS.map((s, i) => <StationCard key={s.id} station={s} index={i} active={false} />)}
-                <GateCard moving={moving} />
-                <DraftCard />
-              </div>
+              {phoneSet ? (
+                <div className="ln-stage__cards">
+                  {STATIONS.map((s, i) => <StationCard key={s.id} station={s} index={i} active={false} />)}
+                </div>
+              ) : null}
             </div>
             <div className="ln-stage__steps">
               <div id="line-hall" className="ln-stage__step ln-stage__step--hall">
                 <HallCopy />
               </div>
-              <span id="line-belt" className="ln-stage__anchor" style={{ top: `${ANCHOR_BELT_SVH.toFixed(2)}svh` }} aria-hidden="true" />
-              <span id="line-gate" className="ln-stage__anchor" style={{ top: `${ANCHOR_GATE_SVH.toFixed(2)}svh` }} aria-hidden="true" />
+              <span id="line-belt" className="ln-stage__anchor" style={{ top: `${anchorBeltSvh.toFixed(2)}svh` }} aria-hidden="true" />
+              <span id="line-gate" className="ln-stage__anchor" style={{ top: `${anchorGateSvh.toFixed(2)}svh` }} aria-hidden="true" />
               <div className="visually-hidden">
-                {WALK_STATIONS.map((s) => <p key={s.id}>{s.alt}</p>)}
-                <p>{GATE_STATION.alt}</p>
-                <p>{DRAFT_STATION.alt}</p>
+                {STATIONS.map((s) => <p key={s.id}>{s.alt}</p>)}
+                <p>{GATE_ALT}</p>
               </div>
             </div>
-            <CardTextList />
+            <StageTextList />
           </section>
         ) : (
           <section className="ln-stage ln-stage--static" aria-label="The hall">
             <div id="line-hall" className="ln-stage__step ln-stage__step--static ln-stage__step--hall">
               <div className="ln-stage__view">
-                <Still frame={0} alt="A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk." fetchPriority="high" className="ln-stage__still" />
+                <Still
+                  wideFrame={0}
+                  phoneFrame={0}
+                  alt="A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk."
+                  fetchPriority="high"
+                  className="ln-stage__still"
+                />
               </div>
               <HallCopy />
             </div>
-            {WALK_STATIONS.map((s, i) => (
-              <div key={s.id} id={i === 0 ? "line-belt" : undefined} className="ln-stage__step ln-stage__step--static ln-stage__step--card">
+            {STATIONS.map((s, i) => (
+              <div
+                key={s.id}
+                id={i === 0 ? "line-belt" : i === 3 ? "line-gate" : undefined}
+                className="ln-stage__step ln-stage__step--static ln-stage__step--card"
+              >
                 <div className="ln-stage__view">
-                  <Still frame={s.frame} alt={s.alt} loading="lazy" className="ln-stage__still" />
+                  <Still wideFrame={s.wideFrame} phoneFrame={s.phoneFrame} alt={s.alt} loading="lazy" className="ln-stage__still" />
                 </div>
                 <div className="ln-stage__cards">
                   <StationCard station={s} index={i} active />
                 </div>
-                <p className="visually-hidden">{s.alt}</p>
               </div>
             ))}
-            <div id="line-gate" className="ln-stage__step ln-stage__step--static ln-stage__step--card">
-              <div className="ln-stage__view">
-                <Still frame={GATE_STATION.frame} alt={GATE_STATION.alt} loading="lazy" className="ln-stage__still" />
-              </div>
-              <div className="ln-stage__cards">
-                <GateCard moving />
-              </div>
-              <p className="visually-hidden">{GATE_STATION.alt}</p>
-            </div>
-            <div className="ln-stage__step ln-stage__step--static ln-stage__step--card">
-              <div className="ln-stage__view">
-                <Still frame={DRAFT_STATION.frame} alt={DRAFT_STATION.alt} loading="lazy" className="ln-stage__still" />
-              </div>
-              <div className="ln-stage__cards">
-                <DraftCard />
-              </div>
-              <p className="visually-hidden">{DRAFT_STATION.alt}</p>
-            </div>
+            <p className="visually-hidden">{GATE_ALT}</p>
           </section>
         )}
 
