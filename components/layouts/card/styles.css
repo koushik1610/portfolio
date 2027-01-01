@@ -977,10 +977,10 @@
   }
 }
 
-/* From 721px to 899px one line cannot hold the section links and four
+/* From 721px to 1039px one line cannot hold the section links and four
    controls, so the bar folds: links above, controls below, both set right.
    Short screens hide the links and keep one line. */
-@media (min-width: 721px) and (max-width: 899px) and (min-height: 521px) {
+@media (min-width: 721px) and (max-width: 1039px) and (min-height: 521px) {
   [data-theme="card"] .cd-bar {
     grid-template-columns: auto 1fr;
     row-gap: 0;
