@@ -1,41 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./styles.css";
-import {
-  IDENTITY,
-  EMAIL,
-  EMAIL_HREF,
-  PROJECTS,
-  CAREER,
-  CONTACT,
-  AVAILABILITY,
-  CONTENT_REVISION,
-  PIPELINE_STAGES,
-  decisionById,
-} from "@/lib/profile";
-import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
-import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
+import { IDENTITY, PIPELINE_STAGES } from "@/lib/profile";
+import { SkipLink, skipTarget, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
 import { HurryPanel } from "@/components/HurryPanel";
-import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
-import { ContactLabel } from "@/components/icons/SiteIcon";
+import { NextThemeButton, ExperimentsLink } from "@/components/SiteControls";
+import { LineYard } from "./LineYard";
 
-/* Line: one continuous sticky picture from hall opening through walk, gate and
-   draft controls, then work/decision/career/contact. The scroll position is the
-   only thing that moves the picture: one linear mapping over the pinned stage,
-   with the picture cut from the gate to the draft still at the end. Scrolling
-   back gives the same frame at the same scroll position. */
-
-const DECISION = decisionById("d-12");
+/* Line: one continuous sticky picture from the hall opening through the walk,
+   the gate and the draft controls, then the page below (LineYard). The scroll
+   position is the only thing that moves the picture: one linear mapping over
+   the pinned stage and one frame per position. Two frames are never mixed,
+   because that shows double edges. Scrolling back gives the same frame. */
 
 const GATE_STOPPED = "The line has stopped.";
 const GATE_MOVING = "You kept going, so it moves.";
-/* The arm starts to lift at this gate frame, so the headline changes with it. */
-const GATE_LIFT_FRAME = 2;
 
 type Station = {
   id: string;
-  file: string;
   name: string;
   title: string;
   text: string;
@@ -44,15 +27,15 @@ type Station = {
 };
 
 const WALK_STATIONS: ReadonlyArray<Station> = [
-  { id: "bulletins", file: "1-bulletins", name: PIPELINE_STAGES[0].plate, title: PIPELINE_STAGES[0].title, text: PIPELINE_STAGES[0].text, alt: "Parcels arrive at the start of a conveyor belt inside an industrial hall.", frame: 18 },
-  { id: "triage", file: "2-triage", name: PIPELINE_STAGES[1].plate, title: PIPELINE_STAGES[1].title, text: PIPELINE_STAGES[1].text, alt: "Parcels move along the conveyor belt toward a sorting station.", frame: 36 },
-  { id: "analysis", file: "3-analysis", name: PIPELINE_STAGES[2].plate, title: PIPELINE_STAGES[2].title, text: PIPELINE_STAGES[2].text, alt: "A labeled parcel sits at an analysis station on the conveyor belt.", frame: 54 },
-  { id: "human-review", file: "4-human-review", name: PIPELINE_STAGES[3].plate, title: PIPELINE_STAGES[3].title, text: PIPELINE_STAGES[3].text, alt: "A yellow gate arm is down across a conveyor belt. A desk lamp lights a clipboard beside an empty stool.", frame: 72 },
+  { id: "bulletins", name: PIPELINE_STAGES[0].plate, title: PIPELINE_STAGES[0].title, text: PIPELINE_STAGES[0].text, alt: "Parcels arrive at the start of a conveyor belt inside an industrial hall.", frame: 36 },
+  { id: "triage", name: PIPELINE_STAGES[1].plate, title: PIPELINE_STAGES[1].title, text: PIPELINE_STAGES[1].text, alt: "Parcels move along the conveyor belt toward a sorting station.", frame: 72 },
+  { id: "analysis", name: PIPELINE_STAGES[2].plate, title: PIPELINE_STAGES[2].title, text: PIPELINE_STAGES[2].text, alt: "A labeled parcel sits at an analysis station on the conveyor belt.", frame: 108 },
+  { id: "human-review", name: PIPELINE_STAGES[3].plate, title: PIPELINE_STAGES[3].title, text: PIPELINE_STAGES[3].text, alt: "A yellow gate arm is down across a conveyor belt. A desk lamp lights a clipboard beside an empty stool.", frame: 144 },
 ];
 
 const DRAFT_STATION = {
   id: "draft-controls",
-  file: "5-draft-controls",
+  frame: 204,
   name: PIPELINE_STAGES[4].plate,
   title: PIPELINE_STAGES[4].title,
   text: PIPELINE_STAGES[4].text,
@@ -60,37 +43,40 @@ const DRAFT_STATION = {
 };
 
 const GATE_STATION = {
-  file: "gate",
+  frame: 168,
   alt: "A yellow gate arm lifts over the conveyor belt at the end of the hall.",
 };
 
-/* The walk uses frames 0 to 71; gate frame 0 is the same view as walk frame
-   72, so it is not played twice. That gives 72 walk states and 25 gate states. */
-const WALK_STATES = 72;
-const GATE_FRAMES = 25;
-const STATE_MAX = WALK_STATES + GATE_FRAMES - 1;
-const SCENE_SPLIT = 0.82;
-const STEPS_SVH = 640;
+/* One numbered sequence and one unbroken camera move: the walk is 0 to 144, the
+   gate 145 to 168, and the last move to the crate 169 to 204. */
+const FRAME_MAX = 204;
+const GATE_START = 145;
+/* The gate card comes in while the arm is still down. Its headline changes when
+   the arm has clearly left the belt. */
+const GATE_CARD = 138;
+const GATE_LIFT = 148;
+const STEPS_SVH = 570;
 const TRAVEL_SVH = STEPS_SVH - 100;
 /* Decode only the frames around the current position, and keep the downloaded
    WebP bytes compressed in memory. */
-const DECODE_HALF_WINDOW = 8;
-const MAX_DECODED = 20;
-const GATE_LIFT_STATE = WALK_STATES + GATE_LIFT_FRAME;
+/* A decoded frame is 9 to 10 MB, so 12 of them stay near 110 MB. */
+const DECODE_HALF_WINDOW = 5;
+const MAX_DECODED = 12;
 
 /* Nav anchors point at scroll positions inside the pinned travel. */
-const ANCHOR_BELT_SVH = (SCENE_SPLIT * WALK_STATIONS[0].frame / STATE_MAX) * TRAVEL_SVH;
-const ANCHOR_GATE_SVH = (SCENE_SPLIT * (WALK_STATES + 12) / STATE_MAX) * TRAVEL_SVH;
+const ANCHOR_BELT_SVH = (WALK_STATIONS[0].frame / FRAME_MAX) * TRAVEL_SVH;
+const ANCHOR_GATE_SVH = ((GATE_START + 12) / FRAME_MAX) * TRAVEL_SVH;
 
 type CardId = "bulletins" | "triage" | "analysis" | "human-review" | "gate" | "draft";
 
-function cardFor(state: number, draft: boolean): CardId {
-  if (draft) return "draft";
-  if (state <= 26) return "bulletins";
-  if (state <= 44) return "triage";
-  if (state <= 62) return "analysis";
-  if (state <= 71) return "human-review";
-  return "gate";
+/* A card changes halfway between two stations. */
+function cardFor(frame: number): CardId {
+  if (frame <= 52) return "bulletins";
+  if (frame <= 88) return "triage";
+  if (frame <= 124) return "analysis";
+  if (frame < GATE_CARD) return "human-review";
+  if (frame <= 176) return "gate";
+  return "draft";
 }
 
 function pad(n: number) { return String(n).padStart(3, "0"); }
@@ -104,31 +90,14 @@ function drawCover(ctx: CanvasRenderingContext2D, img: ImageBitmap, w: number, h
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
 }
 
-type PictureProps = {
-  file?: string;
-  phoneSrc?: string;
-  wideSrc?: string;
-  alt: string;
-  loading?: "lazy" | "eager";
-  fetchPriority?: "high" | "low" | "auto";
-  className?: string;
-  width?: number;
-  height?: number;
-};
-
-function Picture({ file, phoneSrc, wideSrc, alt, loading, fetchPriority, className, width, height }: PictureProps) {
-  const phone = phoneSrc ?? `/line/${file}-phone.webp`;
-  const wide = wideSrc ?? `/line/${file}-wide.webp`;
+/* One frame of the sequence as a still picture. */
+function Still({ frame, alt, loading, fetchPriority, className }: { frame: number; alt: string; loading?: "lazy" | "eager"; fetchPriority?: "high"; className: string }) {
   return (
     <picture className={className}>
-      <source media="(max-width: 767px) and (orientation: portrait)" srcSet={phone} width={780} height={1688} />
-      <img src={wide} width={width ?? 1920} height={height ?? 1200} alt={alt} loading={loading} fetchPriority={fetchPriority} decoding="async" />
+      <source media="(max-width: 767px) and (orientation: portrait)" srcSet={`/line/phone/${pad(frame)}.webp`} width={1170} height={2048} />
+      <img src={`/line/wide/${pad(frame)}.webp`} width={1920} height={1200} alt={alt} loading={loading} fetchPriority={fetchPriority} decoding="async" />
     </picture>
   );
-}
-
-function SectionHead({ id, children }: { id: string; children: React.ReactNode }) {
-  return <div className="ln-sec-head"><h2 id={`${id}-h`}>{children}</h2></div>;
 }
 
 function StationCard({ station, index, active }: { station: Station; index: number; active: boolean }) {
@@ -214,11 +183,11 @@ export default function LineHero() {
 
   const stageRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const draftSceneRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<HTMLDivElement | null>(null);
   const movingRef = useRef(false);
 
-  useEffect(() => {
+  /* Before the first paint, so the still version never shows and then jumps. */
+  useLayoutEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (saveDataOn()) return;
     setEnhanced(true);
@@ -228,8 +197,7 @@ export default function LineHero() {
     if (!enhanced) return;
     const stage = stageRef.current;
     const canvas = canvasRef.current;
-    const draftScene = draftSceneRef.current;
-    if (!stage || !canvas || !draftScene) return;
+    if (!stage || !canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -238,7 +206,6 @@ export default function LineHero() {
     let sizeDirty = true;
     let forceDraw = false;
     let lastDrawn = Number.NaN;
-    let lastState = -1;
     let lastScroll = Number.NaN;
     const kind = isPhoneSet() ? "phone" : "wide";
 
@@ -261,13 +228,11 @@ export default function LineHero() {
       stage.dataset.decodedPeak = String(peakDecoded);
     };
 
-    const frameUrl = (n: number) => n < WALK_STATES
-      ? `/line/walk-${kind}/${pad(n)}.webp`
-      : `/line/gate-${kind}/${pad(n - WALK_STATES)}.webp`;
+    const frameUrl = (n: number) => `/line/${kind}/${pad(n)}.webp`;
 
     const windowOf = (c: number) => ({
       lo: Math.max(0, Math.floor(c) - DECODE_HALF_WINDOW),
-      hi: Math.min(STATE_MAX, Math.ceil(c) + DECODE_HALF_WINDOW),
+      hi: Math.min(FRAME_MAX, Math.ceil(c) + DECODE_HALF_WINDOW),
     });
 
     const sizeCanvas = () => {
@@ -293,43 +258,27 @@ export default function LineHero() {
       return best;
     };
 
-    const drawBlend = (s: number) => {
+    const draw = (frame: number) => {
+      const near = nearestReady(frame);
+      const bmp = near < 0 ? undefined : bitmaps.get(near);
+      if (!bmp) return;
       if (sizeDirty) { sizeCanvas(); sizeDirty = false; }
-      const w = canvas.width, h = canvas.height;
-      let a = Math.max(0, Math.min(STATE_MAX, Math.floor(s)));
-      let b = Math.min(STATE_MAX, a + 1);
-      let frac = Math.min(1, Math.max(0, s - a));
-      if (s >= STATE_MAX - 1e-6) { a = STATE_MAX; b = STATE_MAX; frac = 0; }
-      const bmpA = bitmaps.get(a);
-      const bmpB = bitmaps.get(b);
-      if (bmpA && bmpB && b !== a && frac > 0.002) {
-        ctx.clearRect(0, 0, w, h);
-        drawCover(ctx, bmpA, w, h);
-        ctx.globalAlpha = frac;
-        drawCover(ctx, bmpB, w, h);
-        ctx.globalAlpha = 1;
-      } else if (bmpA) {
-        ctx.clearRect(0, 0, w, h);
-        drawCover(ctx, bmpA, w, h);
-      } else if (bmpB) {
-        ctx.clearRect(0, 0, w, h);
-        drawCover(ctx, bmpB, w, h);
-      } else {
-        const near = nearestReady(s);
-        if (near < 0) return;
-        const bmp = bitmaps.get(near);
-        if (!bmp) return;
-        ctx.clearRect(0, 0, w, h);
-        drawCover(ctx, bmp, w, h);
-      }
+      drawCover(ctx, bmp, canvas.width, canvas.height);
       stage.dataset.ready = "true";
-      lastDrawn = s;
+      stage.dataset.drawn = String(near);
+      lastDrawn = near;
     };
 
-    const enqueueBlob = (n: number) => {
-      if (n < 0 || n > STATE_MAX) return;
-      if (blobs.has(n) || blobLoading.has(n) || blobQueue.includes(n)) return;
-      blobQueue.push(n);
+    /* Frames near the current position go to the front of the queue. */
+    const enqueueBlob = (n: number, first = false) => {
+      if (n < 0 || n > FRAME_MAX || blobs.has(n) || blobLoading.has(n)) return;
+      const at = blobQueue.indexOf(n);
+      if (at >= 0) {
+        if (!first) return;
+        blobQueue.splice(at, 1);
+      }
+      if (first) blobQueue.unshift(n);
+      else blobQueue.push(n);
     };
 
     const pumpBlobs = () => {
@@ -375,9 +324,10 @@ export default function LineHero() {
       const want: number[] = [];
       for (let n = lo; n <= hi; n++) {
         if (bitmaps.has(n) || decoding.has(n)) continue;
-        if (!blobs.has(n)) { enqueueBlob(n); continue; }
+        if (!blobs.has(n)) { enqueueBlob(n, true); continue; }
         want.push(n);
       }
+      pumpBlobs();
       want.sort((a, b) => Math.abs(a - center) - Math.abs(b - center));
       for (const n of want) {
         if (decodeInflight >= 4) break;
@@ -428,50 +378,22 @@ export default function LineHero() {
       if (p === lastScroll && !forceDraw) return;
       lastScroll = p;
 
-      const draft = p >= SCENE_SPLIT;
-      const sFloat = draft
-        ? STATE_MAX
-        : Math.min(STATE_MAX, Math.max(0, (p / SCENE_SPLIT) * STATE_MAX));
-      const state = draft ? STATE_MAX : Math.round(sFloat);
-      const scene = draft ? "draft" : state >= WALK_STATES ? "gate" : "walk";
-      if (stage.dataset.scene !== scene) stage.dataset.scene = scene;
-      if (lastState !== state) {
-        lastState = state;
-        stage.dataset.state = String(state);
-      }
-      const card = cardFor(state, draft);
+      const frame = Math.round(p * FRAME_MAX);
+      if (stage.dataset.state !== String(frame)) stage.dataset.state = String(frame);
+      const card = cardFor(frame);
       if (stage.dataset.card !== card) stage.dataset.card = card;
 
-      const nextMoving = state >= GATE_LIFT_STATE;
+      const nextMoving = frame >= GATE_LIFT;
       if (nextMoving !== movingRef.current) {
         movingRef.current = nextMoving;
         setMoving(nextMoving);
       }
 
-      /* Draw the nearest decoded frame first on a fast jump, so the canvas
-         never goes empty while the target frames decode. */
-      const a = Math.min(STATE_MAX, Math.floor(sFloat));
-      const b = Math.min(STATE_MAX, a + 1);
-      if (!bitmaps.has(a) && !bitmaps.has(b)) {
-        const near = nearestReady(sFloat);
-        if (near >= 0) {
-          if (sizeDirty) { sizeCanvas(); sizeDirty = false; }
-          const bmp = bitmaps.get(near);
-          if (bmp) {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            drawCover(ctx, bmp, canvas.width, canvas.height);
-            stage.dataset.ready = "true";
-          }
-        }
-      }
-      requestWindow(sFloat);
-      if (forceDraw || lastDrawn !== sFloat) {
+      requestWindow(frame);
+      if (forceDraw || lastDrawn !== frame) {
         forceDraw = false;
-        drawBlend(sFloat);
+        draw(frame);
       }
-
-      const t = draft ? Math.min(1, Math.max(0, (p - SCENE_SPLIT) / (1 - SCENE_SPLIT))) : 0;
-      draftScene.style.transform = `translateY(${((0.5 - t) * 3).toFixed(3)}%) scale(${(1.12 - t * 0.07).toFixed(4)})`;
     };
 
     function schedule() {
@@ -487,17 +409,17 @@ export default function LineHero() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
 
-    const priority = [0, 18, 36, 54, 71, 72, 84, 96, 63, 27, 45];
-    const anchors = [0, 18, 36, 54, 71, 72, 84, 96];
-    for (const n of priority) enqueueBlob(n);
-    const rest: number[] = [];
-    for (let i = 0; i <= STATE_MAX; i++) if (!priority.includes(i)) rest.push(i);
-    rest.sort((a, b) => {
-      const da = Math.min(...anchors.map((k) => Math.abs(k - a)));
-      const db = Math.min(...anchors.map((k) => Math.abs(k - b)));
-      return da - db || a - b;
-    });
-    for (const n of rest) enqueueBlob(n);
+    /* First the opening and the stations, so a jump lands on a real picture.
+       Then every fourth frame, then the rest, once the page has loaded. */
+    for (const n of [0, 1, 2, 3, 4, ...WALK_STATIONS.map((s) => s.frame), GATE_STATION.frame, DRAFT_STATION.frame]) enqueueBlob(n);
+    const queueRest = () => {
+      if (!alive) return;
+      for (let n = 0; n <= FRAME_MAX; n += 4) enqueueBlob(n);
+      for (let n = 0; n <= FRAME_MAX; n++) enqueueBlob(n);
+      pumpBlobs();
+    };
+    if (document.readyState === "complete") queueRest();
+    else window.addEventListener("load", queueRest, { once: true });
     pumpBlobs();
     syncDecoded();
 
@@ -507,6 +429,7 @@ export default function LineHero() {
       alive = false;
       if (raf) cancelAnimationFrame(raf);
       if (ro) ro.disconnect();
+      window.removeEventListener("load", queueRest);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       for (const bmp of bitmaps.values()) bmp.close();
@@ -541,11 +464,8 @@ export default function LineHero() {
           <section className="ln-stage is-enhanced" ref={stageRef} aria-label="The hall">
             <div className="ln-stage__sticky" aria-hidden="true">
               <div className="ln-stage__view" ref={viewRef}>
-                <Picture file="open" alt="A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk." fetchPriority="high" className="ln-stage__open" />
+                <Still frame={0} alt="A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk." fetchPriority="high" className="ln-stage__open" />
                 <canvas ref={canvasRef} className="ln-stage__canvas" />
-                <div className="ln-draft__scene" ref={draftSceneRef}>
-                  <Picture file={DRAFT_STATION.file} alt={DRAFT_STATION.alt} loading="eager" />
-                </div>
               </div>
               <div className="ln-stage__cards">
                 {WALK_STATIONS.map((s, i) => <StationCard key={s.id} station={s} index={i} active={false} />)}
@@ -571,14 +491,14 @@ export default function LineHero() {
           <section className="ln-stage ln-stage--static" aria-label="The hall">
             <div id="line-hall" className="ln-stage__step ln-stage__step--static ln-stage__step--hall">
               <div className="ln-stage__view">
-                <Picture file="open" alt="A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk." fetchPriority="high" className="ln-stage__still" />
+                <Still frame={0} alt="A wide view inside an industrial hall with a conveyor belt running toward a yellow gate arm and a review desk." fetchPriority="high" className="ln-stage__still" />
               </div>
               <HallCopy />
             </div>
             {WALK_STATIONS.map((s, i) => (
               <div key={s.id} id={i === 0 ? "line-belt" : undefined} className="ln-stage__step ln-stage__step--static ln-stage__step--card">
                 <div className="ln-stage__view">
-                  <Picture file={s.file} alt={s.alt} loading="lazy" className="ln-stage__still" />
+                  <Still frame={s.frame} alt={s.alt} loading="lazy" className="ln-stage__still" />
                 </div>
                 <div className="ln-stage__cards">
                   <StationCard station={s} index={i} active />
@@ -588,16 +508,16 @@ export default function LineHero() {
             ))}
             <div id="line-gate" className="ln-stage__step ln-stage__step--static ln-stage__step--card">
               <div className="ln-stage__view">
-                <Picture wideSrc="/line/gate-wide/024.webp" phoneSrc="/line/gate-phone/024.webp" alt={GATE_STATION.alt} loading="lazy" width={1440} height={900} className="ln-stage__still" />
+                <Still frame={GATE_STATION.frame} alt={GATE_STATION.alt} loading="lazy" className="ln-stage__still" />
               </div>
               <div className="ln-stage__cards">
-                <GateCard moving={false} />
+                <GateCard moving />
               </div>
               <p className="visually-hidden">{GATE_STATION.alt}</p>
             </div>
             <div className="ln-stage__step ln-stage__step--static ln-stage__step--card">
               <div className="ln-stage__view">
-                <Picture file={DRAFT_STATION.file} alt={DRAFT_STATION.alt} loading="lazy" className="ln-stage__still" />
+                <Still frame={DRAFT_STATION.frame} alt={DRAFT_STATION.alt} loading="lazy" className="ln-stage__still" />
               </div>
               <div className="ln-stage__cards">
                 <DraftCard />
@@ -607,117 +527,7 @@ export default function LineHero() {
           </section>
         )}
 
-        <section id="line-work" className="ln-work">
-          <div className="ln-inner">
-            <SectionHead id="line-work">Work</SectionHead>
-            {(() => {
-              const [feature, ...rest] = PROJECTS;
-              const middle = rest.slice(0, 5);
-              return (
-                <div className="ln-work__groups">
-                  <article className="ln-work__feature">
-                    <div className="ln-work__feature-fig">
-                      {feature.stat ? (<><strong>{feature.stat.value}</strong><span>{feature.statLabel ?? feature.stat.label}</span></>) : null}
-                    </div>
-                    <div className="ln-work__feature-body">
-                      <h3>{feature.name}</h3>
-                      <p>{feature.prose.medium}</p>
-                      <p className="ln-work__feature-meta"><span>{STATUS_LABEL[feature.status]}</span><span>{feature.stack.join(", ")}</span></p>
-                    </div>
-                  </article>
-
-                  <div className="ln-work__grid">
-                    {middle.map((p, i) => (
-                      <article key={p.id} className={`ln-work__card${i === 4 ? " is-wide" : ""}`}>
-                        <div className="ln-work__card-rule" aria-hidden="true" />
-                        <div className="ln-work__card-inner">
-                          <div className="ln-work__card-fig">
-                            {p.stat ? (<><strong>{p.stat.value}</strong><span>{p.statLabel ?? p.stat.label}</span></>) : null}
-                          </div>
-                          <div className="ln-work__card-body">
-                            <h3>{p.name}</h3>
-                            <p>{p.prose.medium}</p>
-                            <p className="ln-work__card-meta"><span>{STATUS_LABEL[p.status]}</span><span>{p.stack.join(", ")}</span></p>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-          {(() => {
-            const last = PROJECTS[6];
-            if (!last) return null;
-            return (
-              <article className="ln-work__last">
-                <div className="ln-inner ln-work__last-inner">
-                  <p className="ln-work__last-label">The pipeline</p>
-                  <h3>{last.name}</h3>
-                  <p className="ln-work__last-text">{last.prose.medium}</p>
-                  <a className="ln-work__last-link" href="#line-belt">Walk the line again</a>
-                </div>
-              </article>
-            );
-          })()}
-        </section>
-
-        <section id="line-decision" className="ln-decision">
-          <div className="ln-inner">
-            <SectionHead id="line-decision">One decision</SectionHead>
-            <div className="ln-decision__grid">
-              <div className="ln-decision__left"><h3>{DECISION.title}</h3><p>{DECISION.problem}</p></div>
-              <div className="ln-decision__right">
-                <p className="ln-decision__choice-label">I chose</p>
-                <p className="ln-decision__choice">{DECISION.decided}</p>
-                <p className="ln-decision__rejected-label">I turned down</p>
-                <p className="ln-decision__rejected">{DECISION.rejected}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="line-career" className="ln-career">
-          <div className="ln-inner">
-            <SectionHead id="line-career">Career</SectionHead>
-            <ol className="ln-career__list">
-              {CAREER.map((r) => (
-                <li key={r.id} className="ln-career__col">
-                  <div className="ln-career__rule" aria-hidden="true" />
-                  <p className="ln-career__period">{period(r.period)}</p>
-                  <h3>{r.title}</h3>
-                  <p className="ln-career__org">{r.org}</p>
-                  <p>{r.note}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section id="line-contact" className="ln-contact">
-          <div className="ln-inner">
-            <SectionHead id="line-contact">Contact</SectionHead>
-            <div className="ln-contact__grid">
-              <div className="ln-contact__left">
-                <p className="ln-contact__email"><a href={EMAIL_HREF}>{EMAIL}</a></p>
-                <CtaRow />
-                <CopyEmail />
-                <p className="ln-contact__avail">{AVAILABILITY}</p>
-              </div>
-              <div className="ln-contact__right">
-                <ul className="ln-contact__list">
-                  {CONTACT.filter((c) => c.k !== "Email").map((c) => (
-                    <li key={c.k}><ContactLabel k={c.k} /><a href={c.href} {...(c.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{c.v}</a></li>
-                  ))}
-                  <li><a href="/experiments/">Experiments</a></li>
-                </ul>
-                <AskAI id="line-ask" />
-              </div>
-            </div>
-            <p className="ln-colophon">{IDENTITY.name}, {CONTENT_REVISION.label}</p>
-          </div>
-        </section>
+        <LineYard enhanced={enhanced} />
         <SrSummary />
       </main>
     </div>

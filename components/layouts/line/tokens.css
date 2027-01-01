@@ -35,6 +35,7 @@
   --color-belt: #1b1c1a;
   --color-green: #2f4a3f;
   --color-concrete: #dedbd3;
+  --color-label: #fbfaf6;
   --color-ink: #1b1c1a;
   --color-muted: #55564f;
   --color-cardboard: #b08d62;
@@ -56,6 +57,7 @@
   --font-body: var(--nf-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--nf-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
 
+  --shadow-label: 0 1px 2px rgb(27 28 26 / 0.35);
   --radius-card: 0px;
   --radius-pill: 0px;
   --rule-hair: 1px;
