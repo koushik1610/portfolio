@@ -89,6 +89,24 @@ vec3 find(vec2 cam, vec4 hit){
   return vec3(uv, ok);
 }
 
+/* A small file leaves faint squares in a soft sky. Nearby points that are almost
+   the same colour are averaged; clouds and stars differ more and stay sharp. */
+float grain(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
+vec3 sky(sampler2D t, vec2 uv){
+  vec3 c = texture(t, uv).rgb, sum = c; float n = 1.;
+  vec2 one = 1. / vec2(textureSize(t, 0));
+  float turn = 6.2832 * grain(gl_FragCoord.xy);
+  for (float i = 0.; i < 10.; i++) {
+    float a = turn + i * 2.39996;
+    vec3 q = texture(t, clamp(uv + vec2(cos(a), sin(a)) * one * (3. + i * 1.3), 0., 1.)).rgb;
+    vec3 d = abs(q - c);
+    float w = 1. - smoothstep(.008, .026, max(d.r, max(d.g, d.b)));
+    sum += q * w; n += w;
+  }
+  return sum / n + (grain(gl_FragCoord.yx + 17.) - .5) * .008;
+}
+vec3 look(sampler2D t, vec2 uv, bool soft){ uv = clamp(uv, 0., 1.); return soft ? sky(t, uv) : texture(t, uv).rgb; }
+
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uView.y * uDensity - gl_FragCoord.y) / uDensity;
   vec2 r = vec2(px.x - uLens.y, uLens.z - px.y) / uLens.x;
@@ -96,8 +114,8 @@ void main(){
   vec3 a = find(uCamA, hit) * vec3(1., 1., uUse.x), b = find(uCamB, hit) * vec3(1., 1., uUse.y);
   float m = uMix;
   if (a.z < .9 || b.z < .9) m = b.z > a.z ? 1. : a.z > b.z ? 0. : m;
-  vec3 ca = m < 1. ? texture(uA, clamp(a.xy, 0., 1.)).rgb : vec3(0.);
-  vec3 cb = m > 0. ? texture(uB, clamp(b.xy, 0., 1.)).rgb : vec3(0.);
+  vec3 ca = m < 1. ? look(uA, a.xy, hit.w < .5) : vec3(0.);
+  vec3 cb = m > 0. ? look(uB, b.xy, hit.w < .5) : vec3(0.);
   color = vec4(mix(ca, cb, m), 1.);
 }`;
 
