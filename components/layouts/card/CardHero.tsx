@@ -1,5 +1,5 @@
 import "./styles.css";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, type CSSProperties, type KeyboardEvent } from "react";
 import {
   IDENTITY,
   PORTRAITS,
@@ -19,11 +19,12 @@ import { BigName } from "@/components/layouts/_shared/BigName";
 import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
-import { clampTilt, lockAxis, shouldFlick, throwDirection, wrapIndex } from "./deck";
+import { useDeck } from "./useDeck";
 
 /* Card: printed specimen cards on a warm-neutral archival surface.
    Front card is the owner portrait, condensed name, and one-line lede;
-   project cards sit fanned behind it. */
+   project cards sit fanned behind it. The deck is pinned, and the scroll takes
+   one card off it at each step. */
 
 const DECISION = decisionById("d-11");
 const BASELINE = projectById("baseline");
@@ -40,143 +41,16 @@ const DECK_ITEMS: ReadonlyArray<DeckItem> = [
   ...CASES.map((project) => ({ kind: "project" as const, id: project.id, project })),
 ];
 
-interface DragState {
-  pointerId: number;
-  startX: number;
-  startY: number;
-  lastX: number;
-  lastTime: number;
-  vx: number;
-  locked: "x" | "y" | null;
-}
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
-}
-
 export default function CardHero() {
-  const [topIndex, setTopIndex] = useState(0);
-  const [dragDx, setDragDx] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [throwing, setThrowing] = useState<{ index: number; dir: 1 | -1 } | null>(null);
-  const dragRef = useRef<DragState | null>(null);
-  const throwTimerRef = useRef<number>(0);
-  const reducedMotion = useReducedMotion();
+  const trackRef = useRef<HTMLDivElement>(null);
   const total = DECK_ITEMS.length;
-
-  useEffect(() => () => window.clearTimeout(throwTimerRef.current), []);
-
-  const flick = useCallback(
-    (delta: 1 | -1, dirOverride?: 1 | -1) => {
-      window.clearTimeout(throwTimerRef.current);
-      setIsDragging(false);
-      setDragDx(0);
-      dragRef.current = null;
-
-      if (reducedMotion) {
-        setThrowing(null);
-        setTopIndex((i) => wrapIndex(i + delta, total));
-        return;
-      }
-
-      const outgoing = topIndex;
-      const dir: 1 | -1 = dirOverride ?? (delta > 0 ? -1 : 1);
-      setThrowing({ index: outgoing, dir });
-      setTopIndex((i) => wrapIndex(i + delta, total));
-      throwTimerRef.current = window.setTimeout(() => {
-        setThrowing((cur) => (cur?.index === outgoing ? null : cur));
-      }, 340);
-    },
-    [reducedMotion, topIndex, total]
-  );
-
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
-    if ((e.target as HTMLElement).closest("a, button")) return;
-    window.clearTimeout(throwTimerRef.current);
-    setThrowing(null);
-    dragRef.current = {
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      lastX: e.clientX,
-      lastTime: performance.now(),
-      vx: 0,
-      locked: null,
-    };
-  };
-
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    if (!d || d.pointerId !== e.pointerId) return;
-    const dx = e.clientX - d.startX;
-    const dy = e.clientY - d.startY;
-
-    if (!d.locked) {
-      const axis = lockAxis(dx, dy);
-      if (!axis) return;
-      d.locked = axis;
-      if (axis === "y") return;
-      e.currentTarget.setPointerCapture(e.pointerId);
-      if (!reducedMotion) setIsDragging(true);
-    }
-
-    if (d.locked !== "x") return;
-    const now = performance.now();
-    const dt = Math.max(1, now - d.lastTime);
-    d.vx = (e.clientX - d.lastX) / dt;
-    d.lastX = e.clientX;
-    d.lastTime = now;
-    if (!reducedMotion) setDragDx(dx);
-  };
-
-  const endDrag = (e: PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    if (!d || d.pointerId !== e.pointerId) return;
-    const dx = e.clientX - d.startX;
-    const wasHorizontal = d.locked === "x";
-    const vx = d.vx;
-    dragRef.current = null;
-    setIsDragging(false);
-    setDragDx(0);
-
-    if (!wasHorizontal) return;
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-    if (shouldFlick(dx, vx)) {
-      flick(1, throwDirection(dx, vx));
-    }
-  };
+  const { front, go, reveal } = useDeck(trackRef, total);
 
   const onDeckKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      e.preventDefault();
-      flick(1, -1);
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      e.preventDefault();
-      flick(-1, 1);
-    }
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    go(e.key === "ArrowRight" ? 1 : -1);
   };
-
-  const dragProgress = Math.min(1, Math.abs(dragDx) / 160);
-  const deckDragStyle =
-    isDragging && !reducedMotion
-      ? ({
-          "--cd-drag-x": `${dragDx}px`,
-          "--cd-drag-lift": `${-Math.min(18, Math.abs(dragDx) * 0.08)}px`,
-          "--cd-drag-tilt": `${clampTilt(dragDx)}deg`,
-          "--cd-drag-mix": dragProgress,
-        } as CSSProperties)
-      : undefined;
 
   return (
     <div className="cd-root">
@@ -203,146 +77,122 @@ export default function CardHero() {
       </header>
 
       <main {...skipTarget("card-main")}>
-        <section className="cd-hero" aria-labelledby="cd-name">
-          <div className="cd-deck-wrap" onKeyDown={onDeckKeyDown}>
-            <div
-              className="cd-deck"
-              role="region"
-              aria-roledescription="card deck"
-              aria-label="Profile and project cards. Use left and right arrow keys to cycle."
-              tabIndex={0}
-              data-dragging={isDragging ? "true" : undefined}
-              style={deckDragStyle}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={endDrag}
-              onPointerCancel={endDrag}
-            >
-              {DECK_ITEMS.map((item, idx) => {
-                const offset = (idx - topIndex + total) % total;
-                const isThrowing = throwing?.index === idx;
-                const depth = isThrowing ? "throwing" : offset <= 3 ? String(offset) : "back";
-                const isFront = offset === 0;
+        <div ref={trackRef} className="cd-track" style={{ "--cd-n": total } as CSSProperties}>
+          <section className="cd-stage" data-cd="stage" aria-labelledby="cd-name">
+            <div className="cd-deck-wrap" data-cd="wrap" onKeyDown={onDeckKeyDown}>
+              <div
+                className="cd-deck"
+                role="region"
+                aria-roledescription="card deck"
+                aria-label="Profile and project cards. Use left and right arrow keys to cycle."
+                >
+                {DECK_ITEMS.map((item, idx) => {
+                  if (item.kind === "owner") {
+                    return (
+                      <article
+                        key={item.id}
+                        className="cd-card"
+                        data-cd="card"
+                      >
+                        <div className="cd-card__head">
+                          <span className="cd-card__mark">Card 1 / {total}</span>
+                          <span>{IDENTITY.employer}</span>
+                        </div>
+                        <div className="cd-card__media">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
+                          <img
+                            src={PORTRAITS.photo.src}
+                            width={PORTRAITS.photo.width}
+                            height={PORTRAITS.photo.height}
+                            alt={PORTRAITS.photo.alt}
+                            fetchPriority="high"
+                            decoding="async"
+                            draggable={false}
+                          />
+                        </div>
+                        <div className="cd-card__foot">
+                          <h1 id="cd-name" className="cd-name">
+                            {IDENTITY.name}
+                          </h1>
+                          <p className="cd-card__lede">{IDENTITY.lede}</p>
+                        </div>
+                      </article>
+                    );
+                  }
 
-                const inlineStyle: CSSProperties | undefined =
-                  isThrowing && throwing
-                    ? ({ "--cd-throw-dir": throwing.dir } as CSSProperties)
-                    : undefined;
-
-                if (item.kind === "owner") {
+                  const p = item.project;
                   return (
                     <article
                       key={item.id}
                       className="cd-card"
-                      data-depth={depth}
-                      data-throw={isThrowing ? (throwing.dir < 0 ? "left" : "right") : undefined}
-                      style={inlineStyle}
+                      data-cd="card"
+                      onFocus={reveal(idx)}
                     >
                       <div className="cd-card__head">
-                        <span className="cd-card__mark">Card 1 / {total}</span>
-                        <span>{IDENTITY.employer}</span>
+                        <span className="cd-card__mark">
+                          Card {idx + 1} / {total}
+                        </span>
+                        <span>{STATUS_LABEL[p.status]}</span>
                       </div>
                       <div className="cd-card__media">
                         {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
                         <img
-                          src={PORTRAITS.photo.src}
-                          width={PORTRAITS.photo.width}
-                          height={PORTRAITS.photo.height}
-                          alt={PORTRAITS.photo.alt}
-                          fetchPriority="high"
+                          src={`/work/${p.id}.webp`}
+                          width={960}
+                          height={600}
+                          alt={p.shortName ?? p.name}
                           decoding="async"
                           draggable={false}
                         />
                       </div>
                       <div className="cd-card__foot">
-                        <h1 id="cd-name" className="cd-name">
-                          {IDENTITY.name}
-                        </h1>
-                        <p className="cd-card__lede">{IDENTITY.lede}</p>
+                        <p className="cd-card__title">{p.name}</p>
+                        <p className="cd-card__lede">{p.prose.short}</p>
+                        <a
+                          className="cd-card__link"
+                          href={`#cd-work-${p.id}`}
+                        >
+                          Read case
+                        </a>
                       </div>
                     </article>
                   );
-                }
+                })}
+              </div>
 
-                const p = item.project;
-                return (
-                  <article
-                    key={item.id}
-                    className="cd-card"
-                    data-depth={depth}
-                    data-throw={isThrowing ? (throwing.dir < 0 ? "left" : "right") : undefined}
-                    aria-hidden={!isFront}
-                    style={inlineStyle}
-                  >
-                    <div className="cd-card__head">
-                      <span className="cd-card__mark">
-                        Card {idx + 1} / {total}
-                      </span>
-                      <span>{STATUS_LABEL[p.status]}</span>
-                    </div>
-                    <div className="cd-card__media">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
-                      <img
-                        src={`/work/${p.id}.webp`}
-                        width={960}
-                        height={600}
-                        alt={p.shortName ?? p.name}
-                        decoding="async"
-                        draggable={false}
-                      />
-                    </div>
-                    <div className="cd-card__foot">
-                      <p className="cd-card__title">{p.name}</p>
-                      <p className="cd-card__lede">{p.prose.short}</p>
-                      <a
-                        className="cd-card__link"
-                        href={`#cd-work-${p.id}`}
-                        tabIndex={isFront ? 0 : -1}
-                      >
-                        Read case
-                      </a>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            <div className="cd-deck__controls">
-              <button
-                type="button"
-                className="cd-deck__btn"
-                onClick={() => flick(-1, 1)}
-                aria-label="Previous card"
-              >
-                Prev
-              </button>
-              <span className="cd-deck__count cd-num" aria-live="polite">
-                {topIndex + 1} / {total}
-                <span className="visually-hidden">
-                  {" "}
-                  ({DECK_ITEMS[topIndex].kind === "owner" ? IDENTITY.name : DECK_ITEMS[topIndex].project.name})
+              <div className="cd-deck__controls">
+                <button
+                  type="button"
+                  className="cd-deck__btn"
+                  onClick={() => go(-1)}
+                  aria-label="Previous card"
+                >
+                  Prev
+                </button>
+                <span className="cd-deck__count cd-num" aria-live="polite">
+                  {front + 1} / {total}
                 </span>
-              </span>
-              <button
-                type="button"
-                className="cd-deck__btn"
-                onClick={() => flick(1, -1)}
-                aria-label="Next card"
-              >
-                Next
-              </button>
+                <button
+                  type="button"
+                  className="cd-deck__btn"
+                  onClick={() => go(1)}
+                  aria-label="Next card"
+                >
+                  Next
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div className="cd-hero__side">
-            <p className="cd-hero__statement">{IDENTITY.method}</p>
-            <p className="cd-hero__proof">
-              <span className="cd-num">{FIGURES[1].value}</span> {FIGURES[1].label} across{" "}
-              <span className="cd-num">{FIGURES[0].value}</span> {FIGURES[0].label}.
-            </p>
-            <CtaRow />
-          </div>
-        </section>
+            <div className="cd-hero__side" data-cd="side" onFocus={reveal(0)}>
+              <p className="cd-hero__statement">{IDENTITY.method}</p>
+              <p className="cd-hero__proof">
+                <span className="cd-num">{FIGURES[1].value}</span> {FIGURES[1].label} across{" "}
+                <span className="cd-num">{FIGURES[0].value}</span> {FIGURES[0].label}.
+              </p>
+              <CtaRow />
+            </div>
+          </section>
+        </div>
 
         <section className="cd-own" aria-labelledby="cd-own-h">
           <div className="cd-own__card">
