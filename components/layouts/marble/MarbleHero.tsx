@@ -1,4 +1,5 @@
 import "./styles.css";
+import { useRef } from "react";
 import { IDENTITY, PROJECTS, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
@@ -7,23 +8,29 @@ import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 import { Marble } from "./Marble";
+import { useMarbleScroll } from "./useMarbleScroll";
 
-/* Marble: a slow sheet of marbled colour sweeps in from the top right of a
-   white page. A large headline sits across it, a strip of figures closes the
-   first screen, and the work follows on plain paper. */
+/* Marble: one continuous sheet of marbled colour sweeps in from the top right,
+   continues behind the figures strip down the rest of the page, swells into the
+   empty right space beside the work intro, decision, career heading and
+   contact, and narrows to a right-margin ribbon (or edge sliver on phones)
+   beside the project cards. Its static clip-path is built from measured text
+   boxes; inside it a sticky 100svh canvas moves the marbling with the page and
+   combs it slowly from the scroll offset (sheet.ts, shader.ts, useMarbleScroll.ts). */
 
 const PROOF = [STATS.signatures, STATS.awsDetectionScope, STATS.agentControls, STATS.securityReviews];
-const DECISION = decisionById("d-12");
+const DECISION = decisionById("d-05");
 
 export default function MarbleHero() {
+  const root = useRef<HTMLDivElement>(null);
+  useMarbleScroll(root);
   return (
-    <div className="mb-root">
+    <div className="mb-root" ref={root}>
       <SkipLink targetId="marble-main" />
+      <div className="mb-ground" data-mb-ground aria-hidden="true">
+        <Marble className="mb-canvas" />
+      </div>
       <div className="mb-first">
-        <div className="mb-ground" aria-hidden="true">
-          <Marble className="mb-canvas" />
-        </div>
-
         <header className="mb-bar">
           <a className="mb-mark" href="#marble-main">
             {IDENTITY.name}
@@ -71,7 +78,7 @@ export default function MarbleHero() {
           </div>
           <ul className="mb-work">
             {PROJECTS.map((p) => (
-              <li key={p.id} className="mb-tile">
+              <li key={p.id} className="mb-tile" data-mb-settle>
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export, sizes are fixed */}
                 <img src={`/work/${p.id}.webp`} alt="" width={960} height={600} loading="lazy" />
                 <div className="mb-tile__body">
@@ -96,15 +103,15 @@ export default function MarbleHero() {
             <h2 id="mb-decision-h">{DECISION.title}</h2>
           </div>
           <dl className="mb-record">
-            <div>
+            <div data-mb-settle>
               <dt>The problem</dt>
               <dd>{DECISION.problem}</dd>
             </div>
-            <div>
+            <div data-mb-settle>
               <dt>I chose</dt>
               <dd>{DECISION.decided}</dd>
             </div>
-            <div>
+            <div data-mb-settle>
               <dt>I turned down</dt>
               <dd>{DECISION.rejected}</dd>
             </div>
@@ -117,7 +124,7 @@ export default function MarbleHero() {
           </div>
           <ol className="mb-roles">
             {CAREER.map((role) => (
-              <li key={role.id} className="mb-role">
+              <li key={role.id} className="mb-role" data-mb-settle>
                 <p className="mb-role__period">{period(role.period)}</p>
                 <div>
                   <h3>{role.title}</h3>
@@ -129,7 +136,7 @@ export default function MarbleHero() {
           </ol>
         </section>
 
-        <section id="mb-contact" className="mb-section mb-contact" aria-labelledby="mb-contact-h">
+        <section id="mb-contact" className="mb-section mb-contact" aria-labelledby="mb-contact-h" data-mb-settle>
           <h2 id="mb-contact-h">{AVAILABILITY}</h2>
           <CtaRow />
           <ul className="mb-contacts">

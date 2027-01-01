@@ -1,4 +1,6 @@
-/* Marbled paper in one full-screen triangle.
+import { flowAt } from "./sheet";
+
+/* Marbled paper in one full-screen triangle inside a sticky viewport canvas.
 
    Source: GLSL Studies by Gökay Aydoğan, print/lib/11_combed_marbling_bands.glsl
    https://github.com/gokayfem/glsl-studies  MIT licence, full text in
@@ -7,8 +9,10 @@
    What changed: kept the marbling only (value noise, the five-octave cloud,
    the circular "deposit" displacement, the comb and the soft-edged stripe).
    Removed the bound book it was wrapped round, its lighting, camera and grain.
-   The pigments now come from the theme's tokens, the scale is in CSS pixels,
-   and the comb and the drops drift slowly with time. */
+   The pigments now come from the theme's tokens and the scale is in CSS pixels.
+   The pattern is fixed to page coordinates (adding uScrollPx to y so the marble
+   moves with the text), while flowAt() drives a slower comb drift on top of
+   that. Scrolling back plays both backwards; no clock. */
 
 const VERTEX = `#version 300 es
 void main() {
@@ -21,7 +25,8 @@ precision highp float;
 precision highp int;
 uniform vec2 uResolution;
 uniform float uScale;
-uniform float uTime;
+uniform float uScrollPx;
+uniform float uFlow;
 uniform vec3 uPigment[6];
 out vec4 fragColor;
 const float tau = 6.2831853;
@@ -71,9 +76,10 @@ float stripe(float x, float a, float b, float w) {
 }
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uScale;
+  px.y += uScrollPx;
   vec2 p = px / 760.;
   vec2 span = uResolution / uScale / 760.;
-  float s = comb(p, span, uTime * .22);
+  float s = comb(p, span, uFlow * .16);
   float w = clamp(.6 * fwidth(s), .003, .13);
   float t = fract(s);
   vec3 c = uPigment[0];
@@ -91,7 +97,8 @@ export interface MarbleProgram {
   gl: WebGL2RenderingContext;
   resolution: WebGLUniformLocation | null;
   scale: WebGLUniformLocation | null;
-  time: WebGLUniformLocation | null;
+  scrollPx: WebGLUniformLocation | null;
+  flow: WebGLUniformLocation | null;
 }
 
 /** "#rrggbb" to 0..1 channels. */
@@ -129,14 +136,22 @@ export function createMarble(canvas: HTMLCanvasElement): MarbleProgram | null {
     gl,
     resolution: gl.getUniformLocation(program, "uResolution"),
     scale: gl.getUniformLocation(program, "uScale"),
-    time: gl.getUniformLocation(program, "uTime"),
+    scrollPx: gl.getUniformLocation(program, "uScrollPx"),
+    flow: gl.getUniformLocation(program, "uFlow"),
   };
 }
 
-export function drawMarble({ gl, resolution, scale, time }: MarbleProgram, dpr: number, seconds: number): void {
+export function drawMarble(
+  { gl, resolution, scale, scrollPx, flow }: MarbleProgram,
+  cssWidth: number,
+  cssHeight: number,
+  dpr: number,
+  scrollOffset: number,
+  viewport: number,
+): void {
   const canvas = gl.canvas as HTMLCanvasElement;
-  const width = Math.round(canvas.clientWidth * dpr);
-  const height = Math.round(canvas.clientHeight * dpr);
+  const width = Math.round(cssWidth * dpr);
+  const height = Math.round(cssHeight * dpr);
   if (!width || !height) return;
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
@@ -145,6 +160,7 @@ export function drawMarble({ gl, resolution, scale, time }: MarbleProgram, dpr: 
   }
   gl.uniform2f(resolution, width, height);
   gl.uniform1f(scale, dpr);
-  gl.uniform1f(time, seconds);
+  gl.uniform1f(scrollPx, scrollOffset);
+  gl.uniform1f(flow, flowAt(scrollOffset, viewport));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }

@@ -49,12 +49,12 @@ export const STATS = {
   awsDetectionScope: {
     value: "1,400+",
     label: "AWS accounts",
-    context: "Checked against the security rules I own, by detections I deploy and maintain.",
+    context: "Covered by the AWS security baseline I own and the detections I maintain.",
   },
   signatures: {
     value: "200+",
     label: "cloud detections",
-    context: "Written in Python. Each failed check tells the owner which resource is wrong and how to fix it.",
+    context: "Python checks on cloud configuration. Each failed check tells the owner which resource is wrong and how to fix it.",
   },
   agentControls: {
     value: "16",
@@ -66,20 +66,20 @@ export const STATS = {
        so no sentence may say they do. */
     value: "20+",
     label: "AWS toxic combinations",
-    context: "AWS findings that are low severity alone but form a privilege-escalation path together, with documented paths from DataDog's public pathfinding.cloud catalog included.",
+    context: "Separate AWS findings that form one attack path together, with documented paths from Datadog's public pathfinding.cloud catalog included.",
   },
   escalationPaths: {
     value: "65+",
     label: "escalation paths",
     /* ATTRIBUTION. The path catalogue is pathfinding.cloud, a public project
-       maintained by DataDog. Every sentence using this count says "mapped to"
+       maintained by Datadog. Every sentence using this count says "mapped to"
        or "matched against", never "built" or "discovered". */
-    context: "Mapped from pathfinding.cloud, DataDog's public escalation-path catalog, by review-aws-iam-policies across 10 privilege-escalation classes.",
+    context: "Mapped from pathfinding.cloud, Datadog's public escalation-path catalog, by the IAM policy review tool across 10 privilege-escalation classes.",
   },
   escalationClasses: {
     value: "10",
     label: "privilege-escalation classes",
-    context: "The classes review-aws-iam-policies checks, pairing deterministic checks with a model pass and tagging every finding with its source.",
+    context: "The classes the IAM policy review tool checks, pairing deterministic checks with a model pass and tagging every finding with its source.",
   },
   goatFindings: {
     value: "32",
@@ -146,8 +146,8 @@ export const SR_SUMMARY =
   "Koushik Kotamraju is a Principal Technical Security Engineer at Yahoo, on the cloud security team (the Paranoids). " +
   `${S.experience.value} in engineering, ${S.cloudYears.value} of them in cloud security on AWS. ` +
   `He owns the AWS security baseline for every engineering team and maintains ${S.signatures.value} detections across ${S.awsDetectionScope.value} AWS accounts. ` +
-  `He builds security for AI agents: MCP tools that give coding agents ${S.mcpBaselines.value} AWS, GCP, Kubernetes, and Docker controls, used in 0 of 24 builds at first and 32 of 33 after 19 rounds of evaluation, and ${S.agentControls.value} controls for an AI-agent runtime. ` +
-  `He built a correlation engine for ${S.awsToxicCombinations.value} AWS toxic combinations in total, with documented paths from DataDog's public pathfinding.cloud catalog included (validated, rollout pending), an IAM policy review tool benchmarked against ${S.goatFindings.value} ground-truth findings he wrote first, and an attack-research pipeline with human review. ` +
+  `He builds security for AI agents: MCP tools that give coding agents ${S.mcpBaselines.value} AWS, GCP, Kubernetes, and Docker controls, looked up in 0 of 24 test sessions at first, 22 of 24 with a one-line hint and 32 of 33 with the team's final design, and ${S.agentControls.value} controls for an AI-agent runtime. ` +
+  `He built a correlation engine for ${S.awsToxicCombinations.value} AWS toxic combinations in total, with documented paths from Datadog's public pathfinding.cloud catalog included (validated, rollout pending), an IAM policy review tool benchmarked against ${S.goatFindings.value} ground-truth findings he wrote first, and an attack-research pipeline with human review. ` +
   `He has led ${S.securityReviews.value} cloud security architecture reviews, and earlier led infrastructure and security teams of up to ${S.teamLed.value} engineers at CYR3CON. ` +
   "He is open to Principal and Staff security engineering roles and to cloud security management.";
 

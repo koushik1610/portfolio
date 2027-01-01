@@ -1,176 +1,80 @@
 import "./styles.css";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { flushSync } from "react-dom";
-import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
-import { DAYPARTS, daypartOf, type Daypart } from "@/lib/daypart";
-import { withViewTransition } from "@/lib/rotation";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
-import { BigName } from "@/components/layouts/_shared/BigName";
-import { HoursSky } from "./HoursSky";
+import { Disc, Ground } from "./HoursSky";
+import { useFall } from "./useFall";
 import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 
-/* Hours: the page follows the visitor's clock from light to dark. The owner's
-   ink sketch (2026-12-17) has three panels; each one is a part of the day.
-   At a desk for working hours, standing for the evening, falling for late
-   night. When the visitor's clock crosses into the next part, the new ground
-   spreads from the clock line (styles.css, in the page's one View Transition).
-   Reference, study only: brandonyasin.com. No code or assets taken. */
-
-const PLATES: Record<Daypart, { file: string; label: string; alt: string; height: number }> = {
-  day: { file: "desk", label: "Working hours", alt: "Ink sketch of Koushik at a desk, typing on a laptop, a mug beside it", height: 657 },
-  evening: { file: "standing", label: "Evening", alt: "Ink sketch of Koushik standing, one hand in a pocket, looking up", height: 647 },
-  night: { file: "falling", label: "Late night", alt: "Ink sketch of Koushik falling backwards through empty space, arms flung out", height: 657 },
-};
-const PLATE_WIDTH = 1500;
-const WIDTHS = [390, 780, 1280, 1500];
-const srcSet = (file: string) => WIDTHS.map((w) => `/hours/${file}-${w}.webp ${w}w`).join(", ");
-/* The plate crops its picture with object-fit: cover, so the picture is wider
-   than its box: about 90vw on a wide screen, 170vw on a phone. */
-const PLATE_SIZES = "(min-width: 1024px) 90vw, 170vw";
+/* Hours: one day in one fall. The owner's three ink drawings are cut out of
+   their paper and travel with the text. He works at the desk in front of his
+   name, stands up beside the statement while its words fill in, goes over,
+   and falls past every project and role while day turns to night. He lands
+   back at the desk, next to the letter. The scroll position is the only input
+   (travel.ts, useFall.ts). Under reduced motion nothing is pinned or moved and
+   each drawing rests in the text. References, study only, no code, art or text
+   taken: "My portfolio is a free fall" and "The chair passed QA" (saved reels). */
 
 const DECISION = decisionById("d-11");
-const BASELINE = projectById("baseline");
-const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
-const [FIRST] = IDENTITY.name.split(" ");
-const CASES = PROJECTS.map((p) => ({ ...p, why: PROJECT_WHY[p.id] }));
+const FIGURES = [STATS.signatures, STATS.awsDetectionScope];
+const [FIRST, ...REST] = IDENTITY.name.split(" ");
+const WORDS = IDENTITY.method.split(" ");
 
-const clockFormat = () => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-const hourFormat = () => new Intl.DateTimeFormat(undefined, { hour: "numeric" });
-/** "6 AM to 5 PM" in the visitor's own clock style. */
-function rangeOf(index: number): string {
-  const fmt = hourFormat();
-  const at = (h: number) => fmt.format(new Date(2000, 0, 1, h));
-  return `${at(DAYPARTS[index][1])} to ${at(DAYPARTS[(index + 1) % DAYPARTS.length][1])}`;
-}
+const ART = {
+  desk: { w: 990, h: 607, half: 495, alt: "Ink drawing of Koushik at a desk, typing on a laptop, a mug beside it" },
+  standing: { w: 505, h: 633, half: 252, alt: "Ink drawing of Koushik standing, one hand in a pocket, looking up" },
+  falling: { w: 1015, h: 627, half: 507, alt: "Ink drawing of Koushik falling backwards through empty space, arms flung out" },
+} as const;
+type Drawing = keyof typeof ART;
 
-function preload(part: Daypart): Promise<void> {
-  const img = new Image();
-  img.sizes = PLATE_SIZES;
-  img.srcset = srcSet(PLATES[part].file);
-  return img.decode().catch(() => {});
-}
-
-/** Keeps the clock line and the daypart current, minute by minute. A change of
- *  daypart runs the wipe from the clock line. */
-function useVisitorClock() {
-  const [now, setNow] = useState(() => new Date());
-  const [part, setPart] = useState<Daypart>(() => daypartOf(new Date().getHours()));
-  const clockRef = useRef<HTMLTimeElement>(null);
-  const partRef = useRef(part);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.daypart = partRef.current;
-    const wipeTo = async (next: Daypart) => {
-      partRef.current = next;
-      await preload(next);
-      const box = clockRef.current?.getBoundingClientRect();
-      const x = box ? box.left + box.width / 2 : window.innerWidth / 2;
-      const y = box ? box.top + box.height / 2 : 0;
-      const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-      root.style.setProperty("--hr-wipe-at", `${x}px ${y}px`);
-      root.style.setProperty("--hr-wipe-r", `${Math.ceil(r)}px`);
-      withViewTransition("hr-wiping", () => {
-        flushSync(() => setPart(next));
-        root.dataset.daypart = next;
-      }, () => {
-        root.style.removeProperty("--hr-wipe-at");
-        root.style.removeProperty("--hr-wipe-r");
-      });
-    };
-    let timer = 0;
-    const tick = () => {
-      const t = new Date();
-      setNow(t);
-      const next = daypartOf(t.getHours());
-      if (next !== partRef.current) void wipeTo(next);
-      timer = window.setTimeout(tick, 60_000 - (t.getSeconds() * 1000 + t.getMilliseconds()) + 20);
-    };
-    tick();
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  return { now, part, clockRef };
-}
-
-function Plate({ part, now, clockRef }: ReturnType<typeof useVisitorClock>) {
-  const plate = PLATES[part];
+/** One drawing: the cut-out, over its loose ink. The ink is a mask filled with
+ *  the text colour, so splashes stay visible when the ground goes dark. */
+function Ink({ of, sizes, first, still, alt = true }: { of: Drawing; sizes: string; first?: boolean; still?: boolean; alt?: boolean }) {
+  const a = ART[of];
   return (
-    <figure className="hr-plate">
-      <div className="hr-plate__sheet" data-plate={plate.file}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
-        <img key={plate.file} className="hr-plate__art" src={`/hours/${plate.file}-1280.webp`} srcSet={srcSet(plate.file)} sizes={PLATE_SIZES} width={PLATE_WIDTH} height={plate.height} alt={plate.alt} fetchPriority="high" decoding="async" />
-      </div>
-      <figcaption className="hr-plate__caption">
-        <p className="hr-clock">
-          <time ref={clockRef} dateTime={now.toISOString()}>{clockFormat().format(now)}</time> where you are. {plate.label}.
-        </p>
-        <ol className="hr-day" aria-label="The drawing follows your clock">
-          {DAYPARTS.map(([id], i) => (
-            <li key={id} className="hr-day__part" aria-current={id === part ? "time" : undefined}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
-              <img src={`/hours/${PLATES[id].file}-390.webp`} width={390} height={Math.round((PLATES[id].height * 390) / PLATE_WIDTH)} alt="" decoding="async" />
-              <span className="hr-day__label">{PLATES[id].label}</span>
-              <span className="hr-day__range">{rangeOf(i)}</span>
-            </li>
-          ))}
-        </ol>
-      </figcaption>
-    </figure>
+    <span className={still ? "hr-ink hr-ink--still" : "hr-ink"} style={{ "--ink": `url(/hours/${of}-ink.webp)`, aspectRatio: `${a.w} / ${a.h}` } as CSSProperties}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimized images */}
+      <img src={`/hours/${of}-cut-${a.w}.webp`} srcSet={`/hours/${of}-cut-${a.half}.webp ${a.half}w, /hours/${of}-cut-${a.w}.webp ${a.w}w`} sizes={sizes} width={a.w} height={a.h} alt={alt ? a.alt : ""} fetchPriority={first ? "high" : undefined} loading={still ? "lazy" : undefined} decoding="async" />
+    </span>
   );
 }
 
-/** The work as one index. Opening a project turns the reading pane into its
- *  case study in place, with no page load (an accordion: heading, button,
- *  region). One case is always open. */
-function Work() {
-  const [open, setOpen] = useState(CASES[0].id);
+/** A sheet of paper and, beside it, the open space the figure falls through. */
+function Row({ side, turn, tilt, wide, children }: { side: "left" | "right"; turn: number; tilt: number; wide?: boolean; children: ReactNode }) {
   return (
-    <section id="hr-work" className="hr-work" aria-labelledby="hr-work-h">
-      <div className="hr-work__head">
-        <h2 id="hr-work-h">Work</h2>
-        <p>Open one to read it here.</p>
-      </div>
-      <div className="hr-cases" style={{ "--n": CASES.length } as CSSProperties}>
-        {CASES.map((c) => {
-          const on = c.id === open;
-          return (
-            <div key={c.id} className="hr-case" data-open={on ? "" : undefined}>
-              <h3 className="hr-case__h">
-                <button type="button" id={`hr-btn-${c.id}`} className="hr-case__btn" aria-expanded={on} aria-controls={`hr-case-${c.id}`} onClick={() => setOpen(c.id)}>
-                  <span className="hr-case__name">{c.name}</span>
-                  <span className="hr-case__status">{STATUS_LABEL[c.status]}</span>
-                </button>
-              </h3>
-              <div id={`hr-case-${c.id}`} role="region" aria-labelledby={`hr-btn-${c.id}`} className="hr-case__body" hidden={!on}>
-                <p className="hr-case__why"><strong>{c.why.wrong}</strong> {c.why.mattered}</p>
-                <p className="hr-case__text">{c.prose.medium}</p>
-                <dl className="hr-facts">
-                  <div><dt>Status</dt><dd>{STATUS_LABEL[c.status]}</dd></div>
-                  {c.stat ? <div><dt>Figure</dt><dd><span className="hr-num">{c.stat.value}</span> {c.statLabel ?? c.stat.label}</dd></div> : null}
-                  {c.caveat ? <div><dt>Caveat</dt><dd>{c.caveat}</dd></div> : null}
-                </dl>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </section>
+    <div className="hr-row" data-side={side} data-wide={wide ? "" : undefined}>
+      <span className="hr-slot" data-r={turn} aria-hidden="true" />
+      <div className="hr-row__sheet"><div className="hr-sheet" data-tilt={tilt}>{children}</div></div>
+    </div>
   );
 }
+
+const TURNS = [18, -14, 24, -20, 12, -26, 16];
 
 export default function HoursHero() {
-  const clock = useVisitorClock();
+  const root = useRef<HTMLDivElement>(null);
+  useFall(root);
 
   return (
-    <div className="hr-root">
+    <div className="hr-root" ref={root}>
       <SkipLink targetId="hours-main" />
+
+      <div className="hr-sky" aria-hidden="true">
+        <span className="hr-sky__dusk" data-hr="dusk" />
+        <span className="hr-sky__night" data-hr="night" />
+        <span className="hr-sky__disc" data-hr="sun"><Disc className="hr-sun" /></span>
+        <span className="hr-sky__disc" data-hr="moon"><Disc className="hr-moon" /></span>
+      </div>
+      <div className="hr-fall">
+        <div className="hr-faller" data-hr="faller"><Ink of="falling" sizes="(min-width: 768px) 40vw, 70vw" /></div>
+      </div>
+
       <header className="hr-bar">
-        <a className="hr-mark" href="#hours-main">{FIRST}<span className="visually-hidden"> Kotamraju, home</span></a>
+        <a className="hr-mark" href="#hours-main">{FIRST}<span className="visually-hidden"> {REST.join(" ")}, home</span></a>
         <nav className="hr-links" aria-label="Sections">
           <a href="#hr-work">Work</a>
           <a href="#hr-decision">Decision</a>
@@ -187,40 +91,56 @@ export default function HoursHero() {
 
       <main {...skipTarget("hours-main")}>
         <section className="hr-hero" aria-labelledby="hr-name">
+          <h1 id="hr-name" className="hr-name" data-hr="name"><span className="hr-name__first">{FIRST}</span> <span className="hr-name__last">{REST.join(" ")}</span></h1>
+          <div className="hr-hero__desk"><Ink of="desk" sizes="(min-width: 768px) 66vw, 118vw" first /></div>
           <div className="hr-hero__text">
-            <h1 id="hr-name" className="hr-name">{IDENTITY.name}</h1>
             <p className="hr-lede">{IDENTITY.lede}</p>
-            <p className="hr-proof"><span className="hr-num">{FIGURES[1].value}</span> {FIGURES[1].label} across <span className="hr-num">{FIGURES[0].value}</span> {FIGURES[0].label}. The <a href="/resume/">résumé</a> has the rest.</p>
-            {/* One action in the hero. Résumé is the link above, and both sit together again in Write to me. */}
+            {/* One action in the hero. Both sit together again in Write to me. */}
             <a className="th-btn th-btn--primary" href={EMAIL_HREF}>Email me</a>
           </div>
-          <Plate {...clock} />
         </section>
 
-        <section className="hr-own" aria-labelledby="hr-own-h">
-          <h2 id="hr-own-h" className="hr-statement">{IDENTITY.method}</h2>
-          <div className="hr-own__base">
-            <h3>{BASELINE.name}</h3>
-            <p>{BASELINE.prose.medium}</p>
-            <dl className="hr-figures">
-              {FIGURES.map((s) => (
-                <div key={s.label}>
-                  <dt><span className="hr-figures__n">{s.value}</span> {s.label}</dt>
-                  <dd>{s.context}</dd>
-                </div>
-              ))}
-            </dl>
+        <section className="hr-own" data-hr="own" aria-labelledby="hr-own-h">
+          <div className="hr-own__pin" data-hr="pin">
+            <div className="hr-own__text">
+              <h2 id="hr-own-h" className="hr-statement" data-hr="words" style={{ "--n": WORDS.length } as CSSProperties}>
+                {WORDS.map((word, i) => <span key={i} style={{ "--i": i } as CSSProperties}>{word}{i < WORDS.length - 1 ? " " : ""}</span>)}
+              </h2>
+              <dl className="hr-figures">
+                {FIGURES.map((s) => (
+                  <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>
+                ))}
+              </dl>
+            </div>
+            <div className="hr-stand" data-hr="stand">
+              <span className="hr-stand__shade" data-hr="shade" aria-hidden="true" />
+              <div className="hr-stand__body" data-hr="body"><Ink of="standing" sizes="(min-width: 768px) 40vw, 60vw" /></div>
+            </div>
           </div>
         </section>
 
-        <Work />
+        <section id="hr-work" className="hr-work" data-hr="work" aria-labelledby="hr-work-h">
+          <h2 id="hr-work-h">Work</h2>
+          <Ink of="falling" sizes="60vw" still alt={false} />
+          {PROJECTS.map((p, i) => (
+            <Row key={p.id} side={i % 2 ? "right" : "left"} turn={TURNS[i % TURNS.length]} tilt={i % 2 ? 0.8 : -0.8}>
+              <article className="hr-case" aria-labelledby={`hr-case-${p.id}`}>
+                <h3 id={`hr-case-${p.id}`}>{p.name}</h3>
+                <p className="hr-case__why"><strong>{PROJECT_WHY[p.id].wrong}</strong> {PROJECT_WHY[p.id].mattered}</p>
+                <p className="hr-case__text">{p.prose.medium}</p>
+                <dl className="hr-facts">
+                  <div><dt>Status</dt><dd>{STATUS_LABEL[p.status]}</dd></div>
+                  {p.stat ? <div><dt>Figure</dt><dd><span className="hr-num">{p.stat.value}</span> {p.statLabel ?? p.stat.label}</dd></div> : null}
+                  {p.caveat ? <div><dt>Caveat</dt><dd>{p.caveat}</dd></div> : null}
+                </dl>
+              </article>
+            </Row>
+          ))}
+        </section>
 
         <section id="hr-decision" className="hr-decision" aria-labelledby="hr-decision-h">
-          <div className="hr-decision__lead">
+          <Row side="right" turn={34} tilt={0.5} wide>
             <h2 id="hr-decision-h">{DECISION.title}</h2>
-            {DECISION.quote ? <p className="hr-quote">&ldquo;{DECISION.quote.text}&rdquo;</p> : null}
-          </div>
-          <div>
             <dl className="hr-record">
               <div><dt>The problem</dt><dd>{DECISION.problem}</dd></div>
               <div><dt>I chose</dt><dd>{DECISION.decided}</dd></div>
@@ -234,29 +154,32 @@ export default function HoursHero() {
                 {DECISION.limitation ? <div><dt>Limit</dt><dd>{DECISION.limitation}</dd></div> : null}
               </dl>
             </details>
-          </div>
+          </Row>
         </section>
 
-        <section id="hr-career" className="hr-career" aria-labelledby="hr-career-h">
+        <section id="hr-career" className="hr-career" data-hr="career" aria-labelledby="hr-career-h">
+          <span className="hr-slot hr-slot--lead" data-r={-10} aria-hidden="true" />
           <h2 id="hr-career-h">Where I have worked</h2>
-          <ol className="hr-roles">
-            {CAREER.map((r) => (
-              <li key={r.id}>
-                <p className="hr-roles__when">{period(r.period)}</p>
+          <div className="hr-career__path">
+            <svg className="hr-thread" data-hr="line" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path pathLength="1" d="M50 0C50 30 24 24 24 50S76 110 76 150S24 210 24 250S76 310 76 350S50 380 50 400" />
+            </svg>
+            {CAREER.map((r, i) => (
+              <Row key={r.id} side={i % 2 ? "right" : "left"} turn={[372, 340, 384, 366][i % 4]} tilt={i % 2 ? 1.1 : -1.1}>
+                <p className="hr-role__when">{period(r.period)}</p>
                 <h3>{r.title}</h3>
-                <p className="hr-roles__org">{r.org}</p>
-              </li>
+                <p className="hr-role__org">{r.org}</p>
+                {r.note ? <p className="hr-role__note">{r.note}</p> : null}
+              </Row>
             ))}
-          </ol>
+          </div>
         </section>
 
         <section id="hr-contact" className="hr-contact" aria-labelledby="hr-contact-h">
-          <div className="hr-contact__lead">
+          <div className="hr-contact__sheet"><div className="hr-sheet" data-tilt={-0.6}>
             <h2 id="hr-contact-h">Write to me</h2>
             <p>{AVAILABILITY}.</p>
             <CtaRow />
-          </div>
-          <div>
             <ul className="hr-contact__list">
               {CONTACT.map((c) => (
                 <li key={c.k}>
@@ -269,14 +192,14 @@ export default function HoursHero() {
               ))}
             </ul>
             <AskAI id="hr-ask" />
-          </div>
+          </div></div>
+          <div className="hr-contact__desk" data-hr="desk"><Ink of="desk" sizes="(min-width: 1024px) 46vw, 100vw" alt={false} /></div>
         </section>
         <SrSummary />
       </main>
 
       <footer className="hr-footer">
-        <HoursSky />
-        <BigName name={FIRST} className="hr-big" />
+        <Ground />
         <div className="hr-footer__line"><p>{IDENTITY.name}</p><p>{CONTENT_REVISION.label}</p></div>
       </footer>
     </div>

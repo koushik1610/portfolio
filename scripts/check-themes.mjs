@@ -88,8 +88,9 @@ for (const slug of slugs) {
   else {
     const tok = readFileSync(tokPath, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const sels = [...tok.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim());
-    // A theme that follows the visitor's clock may add a block per daypart
-    // (lib/daypart.ts). The first block is still the plain scope.
+    // A theme whose scene changes (Hours' day, evening, night from scroll)
+    // may add a block per data-daypart value. The first block is still the
+    // plain scope.
     const daypart = new RegExp(`^:root\\[data-theme="${slug}"\\]\\[data-daypart="[a-z]+"\\]$`);
     sels.forEach((sel, i) => {
       if (sel === `:root[data-theme="${slug}"]` || (i > 0 && daypart.test(sel))) return;

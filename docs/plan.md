@@ -1,8 +1,8 @@
 # Portfolio plan
 
-Updated 2026-12-28. The owner's working copy is a private page; this file is the record in the repo. Update both together.
+Updated 2026-12-30. The owner's working copy is a private page; this file is the record in the repo. Update both together.
 
-## Status on 2026-12-28
+## Status on 2026-12-30
 
 Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon, Marble and the AI experiments page. Datum is in PR 44.
 
@@ -15,6 +15,8 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon, Marble and the AI ex
 | Lab: dark research index with a particle specimen | Live (PR 11) |
 | Retire Detect, Nudge, Board, Waterline, Lock, Unmask, Line, Wall, Rack and Flow | Done (PR 10) |
 | Hours: the owner's sketch, following the visitor's clock | Live (PR 19) |
+| Hours: three ink drawings that change only with scroll, day to night | Live (PR 47) |
+| Hours: the drawings leave their frame and fall the length of the page with the text | In PR (S-P42) |
 | Hero list and Unslop fixes on Orb, Reveal and Lab | Live (PR 18, PR 20, PR 21, PR 23) |
 | Titles, social cards and SEO audit fixes | Live (PR 17, PR 22) |
 | Smoke test exit fix | Merged (PR 24) |
@@ -31,7 +33,7 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon, Marble and the AI ex
 | Three fixes from a design checklist pass | Live (PR 36) |
 | Marble: slow marbled shader ground | Live (PR 40) |
 | Datum: light, type-led page on measured metric hairlines | In PR (PR 44) |
-| Line: the lower page of the new Line theme (part b) | In progress |
+| Reveal: pin the scroll stage at every size; Horizon: scroll fallback for the circular reveal | In PR (S-P37) |
 | A landscape photo of the owner, 2400 px or wider | On hold |
 | One proper case study | On hold |
 
@@ -53,7 +55,7 @@ Size: S is one short session, M is one long session, L is several.
 | 3 | "In a hurry?" panel for recruiters (done, PR 34) | [Kayzee XP](https://github.com/lefotugrapher/kayzee-xp), lefotugrapher | No licence file, reference only | One panel with a summary, CV, email and top projects, with Currently and Previously columns | Nothing | S |
 | 4 | Case study that grows from a thumbnail | [brandonyasin.com](https://brandonyasin.com/), Brandon Yasin, shown in [this reel](https://www.instagram.com/reel/Df1jx5CDCvl/) | Reference only | A project thumbnail grows into its case study | The three gaps in the case study draft | L |
 | 5 | Second page transition (done, PR 35) | [Kopp's seven page transitions](https://www.instagram.com/reel/Dg0tPH4Il5C/), Kopp | Reference only | The colour stack between themes, in each theme's own tokens | Nothing | S |
-| 6 | Hours footer that changes with the hour (done, PR 38) | [Footer scene post](https://www.instagram.com/p/DhI2iydxwXg/), creator not recorded | Reference only, own art | The footer sky follows the visitor's clock | Nothing | M |
+| 6 | Hours footer that changes with the hour (done, PR 38; now keyed on the scroll scene in S-P36) | [Footer scene post](https://www.instagram.com/p/DhI2iydxwXg/), creator not recorded | Reference only, own art | The footer sky follows the scene | Nothing | M |
 | 7 | AI security experiment | [garak](https://github.com/NVIDIA/garak), NVIDIA | Apache-2.0 | Test a local model against prompt injection, then publish method, results and failures | A yes. It is a proposal only | L |
 | 8 | Design slop check of every live page (done, PR 36) | [no-ai-design-slop](https://github.com/MengTo/Skills), MengTo | MIT | A second checklist pass next to sloplint | Nothing | S |
 | 9 | Handwritten name on Hours | [Tegaki](https://github.com/gkurt/tegaki), gkurt | MIT | Hours writes its name by hand | A request for it | S |

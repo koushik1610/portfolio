@@ -1,5 +1,5 @@
 import "./styles.css";
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { IDENTITY, PROJECTS, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById } from "@/lib/profile";
 import { STATUS_LABEL, period, periodParts } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
@@ -7,9 +7,13 @@ import { HurryPanel } from "@/components/HurryPanel";
 import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components/SiteControls";
 import { ContactLabel } from "@/components/icons/SiteIcon";
 import { rimAngle } from "./route";
+import { watchCover } from "@/components/layouts/_shared/scrollStage";
 
 /* Horizon: the career sits on the rim of a planet, and daylight opens out of
-   it in one circular reveal. All motion is CSS. */
+   it in one circular reveal. Browsers with CSS scroll timelines animate the
+   disc from `entry 0% cover 55%`; browsers without them get the same transform
+   from the scroll position through watchCover, with the same start (12svh down,
+   scale 0.45) and end. Nothing moves under reduced motion. */
 
 const [FIRST, ...REST] = IDENTITY.name.split(" ");
 const ROUTE = [...CAREER].reverse();
@@ -25,9 +29,40 @@ const ARCS = ROUTE.slice(1).map((role, i) => {
   const to = rimAngle(i + 1, ROUTE.length, SPAN);
   return { id: role.id, d: `M ${onRim(from, 500)} Q ${onRim((from + to) / 2, 534)} ${onRim(to, 500)}` };
 });
-const DECISION = decisionById("d-12");
+const DECISION = decisionById("d-11");
 
 export default function HorizonHero() {
+  const dawn = useRef<HTMLDivElement>(null);
+  const disc = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const el = dawn.current;
+    const discEl = disc.current;
+    if (!el || !discEl) return;
+    /* Keep the CSS view timeline where it exists; the fallback is only for
+       browsers that do not support animation-timeline: view(). */
+    if (typeof CSS !== "undefined" && CSS.supports?.("animation-timeline: view()")) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    let stop: (() => void) | undefined;
+    const apply = (p: number) => {
+      discEl.style.transform = p >= 1 ? "none" : `translateY(${(12 * (1 - p)).toFixed(4)}svh) scale(${(0.45 + 0.55 * p).toFixed(4)})`;
+    };
+    const start = () => {
+      stop?.();
+      stop = undefined;
+      discEl.style.transform = "";
+      if (!motion.matches) return;
+      stop = watchCover(el, apply, 0, 0.55);
+    };
+    start();
+    motion.addEventListener("change", start);
+    return () => {
+      motion.removeEventListener("change", start);
+      stop?.();
+      discEl.style.transform = "";
+    };
+  }, []);
+
   return (
     <div className="hz-root">
       <SkipLink targetId="horizon-main" />
@@ -96,8 +131,8 @@ export default function HorizonHero() {
         </section>
 
         <div className="hz-day">
-          <div className="hz-dawn">
-            <span className="hz-dawn__disc" aria-hidden="true" />
+          <div className="hz-dawn" ref={dawn}>
+            <span className="hz-dawn__disc" aria-hidden="true" ref={disc} />
             <h2 className="hz-hook">{IDENTITY.hook}</h2>
           </div>
 

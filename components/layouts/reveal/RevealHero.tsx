@@ -58,10 +58,10 @@ export default function RevealHero() {
       </header>
 
       <main {...skipTarget("reveal-main")}>
-        {/* The stage gives the hero one extra screen of scroll on wide screens
-            with a mouse, where the hero sticks while the planes part. Sticky,
-            not a GSAP pin: a pin moves the hero in the DOM, which drops the
-            focus that "Next theme" puts on the h1. */}
+        {/* The stage gives the hero one extra screen of scroll at every size,
+            where the hero sticks while the planes part. Sticky, not a GSAP
+            pin: a pin moves the hero in the DOM, which drops the focus that
+            "Next theme" puts on the h1. */}
         <div className="rv-stage" data-rv="stage">
         <section className="rv-hero" data-rv="hero" data-grade={mono ? "mono" : undefined}>
           {/* Three planes, back to front: the photograph, the name, and the

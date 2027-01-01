@@ -18,7 +18,7 @@ OUT = Path(__file__).resolve().parent.parent / "lib" / "resume.ts"
 # Bullet IDs per role, in render order. Every ID must exist in the master.
 SELECTION = {
     "YahooP": ["PR1", "PR6", "PR9", "PR8", "PR11", "PR7", "PR3", "PR2m", "PR12", "PR5m"],
-    "Yahoo": ["Y4", "Y5", "Y6", "Y3", "Y8", "Y9", "Y11", "Y12", "Y14", "Y15"],
+    "Yahoo": ["Y4", "Y5", "Y6", "Y3", "Y17", "Y18", "Y8", "Y9", "Y11", "Y12", "Y14"],
     "CYR3CON": ["C5", "C1", "C2"],
     "Infosys": ["I1"],
 }
