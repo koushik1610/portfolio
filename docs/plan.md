@@ -4,7 +4,7 @@ Updated 2026-12-30. The owner's working copy is a private page; this file is the
 
 ## Status on 2026-12-31
 
-Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon, Marble, Datum and the AI experiments page. Studio is in review.
+Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon, Marble, Datum, Studio, Threshold and the AI experiments page.
 
 | Work | State |
 |---|---|
@@ -33,8 +33,8 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon, Marble, Datum and th
 | Three fixes from a design checklist pass | Live (PR 36) |
 | Marble: slow marbled shader ground | Live (PR 40) |
 | Datum: light, type-led page on measured metric hairlines | Live (PR 44) |
-| Studio: a dark room with the desk drawing, a wall terminal and seven sheets, moved by the scroll | In review |
-| Threshold: a walk through five open doors in five landscapes, moved by the scroll | In review |
+| Studio: a dark room with the desk drawing, a wall terminal and seven sheets, moved by the scroll | Live (PR 57) |
+| Threshold: a walk through five open doors in five landscapes, moved by the scroll | Live |
 | Reveal: pin the scroll stage at every size; Horizon: scroll fallback for the circular reveal | Live (PR 48) |
 | A landscape photo of the owner, 2400 px or wider | On hold |
 | One proper case study | On hold |

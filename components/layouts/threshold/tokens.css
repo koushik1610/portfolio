@@ -45,14 +45,14 @@
 
   --color-water: #cfc6dd;
   --color-water-ink: #1f1433;
-  --color-sand: #2f5a88;
+  --color-sand: #0e4775;
   --color-sand-ink: #ffffff;
   --color-snow: #cfcfd1;
   --color-snow-ink: #14191f;
   --color-snow-fog: rgb(207 207 209 / 0.8);
   --color-meadow: #b9b6c8;
   --color-meadow-ink: #17131d;
-  --color-night: #33506b;
+  --color-night: #0a3759;
   --color-night-ink: #ffffff;
 
   --font-display: var(--nf-mona-sans), "Mona Sans", ui-sans-serif, system-ui, sans-serif;
