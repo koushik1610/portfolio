@@ -977,7 +977,18 @@
   }
 }
 
-/* Section links and four bar controls share one line from 721px. */
-@media (min-width: 721px) and (max-width: 899px) {
-  [data-theme="card"] .cd-links { gap: var(--space-md); margin-left: var(--space-xs); }
+/* From 721px to 899px one line cannot hold the section links and four
+   controls, so the bar folds: links above, controls below, both set right.
+   Short screens hide the links and keep one line. */
+@media (min-width: 721px) and (max-width: 899px) and (min-height: 521px) {
+  [data-theme="card"] .cd-bar {
+    grid-template-columns: auto 1fr;
+    row-gap: 0;
+    padding-block: var(--space-xs);
+  }
+
+  [data-theme="card"] .cd-mark { grid-row: 1 / 3; }
+  [data-theme="card"] .cd-links { justify-self: end; margin-left: 0; }
+  [data-theme="card"] .cd-bar__end { grid-column: 2; }
+  [data-theme="card"] .cd-track { --cd-bar: 105px; }
 }
