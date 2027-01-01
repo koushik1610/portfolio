@@ -8,9 +8,6 @@ import { FRAME_COUNT, clamp, pageProgress, frameAt, zoomAt, coverRect } from "./
 
 const PHONE_QUERY = "(max-aspect-ratio: 3/5)";
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
-/* The still: the whole drum in focus, before the camera goes inside it. */
-const STILL = 56;
-
 /* Compressed frames stay in memory. Only the ones near the current one are decoded. */
 const HALF_WINDOW = 7;
 const MAX_DECODED = 18;
@@ -144,7 +141,7 @@ export function Film() {
   return (
     <div className="ath-film" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- static export serves the frame as it is */}
-      <img className="ath-film-still" src={frameFile(kind, moving ? 0 : STILL)} alt="" fetchPriority="high" />
+      <img className="ath-film-still" src={frameFile(kind, 0)} alt="" fetchPriority="high" />
       {moving ? <canvas key={kind} ref={ref} className="ath-film-canvas" /> : null}
       <div className="ath-film-veil" />
     </div>

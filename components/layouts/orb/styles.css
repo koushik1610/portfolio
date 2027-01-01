@@ -12,8 +12,9 @@
 [data-theme="orb"] .ath-nav-link { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-body); font-weight: 400; text-decoration: none; color: var(--color-ink); letter-spacing: 0.01em; }
 [data-theme="orb"] .ath-hero { position: relative; width: 100%; height: 100svh; min-height: 620px; display: flex; align-items: flex-end; overflow: hidden; background: transparent; }
 /* Calm space for the words: the lower part of the hero fades to paper, so no
-   light streak of the film runs behind the name, the sentence or the actions. */
-[data-theme="orb"] .ath-hero::before { content: ""; position: absolute; inset: 35% 0 0; z-index: 1; background: linear-gradient(to top in oklch, var(--color-scrim) 45%, transparent); pointer-events: none; }
+   light streak of the film runs behind the name, the sentence or the actions.
+   The last stretch eases to the sheet's own strength, so no edge shows. */
+[data-theme="orb"] .ath-hero::before { content: ""; position: absolute; inset: 35% 0 0; z-index: 1; background: linear-gradient(to top in oklch, var(--color-sheet), var(--color-scrim) var(--space-3xl), var(--color-scrim) 45%, transparent); pointer-events: none; }
 [data-theme="orb"] .ath-film-still,
 [data-theme="orb"] .ath-film-canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; display: block; }
 [data-theme="orb"] .ath-film-canvas:not([data-ready]) { opacity: 0; }
@@ -41,7 +42,9 @@
 [data-theme="orb"] .ath-projects-inner { max-width: 1200px; margin: 0 auto; }
 [data-theme="orb"] .ath-projects-header { border-bottom: 1px solid var(--color-rule); padding-bottom: var(--space-lg); margin-bottom: 0; }
 [data-theme="orb"] .ath-projects-title { font-family: var(--font-display); font-size: var(--text-section); font-weight: 400; color: var(--color-ink); margin: 0; }
-[data-theme="orb"] .ath-project-row { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2rem; align-items: center; padding: 2.25rem var(--space-md); margin: 0 calc(-1 * var(--space-md)); border-bottom: 1px solid var(--color-rule); transition: opacity 200ms var(--ease-out); }
+[data-theme="orb"] .ath-project-row { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2rem; align-items: center; padding: 2.25rem var(--space-md); margin: 0 calc(-1 * var(--space-md)); transition: opacity 200ms var(--ease-out); }
+/* Drawn as its own layer, so the patches behind the row's text do not wash it out. */
+[data-theme="orb"] .ath-project-row::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--rule-hair); background: var(--color-rule); }
 [data-theme="orb"] .ath-project-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-paper-2); opacity: 0; transition: opacity 200ms var(--ease-out); }
 [data-theme="orb"] .ath-proj-info { display: flex; flex-direction: column; gap: 0.375rem; }
 [data-theme="orb"] .ath-proj-name { font-family: var(--font-display); font-size: var(--text-title); font-weight: 400; color: var(--color-ink); line-height: 1.2; }
@@ -110,6 +113,25 @@
 [data-theme="orb"] .ath-dec-head { font-family: var(--font-display); font-size: var(--text-title); font-weight: 400; margin-bottom: var(--space-xs); }
 [data-theme="orb"] .ath-bio-sheet { position: relative; z-index: 1; background: var(--color-sheet); }
 [data-theme="orb"] .ath-bio-sheet .ath-bio-section { background: none; }
+/* A soft patch of paper behind each block of text. The film's bright lines fade
+   out under the words and stay clear in the empty space around them. It paints
+   under all text, so one block's patch never washes out its neighbour. */
+[data-theme="orb"] .ath-bio-section > div,
+[data-theme="orb"] .ath-expertise-header,
+[data-theme="orb"] .ath-exp-card,
+[data-theme="orb"] .ath-projects-header,
+[data-theme="orb"] .ath-proj-info,
+[data-theme="orb"] .ath-proj-tags,
+[data-theme="orb"] .ath-proj-metric,
+[data-theme="orb"] .ath-contact > :not(.visually-hidden) { position: relative; }
+[data-theme="orb"] .ath-bio-section > div::before,
+[data-theme="orb"] .ath-expertise-header::before,
+[data-theme="orb"] .ath-exp-card::before,
+[data-theme="orb"] .ath-projects-header::before,
+[data-theme="orb"] .ath-proj-info::before,
+[data-theme="orb"] .ath-proj-tags::before,
+[data-theme="orb"] .ath-proj-metric::before,
+[data-theme="orb"] .ath-contact > :not(.visually-hidden)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-calm); box-shadow: 0 0 var(--space-xl) var(--space-xl) var(--color-calm); pointer-events: none; }
 /* On wide screens About and the decision are each one screen over the film, so
    each is read as one idea and not beside the section that follows. */
 @media (min-width: 901px) {
