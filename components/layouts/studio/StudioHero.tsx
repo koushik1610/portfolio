@@ -363,6 +363,8 @@ function useStudio(mode: Mode) {
     const ro = new ResizeObserver(onResize);
     ro.observe(pin);
     ro.observe(log);
+    /* The words grow or shrink when the webfont arrives, and the lift depends on their height. */
+    ro.observe(hero.firstElementChild!);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", onResize);
     apply();
