@@ -108,6 +108,8 @@
 [data-theme="studio"] .is-warn { color: var(--color-term-amber); }
 [data-theme="studio"] .is-label, [data-theme="studio"] .is-note { color: var(--color-muted); }
 [data-theme="studio"] .st-log { padding-block: 28px; }
+/* The closing shot has a head in front of the last rows, so the log ends above it. */
+[data-theme="studio"] .st-term .st-log { padding-bottom: 4.2em; }
 [data-theme="studio"] .st-log .is-label { margin-top: 0.7em; }
 [data-theme="studio"] .st-log__role + .st-log__role { margin-top: 0.6em; }
 

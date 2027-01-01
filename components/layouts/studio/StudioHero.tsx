@@ -236,7 +236,11 @@ function useStudio(mode: Mode) {
 
     const draw = (p: StudioPath, frame: number, offsetY: number) => {
       let near = -1;
-      for (const n of bitmaps.keys()) if (near < 0 || Math.abs(n - frame) < Math.abs(near - frame)) near = n;
+      /* Halfway between two frames the lower one wins, so the order of arrival never shows. */
+      for (const n of bitmaps.keys()) {
+        const d = Math.abs(n - frame) - Math.abs(near - frame);
+        if (near < 0 || d < -1e-6 || (d < 1e-6 && n < near)) near = n;
+      }
       if (near < 0) return false;
       const bmp = bitmaps.get(near)!;
       const s = canvas.width / vw;
