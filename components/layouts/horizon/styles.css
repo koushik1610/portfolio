@@ -290,7 +290,7 @@
   top: 26px;
   left: 50%;
   display: grid;
-  width: min(15vw, 220px);
+  width: min(12vw, 200px);
   transform: translateX(-50%) rotate(calc(var(--a) * -1));
   text-align: center;
   line-height: 1.3;

@@ -17,7 +17,7 @@ import { startReveal } from "./motion";
    Reference: Telha Clarke (the frame that grows, quiet type); studied, not
    copied. This file is the page; motion.ts is the scroll stage. */
 
-const DECISION = decisionById("d-03");
+const DECISION = decisionById("exceptions");
 const PROOF = STATS.awsDetectionScope;
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
 const [FIRST, LAST] = IDENTITY.name.split(" ");
@@ -145,15 +145,8 @@ export default function RevealHero() {
               <div><dt>The problem</dt><dd>{DECISION.problem}</dd></div>
               <div><dt>What I did</dt><dd>{DECISION.decided}</dd></div>
               <div><dt>What I turned down</dt><dd>{DECISION.rejected}</dd></div>
+              <div><dt>The cost</dt><dd>{DECISION.cost}</dd></div>
             </dl>
-            <details className="rv-more">
-              <summary>Why that was tempting, and what mine cost</summary>
-              <dl className="rv-choice">
-                {DECISION.whyTempting ? <div><dt>Why it was tempting</dt><dd>{DECISION.whyTempting}</dd></div> : null}
-                {DECISION.cost ? <div><dt>Cost</dt><dd>{DECISION.cost}</dd></div> : null}
-                {DECISION.limitation ? <div><dt>Limitation</dt><dd>{DECISION.limitation}</dd></div> : null}
-              </dl>
-            </details>
           </section>
 
           <section id="rv-career" className="rv-career" aria-labelledby="rv-career-h">

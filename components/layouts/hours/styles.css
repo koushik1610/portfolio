@@ -110,8 +110,6 @@
 [data-theme="hours"] .hr-record { display: grid; gap: var(--space-md); margin-top: var(--space-lg); }
 [data-theme="hours"] .hr-record dt { font-size: var(--text-sm); color: var(--color-muted); }
 [data-theme="hours"] .hr-record dd { max-width: 64ch; }
-[data-theme="hours"] .hr-more { margin-top: var(--space-md); }
-[data-theme="hours"] .hr-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 
 [data-theme="hours"] .hr-career { padding-top: 50svh; }
 [data-theme="hours"] .hr-career__path { position: relative; padding-bottom: 10svh; }

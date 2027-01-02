@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-DEFAULT_MASTER = Path.home() / "Code/projects/koushik-docs/work-profile-2026/master-v10.json"
+DEFAULT_MASTER = Path.home() / "Code/projects/koushik-docs/work-profile-2026/master-v11.json"
 OUT = Path(__file__).resolve().parent.parent / "lib" / "resume.ts"
 
 # Bullet IDs per role, in render order. Every ID must exist in the master.

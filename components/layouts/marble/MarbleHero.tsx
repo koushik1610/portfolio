@@ -19,7 +19,7 @@ import { useMarbleScroll } from "./useMarbleScroll";
    combs it slowly from the scroll offset (sheet.ts, shader.ts, useMarbleScroll.ts). */
 
 const PROOF = [STATS.signatures, STATS.awsDetectionScope, STATS.agentControls, STATS.securityReviews];
-const DECISION = decisionById("d-05");
+const DECISION = decisionById("certificates");
 
 export default function MarbleHero() {
   const root = useRef<HTMLDivElement>(null);
@@ -114,6 +114,10 @@ export default function MarbleHero() {
             <div data-mb-settle>
               <dt>I turned down</dt>
               <dd>{DECISION.rejected}</dd>
+            </div>
+            <div data-mb-settle>
+              <dt>The cost</dt>
+              <dd>{DECISION.cost}</dd>
             </div>
           </dl>
         </section>

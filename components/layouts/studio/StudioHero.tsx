@@ -23,7 +23,7 @@ import type { Kind, Rect, Shape, StudioPath } from "./travel";
    Every position comes from the scroll offset and path.json, so the same offset
    gives the same picture and text in both directions. */
 
-const DECISION = decisionById("d-04");
+const DECISION = decisionById("experiment");
 const [FIRST, LAST] = IDENTITY.name.split(" ");
 
 /* ── Terminal text. The commands are labels; the answers are the site's facts. */
@@ -62,6 +62,8 @@ function Log() {
       <p className="is-out">{DECISION.decided}</p>
       <p className="is-label">I turned down</p>
       <p className="is-warn">{DECISION.rejected}</p>
+      <p className="is-label">The cost</p>
+      <p className="is-out">{DECISION.cost}</p>
       <p className="is-gap">{"\u00a0"}</p>
       <p className="is-cmd">$ history</p>
       {CAREER.map((r) => (
@@ -134,6 +136,7 @@ function SpokenDecision() {
       <h3>{DECISION.title}</h3>
       <p>I chose: {DECISION.decided}</p>
       <p>I turned down: {DECISION.rejected}</p>
+      <p>The cost: {DECISION.cost}</p>
     </>
   );
 }
