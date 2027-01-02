@@ -18,7 +18,7 @@ import { useSpecimen } from "./useSpecimen";
    This file is the page; travel.ts turns a scroll position into a state,
    specimen.ts draws it, and useSpecimen.ts joins the two. */
 
-const DECISION = decisionById("d-05");
+const DECISION = decisionById("experiment");
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
 /* Headings end without a period; the same sentence keeps its period where
    other themes run it as prose. */
@@ -144,22 +144,14 @@ export default function LabHero() {
         <section id="lb-decision" className="lb-decision" aria-labelledby="lb-decision-h">
           <div className="lb-decision__lead">
             <h2 id="lb-decision-h">{DECISION.title}</h2>
-            {DECISION.quote ? <p className="lb-quote">&ldquo;{DECISION.quote.text}&rdquo;</p> : null}
           </div>
           <div className="lb-decision__body">
             <dl className="lb-notes lb-notes--record">
               <div><dt>problem</dt><dd>{DECISION.problem}</dd></div>
               <div><dt>decided</dt><dd>{DECISION.decided}</dd></div>
               <div><dt>rejected</dt><dd>{DECISION.rejected}</dd></div>
+              <div><dt>cost</dt><dd>{DECISION.cost}</dd></div>
             </dl>
-            <details className="lb-more">
-              <summary>Why the other way was tempting, and what this cost</summary>
-              <dl className="lb-notes lb-notes--record">
-                {DECISION.whyTempting ? <div><dt>tempting</dt><dd>{DECISION.whyTempting}</dd></div> : null}
-                {DECISION.cost ? <div><dt>cost</dt><dd>{DECISION.cost}</dd></div> : null}
-                {DECISION.limitation ? <div><dt>limit</dt><dd>{DECISION.limitation}</dd></div> : null}
-              </dl>
-            </details>
           </div>
         </section>
 

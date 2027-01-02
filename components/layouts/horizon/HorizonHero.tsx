@@ -29,7 +29,7 @@ const ARCS = ROUTE.slice(1).map((role, i) => {
   const to = rimAngle(i + 1, ROUTE.length, SPAN);
   return { id: role.id, d: `M ${onRim(from, 500)} Q ${onRim((from + to) / 2, 534)} ${onRim(to, 500)}` };
 });
-const DECISION = decisionById("d-11");
+const DECISION = decisionById("certificates");
 
 export default function HorizonHero() {
   const dawn = useRef<HTMLDivElement>(null);
@@ -174,6 +174,10 @@ export default function HorizonHero() {
               <div>
                 <dt>I turned down</dt>
                 <dd>{DECISION.rejected}</dd>
+              </div>
+              <div>
+                <dt>The cost</dt>
+                <dd>{DECISION.cost}</dd>
               </div>
             </dl>
           </section>

@@ -79,7 +79,7 @@ function assertProse(where: string, p: Prose): Prose {
 
 /* The wording the owner approved on 2027-01-01 after a council review: trade names
    for systems, one fact per sentence, no mottos. Every sentence restates a bullet or
-   summary of master v10. */
+   summary of master v11. */
 export const IDENTITY = {
   name: "Koushik Kotamraju",
   /* The HR title. The master's `label` is the short form for resume headers. */
@@ -184,7 +184,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
       medium:
         "I own the AWS controls and the 200+ detections that check them. I designed the enforcement program: high-severity findings become tickets, with deadlines based on what an attacker would gain. Exceptions expire.",
       full:
-        "I own the AWS controls and the 200+ detections that check them across 1,400+ accounts. I designed the enforcement program: high-severity findings become tickets, with deadlines based on what an attacker would gain. Exceptions are written and expire.",
+        "I own the AWS controls and the 200+ detections that check them across 1,400+ accounts. I designed the enforcement program: high-severity findings become tickets, with deadlines based on what an attacker would gain. Each exception is written down with an expiry date.",
     }),
     stat: STATS.awsDetectionScope,
     stack: ["AWS", "Python", "IAM", "CSPM"],
@@ -197,9 +197,9 @@ export const PROJECTS: ReadonlyArray<Project> = [
     prose: assertProse("PROJECTS.security-mcp", {
       short: "MCP tools serving 600+ security controls to coding agents.",
       medium:
-        "I proposed and built MCP tools that serve 600+ cloud security controls to coding agents. In production tests, lookups went from 0 of 24 sessions to 32 of 33 with the team's final design.",
+        "I proposed and built MCP tools that serve 600+ security controls to coding agents. In production tests, agents looked them up unprompted in 0 of 24 sessions at first, and in 32 of 33 with the team's final design.",
       full:
-        "MCP tools that serve 600+ AWS, GCP, Kubernetes and Docker controls to coding agents. I proposed them and wrote the production version. In production tests, agents went from looking them up in 0 of 24 sessions to 32 of 33 with the team's final design.",
+        "MCP tools that serve 600+ AWS, GCP, Kubernetes and Docker controls to coding agents. I proposed them and wrote the production version. They're on by default for everyone on the company's MCP gateway. In production tests, agents looked them up unprompted in 0 of 24 sessions at first, and in 32 of 33 with the team's final design.",
     }),
     stat: STATS.mcpBaselines,
     stack: ["MCP", "Claude", "Evals", "Terraform"],
@@ -229,7 +229,7 @@ export const PROJECTS: ReadonlyArray<Project> = [
       medium:
         "Joins AWS findings that are exploitable together, such as IMDSv1 on an instance with an over-privileged role. 20+ combinations, some from Datadog's public pathfinding.cloud catalog. Validated, not rolled out yet.",
       full:
-        "Joins AWS findings that are exploitable together, such as IMDSv1 on an instance with an over-privileged role, where an SSRF exposes the role's credentials. Covers 20+ combinations, some from Datadog's public pathfinding.cloud catalog. Validated, not rolled out yet.",
+        "Joins AWS findings that are exploitable together, such as IMDSv1 on an instance with an over-privileged role, where an SSRF would expose the role's credentials. Covers 20+ combinations, some from Datadog's public pathfinding.cloud catalog. Validated, not rolled out yet.",
     }),
     stat: STATS.awsToxicCombinations,
     statLabel: "AWS combinations",
@@ -244,9 +244,9 @@ export const PROJECTS: ReadonlyArray<Project> = [
     prose: assertProse("PROJECTS.review-assistant", {
       short: "100+ reviews since 2022, and the tooling I run them in.",
       medium:
-        "I've led 100+ architecture reviews since February 2022. I built the workspace I run them in: it pulls live evidence, walks the control checklist and drafts the questions. I approve anything that goes out.",
+        "I've led 100+ architecture reviews since February 2022. I now run them in a workspace I built: it pulls live evidence, walks the control checklist and drafts the questions. I approve anything that goes out.",
       full:
-        "I've led 100+ architecture reviews since February 2022. I built the workspace I run them in: it pulls live evidence, walks the control checklist and drafts the questions. I approve anything that goes out.",
+        "I've led 100+ architecture reviews since February 2022. I now run them in a workspace I built: it pulls live evidence, walks the control checklist and drafts the questions. I approve anything that goes out.",
     }),
     stat: STATS.securityReviews,
     stack: ["Claude Code", "Guardrails", "Human approval"],
@@ -259,9 +259,9 @@ export const PROJECTS: ReadonlyArray<Project> = [
     prose: assertProse("PROJECTS.attack-research-pipeline", {
       short: "Drafts cloud controls from new attack research.",
       medium:
-        "An LLM pipeline that reads about two dozen security feeds a day and drafts AWS, GCP, Kubernetes and Docker controls for human review. A partner detection team adopted the design for their own workflow.",
+        "I built an LLM pipeline that reads about two dozen security feeds a day and drafts AWS, GCP, Kubernetes and Docker controls for human review. A partner detection team adopted the design for their own workflow.",
       full:
-        "An LLM pipeline that reads about two dozen security feeds a day and drafts AWS, GCP, Kubernetes and Docker controls for human review. A partner detection team adopted the design for their own workflow.",
+        "I built an LLM pipeline that reads about two dozen security feeds a day and drafts AWS, GCP, Kubernetes and Docker controls for human review. A partner detection team adopted the design for their own workflow.",
     }),
     stack: ["Python", "LLM pipelines", "Human review"],
     status: "shipped",
@@ -281,7 +281,7 @@ export const PIPELINE_STAGES = [
 ] as const;
 
 /** The revision every surface was written against. */
-export const CONTENT_REVISION = { label: "Rev. Jan 2027", master: "Master v10, January 2027" } as const;
+export const CONTENT_REVISION = { label: "Rev. Jan 2027", master: "Master v11, January 2027" } as const;
 
 export const projectById = (id: string): Project => {
   const p = PROJECTS.find((x) => x.id === id);
@@ -301,15 +301,15 @@ export interface Role {
   current?: boolean;
 }
 
-/* Matches the `work` block of the master. CYR3CON is one entry from Dec 2017 with the
-   intern period noted, as the master sets it. */
+/* Matches the `work` block of the master. CYR3CON is two entries, because the
+   intern and architect titles have their own dates. */
 export const CAREER: ReadonlyArray<Role> = [
   {
     id: "yahoo-principal",
     org: "Yahoo, Cloud Security",
     title: "Principal Technical Security Engineer",
     period: "Oct 2026 – now",
-    note: "Own the AWS security baseline and its 200+ detections. Released the MCP tools that serve our security controls to AI coding agents.",
+    note: "Own the AWS security baseline and its 200+ detections. Released the MCP tools that serve our security controls to AI coding agents, on by default for everyone on the company's MCP gateway.",
     current: true,
   },
   {
@@ -317,14 +317,21 @@ export const CAREER: ReadonlyArray<Role> = [
     org: "Yahoo, Cloud Security",
     title: "Senior Technical Security Engineer",
     period: "Feb 2022 – Sep 2026",
-    note: "Took over the AWS baseline at month three. Designed the enforcement program for high-severity findings and led cloud architecture reviews for every business unit.",
+    note: "Took over the AWS baseline three months after joining. Designed the enforcement program for high-severity findings and led cloud architecture reviews for every business unit.",
   },
   {
     id: "cyr3con",
     org: "CYR3CON",
     title: "Cyber Security Architect, Team Lead",
-    period: "Dec 2017 – Jan 2022",
-    note: "Led infrastructure and security teams of up to 7 engineers. Designed the multi-account AWS foundation as code and ran the on-prem servers. Intern until April 2019.",
+    period: "May 2019 – Jan 2022",
+    note: "Led infrastructure and security teams of up to 7 engineers. Designed the multi-account AWS foundation as code and ran the on-prem servers.",
+  },
+  {
+    id: "cyr3con-intern",
+    org: "CYR3CON",
+    title: "Cloud Infrastructure and Security Intern",
+    period: "Dec 2017 – Apr 2019",
+    note: "Worked there during my M.S. at Arizona State University, and stayed on as architect.",
   },
   {
     id: "infosys",
@@ -337,199 +344,54 @@ export const CAREER: ReadonlyArray<Role> = [
 
 /* ── Decision records ────────────────────────────────────────────────────── */
 
-/* WHY THESE ARE IN THE SHARED LAYER RATHER THAN IN ONE THEME.
-   PRODUCT.md says Staff hiring assesses scope, influence and judgment; that this
-   site demonstrates scope well, asserts influence, and shows almost no judgment;
-   and that judgment is the one of the three a portfolio is actually good at
-   demonstrating. Twelve decision records existed and appeared on zero surfaces.
-
-   The first-principles seat made the argument that settled where they live: if
-   the judgment evidence sits in one theme, then five weeks out of seven
-   `getThemeIndex` decides whether a stranger sees the single thing the site most
-   needs to prove. So this is a rotation-wide requirement, not a theme feature.
-   EVERY theme renders at least one decision record with its rejected
-   alternative, the way every theme already carries the above-fold Email and
-   Resume CTA.
-
-   PROVENANCE. Every string below was parsed out of
-   koushik-docs/extraction/extract-2026-08-29.md by script, not retyped, and each
-   record carries the source id it came from. That file is the ceiling on what
-   may be claimed. Do not edit these strings to read better: edit the extraction,
-   re-run the parse, and keep the two in step.
-
-   CLEARANCE. The extraction marks each record with the surfaces it is cleared
-   for, and ten of the twelve were interview-and-post only. The owner reviewed
-   the held records against CLAUDE.md section 7 on 2026-08-29 and cleared five
-   more plus the miss. ITEM-2, 6, 7, 8 and 9 remain HELD: they render as title
-   and problem, and nothing else. A held record is not a teaser. It is the
-   sanitization policy being visible instead of pretended away, which is the
-   honest presentation of a real constraint. */
+/* Every theme shows one of these three. Hiring at staff level and above assesses
+   judgment, and a choice with its rejected option and its cost is the evidence a
+   portfolio can give. They live here so that the evidence does not depend on which
+   theme the visitor gets. The owner approved the text on 2027-01-01. Do not reword a
+   record in a theme. */
 
 export interface Decision {
-  id: string;
-  /** Source record in the extraction. Traceability, and it renders nowhere. */
-  source: string;
+  id: "certificates" | "exceptions" | "experiment";
   title: string;
-  /** Held records render title and problem only. Never silently promote one. */
-  published: boolean;
   problem: string;
-  decided?: string;
-  rejected?: string;
-  /** The rejected option argued in its own favour. The hardest field to fake,
-   *  and the reason the equal-weight presentation is honest rather than a
-   *  rhetorical device. */
-  whyTempting?: string;
-  cost?: string;
-  limitation?: string;
-  /** Present only where it went worse than expected. */
-  outcome?: string;
-  wouldRedo?: string;
-  /** Only text Koushik actually typed. Five survived verification across the
-   *  whole extraction; four of them are here. Absent means restated, and a
-   *  restated line must never be rendered inside quotation marks. */
-  quote?: { text: string; fidelity: "verbatim" | "trimmed" };
+  decided: string;
+  rejected: string;
+  cost: string;
 }
 
 export const DECISIONS: ReadonlyArray<Decision> = [
   {
-    id: "d-01",
-    source: "ITEM-1",
-    title: "Freeze the tree before the run",
-    published: true,
-    problem: "A long serialized experiment was going to run out of a working directory that was still being edited. Any mid-run change would have split early sessions from late ones with nothing in the record to show it.",
-    decided: "Copy the tree to a frozen snapshot first and run the arm out of the copy, leaving the working directory free.",
-    rejected: "Snapshot after the run finished, which is what had been proposed and what the schedule assumed.",
-    whyTempting: "A post-run snapshot captures the same files with one less step, and if nobody touches the tree during the run it is identical.",
-    cost: "Two frozen trees now exist and have to be kept, and a bug found mid-run cannot be fixed in the arm that is running. The run either finishes with the bug in it or gets thrown away.",
-    limitation: "The snapshot proves the code was constant. It proves nothing about the environment around it: model versions, upstream services, and network conditions are still free to move under a run that takes hours.",
-    quote: { text: "Take it before, and run the arm from it.", fidelity: "trimmed" },
+    id: "certificates",
+    title: "Narrowing a noisy certificate check",
+    problem: "A certificate-expiry control fired constantly on certificates that rotate automatically and always sit inside its window.",
+    decided: "I split the check by certificate class: that class passes only while renewal is running, and alerts if it stalls.",
+    rejected: "Excluding the class was a one-line fix, and it would have hidden stalled renewals.",
+    cost: "A permanent branch that depends on how the issuing system behaves.",
   },
   {
-    id: "d-02",
-    source: "ITEM-2",
-    title: "Three verdicts, not two",
-    published: false,
-    problem: "A replication was going to be judged on whether one arm's confidence interval contained the other's point estimate. At that sample size the intervals were wide enough that almost any result would land inside one.",
+    id: "exceptions",
+    title: "Fixed rules for exception requests",
+    problem: "Reviewers judged exception requests by checking a ticket system, a data warehouse and a spreadsheet.",
+    decided: "I built a rules engine that scores four signals and blocks exceptions for some control categories.",
+    rejected: "Asking a model would have shipped much sooner.",
+    cost: "When the control registry changes, the rules are re-derived by hand, and an unfamiliar request gets a low score when it should get none.",
   },
   {
-    id: "d-03",
-    source: "ITEM-3",
-    title: "Deterministic scoring for suppression advice",
-    published: true,
-    problem: "Reviewers were approving and denying exception requests by cross-referencing a ticket system, a data warehouse, and a spreadsheet. The judgement was consistent only because the same small group made it.",
-    decided: "Score each request with a deterministic engine over four signals, clamp the confidence so it can never read as certain in either direction, and hard-gate a set of control categories where an exception is never appropriate.",
-    rejected: "Send the request and its history to a model and use the model's recommendation, which was the obvious build given every other pipeline in the same codebase already called one.",
-    whyTempting: "The rules had to be derived by hand from a large corpus of historical tickets. A model would have absorbed that corpus directly and shipped in a fraction of the time.",
-    cost: "The rule set is now a maintained artifact. Every time the control registry changes, the rules drift and have to be re-derived against the corpus by hand. Nothing about that is automatic.",
-    limitation: "The engine only reproduces judgements that were already being made. It cannot recognize a request shape that has no precedent in the corpus, and on those it returns a low-confidence score rather than an abstention, which reads as weak evidence instead of no evidence.",
-  },
-  {
-    id: "d-04",
-    source: "ITEM-4",
-    title: "Model as one source among five",
-    published: true,
-    problem: "A tool that reasons about relationships between identity objects cannot be built from pattern matching alone, and a tool built entirely on model output cannot be trusted with an access decision.",
-    decided: "Treat the model as one of five detection sources, tag every finding with the source that produced it, and let the deterministic sources carry the findings that gate action.",
-    rejected: "A single semantic pass over the whole configuration, which is simpler to build and reads better in a demonstration.",
-    whyTempting: "One pass over everything catches cross-object relationships that per-object rules structurally cannot see, and that gap is the entire reason the tool exists.",
-    cost: "Five sources have to be kept in agreement. The same finding can arrive from two of them and has to be reconciled, and the source-attribution field has to be maintained on every finding for the life of the tool.",
-    limitation: "Findings from the deterministic sources reproduce exactly. The semantic source does not, so the tool as a whole is not reproducible run to run, and its own validation report says so.",
-  },
-  {
-    id: "d-05",
-    source: "ITEM-5",
-    title: "Benchmark before trusting the tool",
-    published: true,
-    problem: "A security tool that reports findings has no way to tell a user whether an empty result means the environment is clean or the tool is broken.",
-    decided: "Write the fixtures and the ground-truth file first, then measure the tool against them, and publish the blind spots alongside the result.",
-    rejected: "Validate by running against real environments and having an engineer confirm the findings, which is how the adjacent tooling was validated.",
-    whyTempting: "Real environments are free, already available, and produce findings that are obviously real. Synthetic fixtures have to be written, and someone has to decide what counts as a finding.",
-    cost: "The fixtures are a second codebase. Every change to the detection path means re-running the benchmark and re-arguing the ground truth, and the ground-truth file is now a thing that can be wrong.",
-    limitation: "The result measures coverage of the taxonomy that was encoded. It says nothing about classes that were never enumerated, and nothing about how the tool behaves on a real environment, which the validation report lists as untested.",
-  },
-  {
-    id: "d-06",
-    source: "ITEM-6",
-    title: "Rotation under a hard platform cap",
-    published: false,
-    problem: "The platform's attack-path simulation only evaluates a bounded set of designated high-value resources, and the bound is a hard product limit. Above that size, most resources are never simulated at all.",
-  },
-  {
-    id: "d-07",
-    source: "ITEM-7",
-    title: "Build the layer, do not wait",
-    published: false,
-    problem: "The platform generated the highest-signal data available and exposed it only through a console. No structured export, no cross-finding correlation, no history beyond the retention window.",
-  },
-  {
-    id: "d-08",
-    source: "ITEM-8",
-    title: "Delete the first pipeline instead of hardening it",
-    published: false,
-    problem: "A security review of my own pipeline surfaced findings against a first-generation implementation that had already been superseded but was still in the repository, still deployable, and still carried embedded copies of control documents.",
-  },
-  {
-    id: "d-09",
-    source: "ITEM-9",
-    title: "Unmasking a suppressed detection path",
-    published: false,
-    problem: "A shared policy-evaluation helper had a cleanup step that discarded one class of evaluation result when another matched. Under the platform's own evaluation semantics, that discard was wrong, and it was hiding real access.",
-  },
-  {
-    id: "d-10",
-    source: "ITEM-10",
-    title: "Rewriting the experiment after bad rounds",
-    published: true,
-    problem: "An experiment testing whether a coding assistant would pull the right security control into context at the right moment produced rounds whose conclusions rested on assumptions that had not actually held during the runs.",
-    decided: "Throw out the methodology document, rewrite it from what the failed rounds had shown, and re-run the experiment against simulated developer behaviour rather than against the tasks that had been convenient to script.",
-    rejected: "Keep the existing runs, annotate the assumptions that did not hold, and report the result with caveats.",
-    whyTempting: "The runs were already paid for. A caveated result is still a result, and the direction it pointed was the direction that had been expected.",
-    cost: "Every round completed to that point stopped being usable evidence. The re-run cost the full compute again and pushed the report out by rounds, not days.",
-    limitation: "Simulated developer behaviour is still simulated. The measure is how often the assistant retrieved the right control under prompts written to provoke it, which is an upper bound on what real developers, writing their own prompts, would trigger.",
-    outcome: "The first methodology was wrong in a way that invalidated the conclusions rather than weakening them. Rounds that looked like progress were measuring conditions that had not occurred.",
-    wouldRedo: "Write down, before the first round, the specific things that must be true during a run for the result to mean anything, and check those during the run instead of inferring them afterwards. This is the same lesson as ITEM-1 and ITEM-2, learned in the wrong order.",
-    quote: { text: "based on what we learned, we made a lot of mistakes and assumed things that didnt happen", fidelity: "verbatim" },
-  },
-  {
-    id: "d-11",
-    source: "ITEM-11",
-    title: "Keep the signal, narrow the check",
-    published: true,
-    problem: "A certificate-expiry control fired constantly on one class of certificate whose lifetime is shorter than the window the control measures. Those certificates are rotated automatically and sit inside the window permanently, by design.",
-    decided: "Split the check by certificate class. The affected class passes only while renewal is demonstrably still running, and alerts if renewal has stalled.",
-    rejected: "Exclude that certificate class from the control, which is what the noise was pushing everyone toward and what a suppression would have done in one line.",
-    whyTempting: "The alerts were all false. Excluding the class removes every one of them immediately and nobody has to think about the control again.",
-    cost: "A class-specific branch now lives in the detector permanently. It has to be understood by anyone who touches that control, and it depends on a property of the issuing system that could change without notice.",
-    limitation: "The branch detects that renewal stopped. It does not detect that renewal is running but producing certificates that are wrong in some other way.",
-    quote: { text: "This keeps the broken-renewal signal instead of blanket-suppressing.", fidelity: "verbatim" },
-  },
-  {
-    id: "d-12",
-    source: "ITEM-12",
-    title: "One file per review",
-    published: true,
-    problem: "Each review was spread across several files in a folder. The authoritative state of a review was whichever file had been updated most recently, and nothing enforced that they agreed.",
-    decided: "Collapse each review to a single authoritative file with fixed sections, and add placeholder sections for an integration that does not exist yet so the template does not need restructuring when it arrives.",
-    rejected: "Keep the folder layout and add an index that tracks which file is current.",
-    whyTempting: "The folder layout separates concerns cleanly, and an index is a smaller change than migrating every open review.",
-    cost: "Every open review had to be migrated by hand. The single file also grows without bound over a long review, and the sections that were added for a future integration are dead weight until that integration exists, if it ever does.",
-    limitation: "A single authoritative file makes the state consistent. It does not make it correct, and nothing validates that the evidence section still matches the ticket it was captured from.",
-    quote: { text: "Add Slack integration placeholders now so future Slack MCP support can be incorporated without restructuring the template.", fidelity: "verbatim" },
+    id: "experiment",
+    title: "Throwing out a flawed experiment",
+    problem: "I was testing whether a coding assistant looks up the right security control. The early rounds rested on assumptions that had not held.",
+    decided: "I rewrote the method and ran it again with simulated developer behavior.",
+    rejected: "Keeping the old runs with caveats was cheaper.",
+    cost: "I lost every completed round and paid for the compute twice.",
   },
 ] as const;
 
-export const publishedDecisions = () => DECISIONS.filter((d) => d.published);
-
-/** A published record by id. Throws at module load on a missing or held id, so
- *  a theme that names a record cannot silently render a different one, and a
- *  record that is later held cannot leak its unpublished fields. */
-export const decisionById = (id: string): Decision & Required<Pick<Decision, "decided" | "rejected">> => {
+/** A record by id. Throws at module load on an unknown id. */
+export const decisionById = (id: Decision["id"]): Decision => {
   const d = DECISIONS.find((x) => x.id === id);
   if (!d) throw new Error(`profile.ts: no decision "${id}". Ids: ${DECISIONS.map((x) => x.id).join(", ")}`);
-  if (!d.published || !d.decided || !d.rejected) throw new Error(`profile.ts: decision "${id}" is held; only published records render.`);
-  return d as Decision & Required<Pick<Decision, "decided" | "rejected">>;
+  return d;
 };
-export const heldDecisions = () => DECISIONS.filter((d) => !d.published);
 
 /* ── Depth boundaries ────────────────────────────────────────────────────── */
 

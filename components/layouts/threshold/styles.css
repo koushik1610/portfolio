@@ -146,6 +146,8 @@
   [data-theme="threshold"] .tl-fig { margin-bottom: var(--space-sm); }
   [data-theme="threshold"] .tl-fig strong { font-size: 2.75rem; }
   [data-theme="threshold"] .tl-spot h3 { font-size: 1.3125rem; }
+  [data-theme="threshold"] .tl-spot .tl-roles h3 { font-size: 1rem; }
+  [data-theme="threshold"] .tl-roles { gap: var(--space-sm); }
   [data-theme="threshold"] .tl-root h3 + p { margin-top: var(--space-xs); }
   [data-theme="threshold"] .tl-spot .tl-meta { margin-top: var(--space-xs); font-size: 0.875rem; }
 }

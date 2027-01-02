@@ -21,7 +21,7 @@ const POINTS = { phone: 150000, wide: 280000 };
 const WORDS = [
   ".lb-bar__end", ".lb-links", ".lb-name", ".lb-notes--lede", ".lb-notes--hero", ".lb-statement",
   ".lb-own__base > h3", ".lb-own__base > p", ".lb-figures > div", ".lb-notes--own > div", ".lb-rail", ".lb-study__text",
-  ".lb-decision__lead", ".lb-decision__body .lb-notes > div", ".lb-more > summary", ".lb-career > h2", ".lb-roles > li",
+  ".lb-decision__lead", ".lb-decision__body .lb-notes > div", ".lb-career > h2", ".lb-roles > li",
   ".lb-contact__lead", ".lb-contact__list > li", "#lb-ask", ".lb-footer__line",
 ].join(", ");
 

@@ -128,19 +128,14 @@
 
 [data-theme="reveal"] .rv-decision { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); }
 [data-theme="reveal"] .rv-decision > h2 { grid-column: 1 / span 5; }
-[data-theme="reveal"] .rv-decision > .rv-choice, [data-theme="reveal"] .rv-more { grid-column: 6 / -1; }
+[data-theme="reveal"] .rv-decision > .rv-choice { grid-column: 6 / -1; }
 [data-theme="reveal"] .rv-choice { display: grid; gap: var(--space-lg); margin: 0; }
 [data-theme="reveal"] .rv-choice div { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: var(--gap-columns); padding-top: var(--space-md); border-top: 1px solid var(--color-sheet-rule); }
 [data-theme="reveal"] .rv-choice dt { font-weight: 600; color: var(--color-sheet-ink); }
-[data-theme="reveal"] .rv-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; transform-origin: 0 50%; transition: transform 160ms var(--ease-out); }
-[data-theme="reveal"] .rv-more summary:active { transform: scale(0.97); }
-[data-theme="reveal"] .rv-more[open] .rv-choice { margin-top: var(--space-md); }
 /* The same element expands: the answer grows down out of its own question,
    from the top edge, and closes at once (a quiet exit). */
 @media (prefers-reduced-motion: no-preference) {
-  [data-theme="reveal"] .rv-more[open] > .rv-choice { transform-origin: 50% 0; animation: rv-open 240ms var(--ease-out); }
 }
-@keyframes rv-open { from { opacity: 0; transform: translateY(-6px) scaleY(0.98); } }
 
 [data-theme="reveal"] .rv-career { display: grid; gap: var(--space-xl); }
 [data-theme="reveal"] .rv-roles { margin: 0; padding: 0; list-style: none; }
@@ -164,7 +159,6 @@
 [data-theme="reveal"] .rv-links-list li > a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
 @media (hover: hover) and (pointer: fine) {
   [data-theme="reveal"] .rv-links-list a:hover, [data-theme="reveal"] .sc-ask-links a:hover, [data-theme="reveal"] .sc-copy:hover { color: var(--color-ink); text-decoration-thickness: 2px; }
-  [data-theme="reveal"] .rv-more summary:hover { text-decoration-thickness: 2px; }
   /* Stage the focus: the project under the pointer stays, the rest step back. */
   [data-theme="reveal"] .rv-index:has(.rv-item:hover) .rv-item:not(:hover) { opacity: 0.55; }
 }
@@ -190,7 +184,7 @@
   [data-theme="reveal"] .rv-step { grid-column: 1 / -1; }
   [data-theme="reveal"] .rv-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-theme="reveal"] .rv-item:nth-child(1), [data-theme="reveal"] .rv-item:nth-child(4), [data-theme="reveal"] .rv-item:nth-child(5) { grid-column: auto; }
-  [data-theme="reveal"] .rv-decision > h2, [data-theme="reveal"] .rv-decision > .rv-choice, [data-theme="reveal"] .rv-more { grid-column: 1 / -1; }
+  [data-theme="reveal"] .rv-decision > h2, [data-theme="reveal"] .rv-decision > .rv-choice { grid-column: 1 / -1; }
   [data-theme="reveal"] .rv-contact { grid-template-columns: minmax(0, 1fr); padding-inline: var(--gutter); }
   [data-theme="reveal"] .rv-contact__text { grid-column: 1; grid-row: 2; }
   [data-theme="reveal"] .rv-close { grid-column: 1; grid-row: 1; height: 42svh; margin-inline: calc(-1 * var(--gutter)); }

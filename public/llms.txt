@@ -10,29 +10,29 @@ Principal Technical Security Engineer, Yahoo, Cloud Security (Oct 2026 to presen
 
 ## Projects
 
-**AWS security baseline and enforcement.** Owns the AWS controls and the 200+ Python detections that check them across 1,400+ accounts. Decides which controls ship, when they are enforced and when they retire. Designed the enforcement program: high-severity findings become tickets, with deadlines based on what an attacker would gain. Exceptions are written and expire. This is configuration-state detection, not detection and response.
+**AWS security baseline and enforcement.** Owns the AWS controls and the 200+ Python detections that check them across 1,400+ accounts. Decides which controls ship, when they are enforced and when they retire. Designed the enforcement program: high-severity findings become tickets, with deadlines based on what an attacker would gain. Each exception is written down with an expiry date. This is configuration-state detection, not detection and response.
 
-**Security controls for AI coding agents.** MCP tools that serve 600+ AWS, GCP, Kubernetes, and Docker controls to coding agents. Proposed them and wrote the production version. In production tests, agents went from looking them up in 0 of 24 sessions to 32 of 33 with the team's final design. It is not proven yet that this lowers the number of cloud alerts.
+**Security controls for AI coding agents.** MCP tools that serve 600+ AWS, GCP, Kubernetes, and Docker controls to coding agents. Proposed them and wrote the production version. On by default for everyone on the company's MCP gateway. In production tests, agents looked them up unprompted in 0 of 24 sessions at first, and in 32 of 33 with the team's final design. It is not proven yet that this lowers the number of cloud alerts.
 
 **Security controls for an AI-agent runtime.** Wrote 16 AWS controls covering identity, memory, tools, and logging, and 47 other new AWS controls. Ran a security workshop on the runtime with the cloud provider's engineers.
 
-**AWS attack path correlation.** Joins AWS findings that are exploitable together, such as IMDSv1 on an instance with an over-privileged role, where an SSRF exposes the role's credentials. Covers 20+ combinations, some from Datadog's public pathfinding.cloud catalog. Validated, not rolled out yet.
+**AWS attack path correlation.** Joins AWS findings that are exploitable together, such as IMDSv1 on an instance with an over-privileged role, where an SSRF would expose the role's credentials. Covers 20+ combinations, some from Datadog's public pathfinding.cloud catalog. Validated, not rolled out yet.
 
-**Cloud security architecture reviews.** Has led 100+ reviews since February 2022, covering every business unit. Accepted risks are recorded with an owner and an expiry date. Built the workspace the reviews run in: it pulls live evidence, walks the control checklist, and drafts the questions. He approves anything that goes out.
+**Cloud security architecture reviews.** Has led 100+ reviews since February 2022, covering every business unit. Accepted risks are recorded with an owner and an expiry date. Now runs them in a self-built workspace: it pulls live evidence, walks the control checklist, and drafts the questions. He approves anything that goes out.
 
-**Draft controls from attack research.** An LLM pipeline that reads about two dozen security feeds a day and drafts AWS, GCP, Kubernetes, and Docker controls for human review. A partner detection team adopted the design for their own workflow.
+**Draft controls from attack research.** Built an LLM pipeline that reads about two dozen security feeds a day and drafts AWS, GCP, Kubernetes, and Docker controls for human review. A partner detection team adopted the design for their own workflow.
 
 ## Other work
 
-- Tests new detections on the AWS fleet before release. Cut false alarms on the noisiest controls by over 90% before enforcement.
-- Fixed a shared policy-evaluation bug that hid real access and masked false positives, then audited the other detections for the same pattern.
+- Tests new detections on the whole AWS fleet before release. For the October 2026 release, cut false alarms on the noisiest ones by over 90% before enforcement.
+- Fixed a shared policy-evaluation bug that hid real access, and a second bug it had masked that caused false positives. Audited the other detections for the same pattern.
 - Built a rules engine that advises reviewers on alert-suppression requests.
 - Merged 34 policy repositories into one with full history and rebuilt the portal for 2,400+ controls.
 - Mentored six colleagues through two AI skills programs and gave four internal technical talks.
 
 ## Earlier
 
-- CYR3CON, Cyber Security Architect and Team Lead, Infrastructure and Security (Dec 2017 to Jan 2022; intern until Apr 2019). Led the infrastructure and security teams, up to 7 engineers. Designed the multi-account AWS foundation as code. Ran the on-prem servers and firewalls. Deployed honeypots for the company's threat-intelligence product.
+- CYR3CON, Cyber Security Architect, Team Lead (May 2019 to Jan 2022). Cloud Infrastructure and Security Intern (Dec 2017 to Apr 2019). Led the infrastructure and security teams, up to 7 engineers. Designed the multi-account AWS foundation as code. Ran the on-prem servers and firewalls. Deployed honeypots for the company's threat-intelligence product.
 - Infosys, Systems Engineer (Dec 2015 to May 2017). Built partner data integrations on Dell Boomi for a US logistics client.
 
 ## Where the depth stops

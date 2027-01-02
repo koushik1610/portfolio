@@ -19,7 +19,7 @@ import { ContactLabel } from "@/components/icons/SiteIcon";
    each drawing rests in the text. References, study only, no code, art or text
    taken: "My portfolio is a free fall" and "The chair passed QA" (saved reels). */
 
-const DECISION = decisionById("d-11");
+const DECISION = decisionById("certificates");
 const FIGURES = [STATS.signatures, STATS.awsDetectionScope];
 const [FIRST, ...REST] = IDENTITY.name.split(" ");
 const WORDS = IDENTITY.method.split(" ");
@@ -143,15 +143,8 @@ export default function HoursHero() {
               <div><dt>The problem</dt><dd>{DECISION.problem}</dd></div>
               <div><dt>I chose</dt><dd>{DECISION.decided}</dd></div>
               <div><dt>I turned down</dt><dd>{DECISION.rejected}</dd></div>
+              <div><dt>The cost</dt><dd>{DECISION.cost}</dd></div>
             </dl>
-            <details className="hr-more">
-              <summary>Why the other way was tempting, and what this cost</summary>
-              <dl className="hr-record">
-                {DECISION.whyTempting ? <div><dt>Tempting</dt><dd>{DECISION.whyTempting}</dd></div> : null}
-                {DECISION.cost ? <div><dt>Cost</dt><dd>{DECISION.cost}</dd></div> : null}
-                {DECISION.limitation ? <div><dt>Limit</dt><dd>{DECISION.limitation}</dd></div> : null}
-              </dl>
-            </details>
           </Row>
         </section>
 
