@@ -1,7 +1,7 @@
 import "./styles.css";
 import { useRef, useState } from "react";
 import { Vault } from "@lucasmarkes/hairline/react";
-import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
+import { IDENTITY, EMAIL_HREF, PROJECTS, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
@@ -19,7 +19,6 @@ import { useSpecimen } from "./useSpecimen";
    specimen.ts draws it, and useSpecimen.ts joins the two. */
 
 const DECISION = decisionById("d-05");
-const BASELINE = projectById("baseline");
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
 /* Headings end without a period; the same sentence keeps its period where
    other themes run it as prose. */
@@ -36,10 +35,9 @@ const FILED: Record<string, ReadonlyArray<Area>> = {
   "review-assistant": ["agents"],
   "agent-controls": ["agents", "identity", "cloud"],
   "toxic-combinations": ["cloud", "identity"],
-  "iam-review": ["identity", "cloud"],
   "attack-research-pipeline": ["cloud"],
 };
-const STUDIES = PROJECTS.map((p) => ({ ...p, areas: FILED[p.id] ?? [], why: PROJECT_WHY[p.id] }));
+const STUDIES = PROJECTS.map((p) => ({ ...p, areas: FILED[p.id] ?? [] }));
 const FILTERS: ReadonlyArray<{ key: Area | "all"; label: string; n: number }> = [
   { key: "all", label: "All", n: STUDIES.length },
   ...(Object.keys(AREAS) as Area[]).map((k) => ({ key: k, label: AREAS[k], n: STUDIES.filter((s) => s.areas.includes(k)).length })),
@@ -91,8 +89,7 @@ export default function LabHero() {
           {/* The baseline's figure: a line vault from Hairline (MIT). Decoration only. */}
           <Vault className="lb-vault" intensity={0.35} aria-hidden="true" />
           <div className="lb-own__base" data-lb-base>
-            <h3>{BASELINE.name}</h3>
-            <p>{BASELINE.prose.medium}</p>
+            <p>{IDENTITY.bio.medium}</p>
             <dl className="lb-figures">
               {FIGURES.map((s) => (
                 <div key={s.label}>
@@ -102,7 +99,6 @@ export default function LabHero() {
               ))}
             </dl>
             <dl className="lb-notes lb-notes--own">
-              <div><dt>rule</dt><dd>{IDENTITY.hook}</dd></div>
               <div><dt>open to</dt><dd>{AVAILABILITY.replace(/^Open to /, "")}</dd></div>
             </dl>
           </div>
@@ -121,7 +117,7 @@ export default function LabHero() {
             </div>
             <p className="lb-rail__count" aria-live="polite">Showing {shown.length} of {STUDIES.length}</p>
           </div>
-          <ol className="lb-index" data-all={area === "all" ? "" : undefined}>
+          <ol className="lb-index">
             {STUDIES.map((s) => {
               const on = area === "all" || s.areas.includes(area);
               return (
@@ -132,12 +128,11 @@ export default function LabHero() {
                   </div>
                   <div className="lb-study__text">
                     <h3>{s.name}</h3>
-                    <p className="lb-study__why"><strong>{s.why.wrong}</strong> {s.why.mattered}</p>
+                    <p className="lb-study__prose">{s.prose.medium}</p>
                     <dl className="lb-notes lb-notes--study">
                       <div><dt>area</dt><dd>{s.areas.map((a) => AREAS[a]).join(", ")}</dd></div>
                       <div><dt>status</dt><dd>{STATUS_LABEL[s.status]}</dd></div>
                       {s.stat ? <div><dt>figure</dt><dd>{s.stat.value} {s.statLabel ?? s.stat.label}</dd></div> : null}
-                      {s.caveat ? <div><dt>caveat</dt><dd>{s.caveat}</dd></div> : null}
                     </dl>
                   </div>
                 </li>

@@ -72,7 +72,7 @@ for (let f = 0; f <= 184; f += 0.25) assert.ok(firstAlpha(f, KEYS.wide) * logAlp
 /* Between two frames, the moved frame meets the wall to a fraction of a pixel. */
 {
   const q = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
-  const frame = (k, dx) => ({ screen: q(0.1 * k + dx, 0.2 * k, 0.5 * k, 0.5 * k), sheets: Array.from({ length: 7 }, (_, i) => q((0.6 + i * 0.1) * k + dx, 0.2 * k, 0.08 * k, 0.2 * k)) });
+  const frame = (k, dx) => ({ screen: q(0.1 * k + dx, 0.2 * k, 0.5 * k, 0.5 * k), sheets: Array.from({ length: SHEET_COUNT }, (_, i) => q((0.6 + i * 0.1) * k + dx, 0.2 * k, 0.08 * k, 0.2 * k)) });
   const path = { size: [1920, 1200], keys: KEYS.wide, frames: [frame(1, 0), frame(1.01, -0.008)] };
   const to = wallPoints(geomAt(path, 0.5));
   const fit = fitPoints(wallPoints(path.frames[0]), to);

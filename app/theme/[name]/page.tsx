@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const theme = themeBySlug(name);
   return pageMeta({
     title: `${IDENTITY.name}, security engineer, ${theme.name} theme`,
-    description: `The ${theme.name} theme of koushik.io. ${IDENTITY.lede.replace(/\u00a0/g, " ")}`,
+    description: `The ${theme.name} theme of koushik.io. ${IDENTITY.intro.replace(/\u00a0/g, " ")}`,
     path: `/theme/${name}/`,
     canonical: "/",
   });

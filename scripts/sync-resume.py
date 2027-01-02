@@ -12,17 +12,17 @@ import json
 import sys
 from pathlib import Path
 
-DEFAULT_MASTER = Path.home() / "Code/projects/koushik-docs/work-profile-2026/master-v9.json"
+DEFAULT_MASTER = Path.home() / "Code/projects/koushik-docs/work-profile-2026/master-v10.json"
 OUT = Path(__file__).resolve().parent.parent / "lib" / "resume.ts"
 
 # Bullet IDs per role, in render order. Every ID must exist in the master.
+# The first eight Yahoo bullets are the one-page version. The rest are its second page.
 SELECTION = {
-    "YahooP": ["PR1", "PR6", "PR9", "PR8", "PR11", "PR7", "PR3", "PR2m", "PR12", "PR5m"],
-    "Yahoo": ["Y4", "Y5", "Y6", "Y3", "Y17", "Y18", "Y8", "Y9", "Y11", "Y12", "Y14"],
-    "CYR3CON": ["C5", "C1", "C2"],
+    "Yahoo": ["PR1", "Y4", "Y6", "PR8", "PR11", "PR9", "Y11", "PR7",
+              "PR3", "PR2m", "Y5", "Y8", "PR12", "Y17", "Y18"],
+    "CYR3CON": ["C3", "C1", "C2"],
     "Infosys": ["I1"],
 }
-PROJECT_IDS = ["P1", "P2"]
 SKILL_KEYS = ["AWS", "IAM", "DET", "CSPM", "REV", "AISEC", "AGENT", "HB", "TOXIC",
               "GCP", "CTR", "K8S", "MITRE", "PY", "TF", "LEAD", "PEOPLE"]
 
@@ -43,7 +43,8 @@ def main() -> None:
         "   change the selection in the script and re-run it. Bullets are verbatim",
         "   from the master, which forbids rewording on any surface. */",
         "",
-        "export interface Job { company: string; title: string; period: string; location: string; current: boolean; bullets: string[] }",
+        "/* Two titles at one company are one job, so a bullet is never filed under a title it does not belong to. */",
+        "export interface Job { company: string; titles: { title: string; period: string }[]; location: string; bullets: string[] }",
         "",
         f"export const basics = {{ name: {ts(m['basics']['name'])}, label: {ts(m['basics']['label'])}, location: {ts(m['basics']['location'])} }} as const;",
         "",
@@ -56,23 +57,19 @@ def main() -> None:
         missing = [i for i in ids if i not in bullets]
         if missing:
             sys.exit(f"sync-resume: {key} selects unknown bullet ids {missing}")
-        period = w["dates"].replace(" - ", " – ")
+        titles = w.get("titles") or [{"position": w["position"], "dates": w["dates"]}]
         lines.append("  {")
         lines.append(f"    company: {ts(w['company'])},")
-        lines.append(f"    title: {ts(w['position'])},")
-        lines.append(f"    period: {ts(period)},")
+        lines.append("    titles: [")
+        for t in titles:
+            lines.append(f"      {{ title: {ts(t['position'])}, period: {ts(t['dates'].replace(' - ', ' – '))} }},")
+        lines.append("    ],")
         lines.append(f"    location: {ts(w.get('location', ''))},")
-        lines.append(f"    current: {'true' if 'Present' in w['dates'] else 'false'},")
         lines.append("    bullets: [")
         for i in ids:
             lines.append(f"      {ts(bullets[i]['text'])},")
         lines.append("    ],")
         lines.append("  },")
-    lines.append("];")
-    lines.append("")
-    lines.append("export const projects: string[] = [")
-    for i in PROJECT_IDS:
-        lines.append(f"  {ts(bullets[i]['text'])},")
     lines.append("];")
     lines.append("")
     lines.append("export const skills: string[] = [")

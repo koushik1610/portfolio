@@ -33,7 +33,7 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon, Marble, Datum, Studi
 | Three fixes from a design checklist pass | Live (PR 36) |
 | Marble: slow marbled shader ground | Live (PR 40) |
 | Datum: light, type-led page on measured metric hairlines | Live (PR 44) |
-| Studio: a dark room with the desk drawing, a wall terminal and seven sheets, moved by the scroll | Live (PR 57) |
+| Studio: a dark room with the desk drawing, a wall terminal and six sheets, moved by the scroll | Live (PR 57) |
 | Threshold: a walk through five open doors in five landscapes, moved by the scroll | Live |
 | Reveal: pin the scroll stage at every size; Horizon: scroll fallback for the circular reveal | Live (PR 48) |
 | A landscape photo of the owner, 2400 px or wider | On hold |

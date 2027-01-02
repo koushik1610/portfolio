@@ -13,10 +13,10 @@ import { NextThemeButton, ExperimentsLink, AskAI, CopyEmail } from "@/components
 const DECISION = decisionById("d-11");
 const AREAS = [
   { name: "Cloud detection", id: "baseline" },
-  { name: "AI agent security", id: "agent-controls" },
-  { name: "Secure by default", id: "security-mcp" },
-  { name: "Identity and access", id: "iam-review" },
-  { name: "Security reviews", id: "review-assistant" },
+  { name: "AI coding agents", id: "security-mcp" },
+  { name: "AI-agent runtime", id: "agent-controls" },
+  { name: "Attack research", id: "attack-research-pipeline" },
+  { name: "Architecture reviews", id: "review-assistant" },
 ].map((a) => ({ name: a.name, text: projectById(a.id).prose.short }));
 /* The first two sentences of the bio: who and what I own. The AI-agent half is
    already in the hero sentence and in What I build, and the screen stays near
@@ -56,7 +56,7 @@ export default function OrbHero() {
         <div className="ath-bio-sheet">
           <section id="about-bio" className="ath-bio-section" aria-labelledby="orb-about-h">
             <div>
-              <h2 id="orb-about-h" className="ath-bio-quote">Cloud defenses built to hold, and tested until they do</h2>
+              <h2 id="orb-about-h" className="ath-bio-quote">About</h2>
             </div>
             <div>
               <p className="ath-bio-text">{BIO}</p>

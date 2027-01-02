@@ -43,6 +43,7 @@
 [data-theme="resume"] .rs-bullets li { padding-left: var(--space-2xs); }
 [data-theme="resume"] .rs-bullets li::marker { color: var(--color-muted); }
 [data-theme="resume"] .rs-plain { margin-top: var(--space-md); list-style: none; display: grid; gap: var(--space-xs); }
+[data-theme="resume"] .rs-sheet .rs-two > section + section { margin-top: 0; }
 [data-theme="resume"] .rs-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); }
 @media (min-width: 64rem) { [data-theme="resume"] .rs-two { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 
@@ -51,6 +52,7 @@
   [data-theme="resume"] .rs-sheet { padding: 0; max-width: none; }
   [data-theme="resume"] .rs-sheet section + section, [data-theme="resume"] .rs-two { margin-top: var(--space-xl); }
   [data-theme="resume"] h1 { font-size: var(--text-3xl); }
-  [data-theme="resume"] .rs-job { break-inside: avoid; }
+  [data-theme="resume"] .rs-bullets li { break-inside: avoid; }
+  [data-theme="resume"] .rs-job h3, [data-theme="resume"] .rs-job-head { break-after: avoid; }
   [data-theme="resume"] .rs-contact a { min-height: 0; }
 }

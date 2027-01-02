@@ -55,7 +55,7 @@ export default function MarbleHero() {
             <h1 id="mb-name" className="mb-name">
               {IDENTITY.name}
             </h1>
-            <p className="mb-lede">{IDENTITY.lede}</p>
+            <p className="mb-lede">{IDENTITY.intro}</p>
             <CtaRow />
           </section>
 
@@ -73,8 +73,8 @@ export default function MarbleHero() {
       <div className="mb-rest">
         <section id="mb-work" className="mb-section" aria-labelledby="mb-work-h">
           <div className="mb-head">
-            <h2 id="mb-work-h">{IDENTITY.hook}</h2>
-            <p>{IDENTITY.method}</p>
+            <h2 id="mb-work-h">Work</h2>
+            <p>{IDENTITY.bio.medium}</p>
           </div>
           <ul className="mb-work">
             {PROJECTS.map((p) => (

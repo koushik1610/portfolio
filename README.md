@@ -87,7 +87,7 @@ Static export to GitHub Pages. Plain scoped CSS, no framework. Fonts are self-ho
 | `horizon` | Custom | The career is a route along a planet's rim, and daylight opens out of the horizon on scroll | Night navy, then daylight |
 | `marble` | Custom | A slow sheet of marbled colour sweeps in from the top right behind a very large name | White |
 | `datum` | Custom | The owner's name sits on its own font metric hairlines with real-value tags, beside a sticky spec panel and a ruled ledger, with a proof-red decision slab below | Light paper |
-| `studio` | Custom | A dark studio room: the scroll walks a camera from the owner's desk drawing to a wall terminal that types, past seven pinned sheets that come forward one at a time, and back to the desk | Near-black room, lit sheets |
+| `studio` | Custom | A dark studio room: the scroll walks a camera from the owner's desk drawing to a wall terminal that types, past six pinned sheets that come forward one at a time, and back to the desk | Near-black room, lit sheets |
 | `threshold` | Custom | A red door stands alone on still water; the scroll walks through it into a desert, a snowfield, a meadow and a night, with the work standing beside the path, and the last door leads back to the water | Five landscapes, then deep violet |
 | `line` | Custom | The scroll walks a camera along one conveyor hall, through five stations and a gate; below it a belt seen from above carries one numbered parcel for each project | Warm paper, one green slab |
 
