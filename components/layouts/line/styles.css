@@ -731,7 +731,11 @@
   font-size: var(--text-small);
 }
 
-[data-theme="line"] .ln-decision__yes p:last-child {
+[data-theme="line"] .ln-decision .ln-decision__k:not(:first-child) {
+  margin-top: 20px;
+}
+
+[data-theme="line"] .ln-decision__yes .ln-decision__k:first-child + p {
   font-size: clamp(20px, 1.9vw, 28px);
   line-height: 1.32;
   letter-spacing: -0.01em;

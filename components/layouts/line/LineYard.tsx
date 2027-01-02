@@ -22,7 +22,7 @@ import { ContactLabel } from "@/components/icons/SiteIcon";
    screen, with its text moving 24 px against it. Nothing runs on a timer, and
    scrolling back gives the same position. */
 
-const DECISION = decisionById("d-03");
+const DECISION = decisionById("exceptions");
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
@@ -135,6 +135,8 @@ export function LineYard({ enhanced }: { enhanced: boolean }) {
             <div className="ln-decision__yes">
               <p className="ln-decision__k">I chose</p>
               <p>{DECISION.decided}</p>
+              <p className="ln-decision__k">The cost</p>
+              <p>{DECISION.cost}</p>
             </div>
           </div>
         </div>
