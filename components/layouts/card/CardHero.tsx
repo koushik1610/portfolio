@@ -4,13 +4,11 @@ import {
   IDENTITY,
   PORTRAITS,
   PROJECTS,
-  PROJECT_WHY,
   CAREER,
   CONTACT,
   AVAILABILITY,
   CONTENT_REVISION,
   decisionById,
-  projectById,
 } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
@@ -27,18 +25,16 @@ import { useDeck } from "./useDeck";
    one card off it at each step. */
 
 const DECISION = decisionById("d-11");
-const BASELINE = projectById("baseline");
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
 const [FIRST] = IDENTITY.name.split(" ");
-const CASES = PROJECTS.map((p) => ({ ...p, why: PROJECT_WHY[p.id] }));
 
 type DeckItem =
   | { kind: "owner"; id: "owner" }
-  | { kind: "project"; id: string; project: (typeof CASES)[number] };
+  | { kind: "project"; id: string; project: (typeof PROJECTS)[number] };
 
 const DECK_ITEMS: ReadonlyArray<DeckItem> = [
   { kind: "owner", id: "owner" },
-  ...CASES.map((project) => ({ kind: "project" as const, id: project.id, project })),
+  ...PROJECTS.map((project) => ({ kind: "project" as const, id: project.id, project })),
 ];
 
 export default function CardHero() {
@@ -196,8 +192,8 @@ export default function CardHero() {
 
         <section className="cd-own" aria-labelledby="cd-own-h">
           <div className="cd-own__card">
-            <h2 id="cd-own-h">AWS security baseline</h2>
-            <p className="cd-own__copy">{BASELINE.prose.medium}</p>
+            <h2 id="cd-own-h">About</h2>
+            <p className="cd-own__copy">{IDENTITY.bio.medium}</p>
             <dl className="cd-figures">
               {FIGURES.map((s) => (
                 <div key={s.label}>
@@ -214,10 +210,9 @@ export default function CardHero() {
         <section id="cd-work" className="cd-work" aria-labelledby="cd-work-h">
           <div className="cd-work__head">
             <h2 id="cd-work-h">Work index</h2>
-            <p>Seven systems from the deck, in order.</p>
           </div>
           <ol className="cd-index">
-            {CASES.map((c) => (
+            {PROJECTS.map((c) => (
               <li key={c.id} id={`cd-work-${c.id}`} className="cd-index__card">
                 <div className="cd-index__meta">
                   <span className="cd-index__status">{STATUS_LABEL[c.status]}</span>
@@ -239,11 +234,8 @@ export default function CardHero() {
                 />
                 <div className="cd-index__body">
                   <h3>{c.name}</h3>
-                  <p className="cd-index__why">
-                    <strong>{c.why.wrong}</strong> {c.why.mattered}
-                  </p>
+                  <p className="cd-index__text">{c.prose.medium}</p>
                 </div>
-                {c.caveat ? <p className="cd-index__foot">{c.caveat}</p> : <div />}
               </li>
             ))}
           </ol>

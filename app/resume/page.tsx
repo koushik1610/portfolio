@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { basics, summary, jobs, projects, skills, education, certs } from "@/lib/resume";
+import { basics, summary, jobs, skills, education, certs } from "@/lib/resume";
 import { CONTACT } from "@/lib/profile";
 import { pageMeta } from "@/lib/meta";
 import PrintButton from "./PrintButton";
@@ -34,7 +34,7 @@ export default function ResumePage() {
       <main id="rs-main" tabIndex={-1} className="rs-sheet container">
         <section className="rs-head" aria-labelledby="rs-name">
           <h1 id="rs-name">{basics.name}</h1>
-          <p className="rs-label">{jobs[0].title}, Yahoo</p>
+          <p className="rs-label">{jobs[0].titles[0].title}, Yahoo</p>
           <ul className="rs-contact">
             {CONTACT.map((c) => (
               <li key={c.k}>
@@ -49,27 +49,22 @@ export default function ResumePage() {
         <section aria-labelledby="rs-exp">
           <h2 id="rs-exp">Experience</h2>
           {jobs.map((job) => (
-            <article key={`${job.company}-${job.title}`} className="rs-job">
-              <div className="rs-job-head">
-                <h3>{job.title}</h3>
-                <p className="rs-period">{job.period}</p>
-              </div>
-              <p className="rs-org">
+            <article key={job.company} className="rs-job">
+              <h3>
                 {job.company}
                 {job.location ? <span className="rs-loc">, {job.location}</span> : null}
-              </p>
+              </h3>
+              {job.titles.map((t) => (
+                <div key={t.title} className="rs-job-head">
+                  <p className="rs-org">{t.title}</p>
+                  <p className="rs-period">{t.period}</p>
+                </div>
+              ))}
               <ul className="rs-bullets">
                 {job.bullets.map((b) => <li key={b}>{b}</li>)}
               </ul>
             </article>
           ))}
-        </section>
-
-        <section aria-labelledby="rs-proj">
-          <h2 id="rs-proj">Research and in progress</h2>
-          <ul className="rs-bullets">
-            {projects.map((p) => <li key={p}>{p}</li>)}
-          </ul>
         </section>
 
         <div className="rs-two">

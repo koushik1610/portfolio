@@ -224,7 +224,7 @@ Page habits:
 
 - **A picture for every project.** The shared set is `public/work/<project id>.webp` (960 by 600).
 - **The name as the footer.** Set the first name at full width. Its letters stretch as it scrolls in, with CSS only (`_shared/BigName.tsx`).
-- **"Why" asked twice.** State what was wrong, then why it mattered (`PROJECT_WHY` in `lib/profile.ts`).
+- **Copy that names the system.** Use the trade name, then the action and the scope: "AWS attack path correlation", not "Two findings, one attack path". No setup and punchline, no mottos, no praise for your own care (owner, 2027-01-01).
 - **Fewer words.** Aim for under 450 visible words.
 
 Check each theme before it ships:

@@ -65,7 +65,7 @@ export function HurryPanel() {
             <button type="submit" className="hu-close">{HURRY.close}</button>
           </form>
         </div>
-        <p className="hu-summary">{IDENTITY.lede}</p>
+        <p className="hu-summary">{IDENTITY.intro}</p>
         <p className="hu-links">
           <a href="/resume/">{HURRY.resume}</a>
           {/* The break point sits after the @, so a narrow phone never splits "com". */}

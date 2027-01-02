@@ -133,7 +133,7 @@ export default function HorizonHero() {
         <div className="hz-day">
           <div className="hz-dawn" ref={dawn}>
             <span className="hz-dawn__disc" aria-hidden="true" ref={disc} />
-            <h2 className="hz-hook">{IDENTITY.hook}</h2>
+            <h2 className="hz-hook">Work</h2>
           </div>
 
           <section id="hz-work" className="hz-section" aria-label="Work">

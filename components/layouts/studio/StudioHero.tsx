@@ -19,7 +19,7 @@ import {
 import type { Kind, Rect, Shape, StudioPath } from "./travel";
 
 /* Studio: one room at night. The scroll walks the camera from the desk to the
-   wall terminal, along seven pinned sheets, back to the terminal and out again.
+   wall terminal, along six pinned sheets, back to the terminal and out again.
    Every position comes from the scroll offset and path.json, so the same offset
    gives the same picture and text in both directions. */
 
@@ -77,7 +77,7 @@ function Log() {
 }
 
 /* ── Sheets. Three layouts, so two neighbours never match. */
-const LAYOUT = ["figure", "title", "ledger", "title", "plain", "figure", "ledger"] as const;
+const LAYOUT = ["figure", "title", "ledger", "title", "figure", "plain"] as const;
 /* The card as it hangs on the wall: the same 600 by 760 drawing as in the frames.
    A sheet leaves and comes back with this face, so it never jumps. */
 function WallFace({ project, shape }: { project: Project; shape: Shape }) {
@@ -91,7 +91,7 @@ function WallFace({ project, shape }: { project: Project; shape: Shape }) {
 }
 
 /* The angle of each sheet when it is in front, in degrees. */
-const TURN = [-0.9, 0.7, -0.5, 1, -0.7, 0.6, -0.8];
+const TURN = [-0.9, 0.7, -0.5, 1, -0.7, 0.6];
 
 function SheetBody({ project, index }: { project: Project; index: number }) {
   const figure = project.stat ? (
@@ -168,8 +168,8 @@ function Still({ stop, alt, eager }: { stop: "open" | "sheets" | "close"; alt: s
 }
 
 const ALT = {
-  open: `An ink drawing of ${FIRST} typing at a desk in a dark studio. A terminal and seven paper sheets hang on the wall behind.`,
-  sheets: "Seven paper sheets pinned to the studio wall, one for each project.",
+  open: `An ink drawing of ${FIRST} typing at a desk in a dark studio. A terminal and six paper sheets hang on the wall behind.`,
+  sheets: "Six paper sheets pinned to the studio wall, one for each project.",
   close: `The same desk at the end of the night, with one lamp on the drawing of ${FIRST}.`,
 };
 
@@ -398,7 +398,7 @@ function Words() {
   return (
     <div className="st-words">
       <h1><span>{FIRST}</span> <span>{LAST}</span></h1>
-      <p>{IDENTITY.lede}</p>
+      <p>{IDENTITY.intro}</p>
       <CtaRow />
     </div>
   );

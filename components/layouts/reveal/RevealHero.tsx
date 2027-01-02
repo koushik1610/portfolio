@@ -1,6 +1,6 @@
 import "./styles.css";
 import { useLayoutEffect, useRef, useState } from "react";
-import { IDENTITY, EMAIL_HREF, PORTRAITS, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById, projectById } from "@/lib/profile";
+import { IDENTITY, EMAIL_HREF, PORTRAITS, PROJECTS, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
@@ -16,7 +16,6 @@ import { startReveal } from "./motion";
    copied. This file is the page; motion.ts is the scroll stage. */
 
 const DECISION = decisionById("d-03");
-const BASELINE = projectById("baseline");
 const PROOF = STATS.awsDetectionScope;
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
 const [FIRST, LAST] = IDENTITY.name.split(" ");
@@ -112,8 +111,8 @@ export default function RevealHero() {
                     <img src={`/reveal/work/${p.id}.webp`} alt="" width={960} height={600} loading="lazy" decoding="async" />
                   </div>
                   <h3>{p.name}</h3>
-                  <p className="rv-item__why"><strong>{PROJECT_WHY[p.id].wrong}</strong> {PROJECT_WHY[p.id].mattered}</p>
-                  <p className="rv-item__status">{STATUS_LABEL[p.status]}{p.caveat ? `: ${p.caveat}` : ""}</p>
+                  <p className="rv-item__text">{p.prose.medium}</p>
+                  <p className="rv-item__status">{STATUS_LABEL[p.status]}</p>
                 </li>
               ))}
             </ol>
@@ -122,8 +121,7 @@ export default function RevealHero() {
           <section className="rv-own" aria-labelledby="rv-own-h">
             <h2 id="rv-own-h" className="rv-statement">{STATEMENT}</h2>
             <div className="rv-own__base">
-              <h3>{BASELINE.name}</h3>
-              <p>{BASELINE.prose.medium}</p>
+              <p>{IDENTITY.bio.medium}</p>
               <dl className="rv-figures">
                 {FIGURES.map((s) => (
                   <div key={s.label}>

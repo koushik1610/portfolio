@@ -1,6 +1,6 @@
 import "./styles.css";
 import { useRef, type CSSProperties, type ReactNode } from "react";
-import { IDENTITY, EMAIL_HREF, PROJECTS, PROJECT_WHY, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById } from "@/lib/profile";
+import { IDENTITY, EMAIL_HREF, PROJECTS, CAREER, CONTACT, AVAILABILITY, CONTENT_REVISION, decisionById } from "@/lib/profile";
 import { STATS } from "@/lib/stats";
 import { STATUS_LABEL, period } from "@/components/layouts/_shared/format";
 import { SkipLink, skipTarget, CtaRow, SrSummary } from "@/components/layouts/_shared/ThemePrimitives";
@@ -126,12 +126,10 @@ export default function HoursHero() {
             <Row key={p.id} side={i % 2 ? "right" : "left"} turn={TURNS[i % TURNS.length]} tilt={i % 2 ? 0.8 : -0.8}>
               <article className="hr-case" aria-labelledby={`hr-case-${p.id}`}>
                 <h3 id={`hr-case-${p.id}`}>{p.name}</h3>
-                <p className="hr-case__why"><strong>{PROJECT_WHY[p.id].wrong}</strong> {PROJECT_WHY[p.id].mattered}</p>
                 <p className="hr-case__text">{p.prose.medium}</p>
                 <dl className="hr-facts">
                   <div><dt>Status</dt><dd>{STATUS_LABEL[p.status]}</dd></div>
                   {p.stat ? <div><dt>Figure</dt><dd><span className="hr-num">{p.stat.value}</span> {p.statLabel ?? p.stat.label}</dd></div> : null}
-                  {p.caveat ? <div><dt>Caveat</dt><dd>{p.caveat}</dd></div> : null}
                 </dl>
               </article>
             </Row>
