@@ -49,12 +49,12 @@ export const STATS = {
   awsDetectionScope: {
     value: "1,400+",
     label: "AWS accounts",
-    context: "Covered by the AWS security baseline I own and the detections I maintain.",
+    context: "Covered by the AWS security baseline I own.",
   },
   signatures: {
     value: "200+",
     label: "cloud detections",
-    context: "Python checks on cloud configuration. Each failed check tells the owner which resource is wrong and how to fix it.",
+    context: "Python checks on AWS configuration. Each finding names the resource and the fix.",
   },
   agentControls: {
     value: "16",
@@ -68,53 +68,24 @@ export const STATS = {
     label: "AWS toxic combinations",
     context: "Separate AWS findings that form one attack path together, with documented paths from Datadog's public pathfinding.cloud catalog included.",
   },
-  escalationPaths: {
-    value: "65+",
-    label: "escalation paths",
-    /* ATTRIBUTION. The path catalogue is pathfinding.cloud, a public project
-       maintained by Datadog. Every sentence using this count says "mapped to"
-       or "matched against", never "built" or "discovered". */
-    context: "Mapped from pathfinding.cloud, Datadog's public escalation-path catalog, by the IAM policy review tool across 10 privilege-escalation classes.",
-  },
-  escalationClasses: {
-    value: "10",
-    label: "privilege-escalation classes",
-    context: "The classes the IAM policy review tool checks, pairing deterministic checks with a model pass and tagging every finding with its source.",
-  },
-  goatFindings: {
-    value: "32",
-    label: "ground-truth findings",
-    context: "The benchmark came first: 11 synthetic Terraform fixtures and 32 ground-truth findings, written before the tool was evaluated against them.",
-  },
   securityReviews: {
     /* 100+ is the honest tier from the 2026-08-29 counting rule. Never 150+. No start
        year since 2026-12-10: "since 2021" came before the Yahoo role, February 2022. */
     value: "100+",
-    label: "security design reviews",
-    context: "Cloud security design reviews for every business unit, each objection tied to a written rule.",
-  },
-  modelsOrchestrated: {
-    value: "19",
-    label: "models, 5 providers",
-    context: "A personal research pipeline: cheap-model triage, a mid-tier evaluation council, and anonymized peer review before a final synthesis.",
-  },
-  costPerRun: {
-    /* "$3.20 baseline, 55% reduction" stays withdrawn: no baseline run exists. */
-    value: "$1.40",
-    label: "per full sweep, from",
-    context: "The low end of the observed range for one full sweep of the personal research pipeline on metered pricing.",
+    label: "architecture reviews",
+    context: "Cloud security architecture reviews since February 2022, covering every business unit.",
   },
   mcpBaselines: {
     /* 2026-12-09, owner's work profile: 600+ controls live in production since November
        2026. "Every trial" is withdrawn: the first production test was 0 of 24. */
     value: "600+",
-    label: "rules agents can look up",
+    label: "controls for coding agents",
     context: "AWS, GCP, Kubernetes, and Docker, live in production since November 2026. In production tests, coding agents went from using them in 0 of 24 sessions to 32 of 33.",
   },
   severityTiers: {
     value: "3",
     label: "severity tiers",
-    context: "The enforcement program's model, set by what an attacker gains. Declining a fix is a written exception with an expiry.",
+    context: "The enforcement program's tiers, based on attacker gain. Exceptions are written and expire.",
   },
   teamLed: {
     value: "7",
@@ -145,9 +116,9 @@ const S = STATS;
 export const SR_SUMMARY =
   "Koushik Kotamraju is a Principal Technical Security Engineer at Yahoo, on the cloud security team (the Paranoids). " +
   `${S.experience.value} in engineering, ${S.cloudYears.value} of them in cloud security on AWS. ` +
-  `He owns the AWS security baseline for every engineering team and maintains ${S.signatures.value} detections across ${S.awsDetectionScope.value} AWS accounts. ` +
-  `He builds security for AI agents: MCP tools that give coding agents ${S.mcpBaselines.value} AWS, GCP, Kubernetes, and Docker controls, looked up in 0 of 24 test sessions at first, 22 of 24 with a one-line hint and 32 of 33 with the team's final design, and ${S.agentControls.value} controls for an AI-agent runtime. ` +
-  `He built a correlation engine for ${S.awsToxicCombinations.value} AWS toxic combinations in total, with documented paths from Datadog's public pathfinding.cloud catalog included (validated, rollout pending), an IAM policy review tool benchmarked against ${S.goatFindings.value} ground-truth findings he wrote first, and an attack-research pipeline with human review. ` +
+  `He owns the AWS security baseline, ${S.signatures.value} detections across ${S.awsDetectionScope.value} AWS accounts, and designed its enforcement program for high-severity findings. ` +
+  `He proposed and built MCP tools that serve ${S.mcpBaselines.value} AWS, GCP, Kubernetes, and Docker controls to AI coding agents, and wrote ${S.agentControls.value} controls for an AI-agent runtime. ` +
+  `He built a correlation engine that joins AWS findings into attack paths, ${S.awsToxicCombinations.value} combinations (validated, not rolled out yet), and a pipeline that drafts controls from new attack research for human review. ` +
   `He has led ${S.securityReviews.value} cloud security architecture reviews, and earlier led infrastructure and security teams of up to ${S.teamLed.value} engineers at CYR3CON. ` +
   "He is open to Principal and Staff security engineering roles and to cloud security management.";
 

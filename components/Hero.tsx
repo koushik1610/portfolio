@@ -17,7 +17,7 @@ import { SR_SUMMARY } from "@/lib/stats";
 const Basics = () => (
   <main style={{ maxWidth: "65ch", margin: "0 auto", padding: "48px 16px" }}>
     <h1>{IDENTITY.name}</h1>
-    <p>{IDENTITY.lede}</p>
+    <p>{IDENTITY.intro}</p>
     <p>{SR_SUMMARY}</p>
     <p>
       <a href={EMAIL_HREF}>Email me</a>, or read the <a href="/resume/">résumé</a>.

@@ -1,5 +1,5 @@
 /* Hallmark · shape: Studio, one dark room the scroll walks through: desk, wall
- * terminal, seven pinned sheets, terminal again, desk · genre: atmospheric ·
+ * terminal, six pinned sheets, terminal again, desk · genre: atmospheric ·
  * theme: custom · job: hire
  * motion: the scroll offset is the only input, phones included. The canvas, the
  * terminal text and the sheets share one camera path (path.json).
@@ -205,7 +205,6 @@
 [data-theme="studio"] .st-flat--open .st-words { padding-top: var(--space-lg); }
 [data-theme="studio"] .st-screen { padding: clamp(20px, 3vw, 44px); background: var(--color-term-bg); border: 1px solid var(--color-rule); font-family: var(--font-mono); font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); line-height: 1.55; overflow-wrap: anywhere; }
 [data-theme="studio"] .st-wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-lg); margin-top: var(--space-lg); }
-[data-theme="studio"] .st-page:last-child { grid-column: 1 / -1; }
 [data-theme="studio"] .st-page { background: var(--color-sheet); color: var(--color-sheet-ink); }
 [data-theme="studio"] .st-page .st-sheet__in { padding: var(--space-lg); gap: var(--space-sm); }
 [data-theme="studio"] .st-page .st-sheet__fig strong { font-size: 72px; }

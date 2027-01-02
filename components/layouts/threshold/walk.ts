@@ -49,7 +49,7 @@ export const SPOTS: ReadonlyArray<Spot> = [
   { at: 28, side: "left" }, { at: 36.4, side: "right" },
   { at: 48, side: "left" }, { at: 56.4, side: "right" },
   { at: 68, side: "left" }, { at: 76.4, side: "right" },
-  { at: 88, side: "left" }, { at: 96.4, side: "right" },
+  { at: 92, side: "right" },
   { at: 113.4, side: "left" },
 ];
 export const HERO_AT = START + REST;

@@ -360,7 +360,7 @@ export default function ThresholdHero() {
               {[1, 2, 3].map((k) => (
                 <div key={k} className="tl-flat" data-land={LANDS[k]}>
                   <Still n={STILLS[k]} alt={ALT[k]} />
-                  <div className="tl-flat__words">{PROJECTS.slice(k * 2 - 2, k === 3 ? 7 : k * 2).map((p) => <article key={p.id}><Work project={p} /></article>)}</div>
+                  <div className="tl-flat__words">{PROJECTS.slice(k * 2 - 2, k * 2).map((p) => <article key={p.id}><Work project={p} /></article>)}</div>
                 </div>
               ))}
             </section>

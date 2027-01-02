@@ -31,13 +31,13 @@ export const KEYS: Record<Kind, Record<StopKey, number>> = {
   phone: { open: 0, terminal: 36, sheets: 64, "sheets-end": 108, "terminal-2": 142, close: 178 },
 };
 export const STOP_KEYS: ReadonlyArray<StopKey> = ["open", "terminal", "sheets", "sheets-end", "terminal-2", "close"];
-export const SHEET_COUNT = 7;
+export const SHEET_COUNT = 6;
 export const SHEET_RISE_START = -0.12;
 export const SHEET_RISE_END = 0.16;
 export const SHEET_FALL_START = 0.84;
 export const SHEET_FALL_END = 1.12;
 export const SHEET_RAMP = SHEET_RISE_END - SHEET_RISE_START; // 0.28
-export const SHEET_SPAN = SHEET_COUNT - 1 + SHEET_FALL_END - SHEET_RISE_START; // 7.24
+export const SHEET_SPAN = SHEET_COUNT - 1 + SHEET_FALL_END - SHEET_RISE_START; // 6.24
 export const TERM_ASPECT = 1.6; // logical terminal box is W by W / 1.6
 
 /* Logical page boxes, in CSS pixels before the homography. They are drawn a
@@ -69,12 +69,12 @@ export const DWELL_FRAMES = 4;
 export const segments = (keys: Record<StopKey, number>): Segment[] => [
   { from: keys.open, to: keys.terminal, len: 130 },
   { from: keys.terminal, to: keys.sheets, len: 60 },
-  { from: keys.sheets, to: keys["sheets-end"], len: 430 },
+  { from: keys.sheets, to: keys["sheets-end"], len: 370 },
   { from: keys["sheets-end"], to: keys["terminal-2"], len: 70 },
   { from: keys["terminal-2"], to: keys["terminal-2"] + DWELL_FRAMES, len: 120 },
   { from: keys["terminal-2"] + DWELL_FRAMES, to: keys.close, len: 80 },
 ];
-export const TRAVEL_SVH = 890;
+export const TRAVEL_SVH = 830;
 
 export interface Scene { frame: number; u: number; log: number }
 /* p is 0 to 1 over the pinned travel. frame is fractional. u runs over the
@@ -312,7 +312,7 @@ export const forwardRect = (shape: Shape, i: number, vw: number, vh: number, uni
     w = Math.min(vw * 0.9, 480);
     w = Math.min(w, Math.max(120, vh - 20) / ratio, vw);
   } else {
-    const frac = [0.34, 0.32, 0.34, 0.33, 0.32, 0.34, 0.32][i] ?? 0.33;
+    const frac = [0.34, 0.32, 0.34, 0.33, 0.34, 0.32][i] ?? 0.33;
     w = clamp(vw * frac, 420, 540);
     w = Math.min(w, Math.max(120, vw - 32), Math.max(120, vh - 48) / ratio);
   }

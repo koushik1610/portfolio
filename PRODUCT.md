@@ -72,10 +72,18 @@ Ordered by how hard each is to fake. Figures are the sanitized public values.
   live LLM, with the cost accepted and stated.
 - Nine years: Infosys, Cyber Reconnaissance, CYR3CON, Yahoo.
 
-## What to lead with (resettled 2026-10-31)
+## What to lead with (resettled 2027-01-01)
 
-**2026-10-31, owner instruction to rebuild the content from master v7.** The hero sentence is
-now `IDENTITY.lede`: "Principal security engineer at Yahoo, owning the AWS security baseline."
+**2027-01-01, owner approval of the council list.** The first line is `IDENTITY.intro`:
+"Principal security engineer at Yahoo. I own the AWS security baseline across 1,400+ accounts
+and build security tooling for AI coding agents." Projects carry trade names. There are no
+problem and payoff pairs and no mottos. The IAM policy review, the personal model pipeline and
+the incident context engine are off the site.
+
+### 2026-10-31 (superseded)
+
+**2026-10-31, owner instruction to rebuild the content from master v7.** The hero sentence was
+`IDENTITY.lede`: "Principal security engineer at Yahoo, owning the AWS security baseline."
 It carries level and employer because Hallmark allows the hero one sentence of twelve words or
 fewer. AI is the method, stated in the first section (`IDENTITY.method`), not the identity,
 which adopts the 2026-08 hiring-manager objection recorded below. The 2026-08 history follows.

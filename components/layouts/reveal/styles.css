@@ -107,7 +107,8 @@
 
 [data-theme="reveal"] .rv-work { display: grid; gap: var(--space-2xl); }
 [data-theme="reveal"] .rv-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3xl) var(--gap-columns); margin: 0; padding: 0; list-style: none; }
-[data-theme="reveal"] .rv-item:first-child, [data-theme="reveal"] .rv-item:last-child { grid-column: span 2; }
+/* Three rows of one wide and one narrow picture. The wide one changes side. */
+[data-theme="reveal"] .rv-item:nth-child(1), [data-theme="reveal"] .rv-item:nth-child(4), [data-theme="reveal"] .rv-item:nth-child(5) { grid-column: span 2; }
 [data-theme="reveal"] .rv-item { display: grid; align-content: start; gap: var(--space-sm); }
 [data-theme="reveal"] .rv-item { transition: opacity 200ms var(--ease-out); }
 [data-theme="reveal"] .rv-item__shot { position: relative; margin-bottom: var(--space-xs); overflow: clip; aspect-ratio: 16 / 10; background: var(--color-sheet-2); }
@@ -115,8 +116,7 @@
    picture still has an edge on the pale sheet without a visible border. */
 [data-theme="reveal"] .rv-item__shot::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--color-img-edge); pointer-events: none; }
 [data-theme="reveal"] .rv-item__shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
-[data-theme="reveal"] .rv-item__why { font-size: var(--text-sm); }
-[data-theme="reveal"] .rv-item__why strong { color: var(--color-sheet-ink); font-weight: 600; }
+[data-theme="reveal"] .rv-item__text { font-size: var(--text-sm); }
 [data-theme="reveal"] .rv-sheet .rv-item__status { font-size: var(--text-sm); color: var(--color-sheet-muted); }
 
 [data-theme="reveal"] .rv-decision { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); }
@@ -176,7 +176,7 @@
   [data-theme="reveal"] .rv-own__base { grid-column: 1 / -1; }
   [data-theme="reveal"] .rv-sheet .rv-statement { grid-column: 1 / -1; }
   [data-theme="reveal"] .rv-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  [data-theme="reveal"] .rv-item:last-child { grid-column: auto; }
+  [data-theme="reveal"] .rv-item:nth-child(1), [data-theme="reveal"] .rv-item:nth-child(4), [data-theme="reveal"] .rv-item:nth-child(5) { grid-column: auto; }
   [data-theme="reveal"] .rv-decision > h2, [data-theme="reveal"] .rv-decision > .rv-choice, [data-theme="reveal"] .rv-more { grid-column: 1 / -1; }
 }
 @media (max-width: 639px) {
@@ -193,7 +193,6 @@
   [data-theme="reveal"] .rv-bar__end .sc-next { padding-inline: 0; gap: 3px; }
   [data-theme="reveal"] .rv-sheet { margin-inline: var(--space-xs); padding-block: var(--space-3xl); gap: var(--space-3xl); }
   [data-theme="reveal"] .rv-own__base, [data-theme="reveal"] .rv-figures, [data-theme="reveal"] .rv-index, [data-theme="reveal"] .rv-contact { grid-template-columns: minmax(0, 1fr); }
-  [data-theme="reveal"] .rv-item:first-child { grid-column: auto; }
   [data-theme="reveal"] .rv-choice div, [data-theme="reveal"] .rv-roles li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
   [data-theme="reveal"] .rv-contact { padding-block: var(--section-gap-s) var(--space-2xl); }
   [data-theme="reveal"] .th-btn { padding: 0 var(--space-md); }

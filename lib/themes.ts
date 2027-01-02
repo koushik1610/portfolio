@@ -37,7 +37,7 @@ export const themes: ReadonlyArray<Theme> = [
   { slug: "horizon", name: "Horizon", genre: "atmospheric" },
   { slug: "marble", name: "Marble", genre: "playful" },
   { slug: "datum", name: "Datum", genre: "editorial" },
-  /* studio: dark studio room, seven wall sheets and a terminal; the scroll walks the camera through the room. Contrast: sheet ink #17140f on sheet #f1ebdc 15.44:1; terminal green #63e895 on #070908 12.84:1; amber #efbd66 on #070908 11.55:1; cream #f2ecdd on #070908 16.94:1; page ink #f2ecdd on ground #0b0d0f 16.52:1; muted #b6ad9a on #0b0d0f 8.74:1; accent #63e895 on #0b0d0f 12.52:1. Accent budget: terminal green only, plus focus ring amber; no other accent. */
+  /* studio: dark studio room, six wall sheets and a terminal; the scroll walks the camera through the room. Contrast: sheet ink #17140f on sheet #f1ebdc 15.44:1; terminal green #63e895 on #070908 12.84:1; amber #efbd66 on #070908 11.55:1; cream #f2ecdd on #070908 16.94:1; page ink #f2ecdd on ground #0b0d0f 16.52:1; muted #b6ad9a on #0b0d0f 8.74:1; accent #63e895 on #0b0d0f 12.52:1. Accent budget: terminal green only, plus focus ring amber; no other accent. */
   { slug: "studio", name: "Studio", genre: "atmospheric" },
   { slug: "threshold", name: "Threshold", genre: "atmospheric" },
 ];

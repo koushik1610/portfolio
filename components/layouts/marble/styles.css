@@ -315,7 +315,9 @@
   object-fit: cover;
 }
 
-[data-theme="marble"] .mb-tile:first-child {
+/* The first and last tiles run the full width, so the six fill the grid. */
+[data-theme="marble"] .mb-tile:first-child,
+[data-theme="marble"] .mb-tile:last-child {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -462,13 +464,15 @@
 
   [data-theme="marble"] .mb-work,
   [data-theme="marble"] .mb-tile:first-child,
+  [data-theme="marble"] .mb-tile:last-child,
   [data-theme="marble"] .mb-record > div,
   [data-theme="marble"] .mb-role {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-md);
   }
 
-  [data-theme="marble"] .mb-tile:first-child {
+  [data-theme="marble"] .mb-tile:first-child,
+  [data-theme="marble"] .mb-tile:last-child {
     gap: 0;
   }
 }
