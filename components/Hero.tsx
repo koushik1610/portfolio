@@ -55,6 +55,7 @@ const HEROES: Record<ThemeSlug, ComponentType> = {
   datum: dynamic(() => loadTheme("datum").catch(missing), { ssr: false, loading: Placeholder }),
   studio: dynamic(() => loadTheme("studio").catch(missing), { ssr: false, loading: Placeholder }),
   threshold: dynamic(() => loadTheme("threshold").catch(missing), { ssr: false, loading: Placeholder }),
+  line: dynamic(() => loadTheme("line").catch(missing), { ssr: false, loading: Placeholder }),
 };
 
 export default function Hero() {

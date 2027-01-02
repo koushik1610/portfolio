@@ -17,6 +17,7 @@ const IMPORTS: Record<ThemeSlug, () => Promise<ThemeModule>> = {
   datum: () => import("./layouts/datum/DatumHero"),
   studio: () => import("./layouts/studio/StudioHero"),
   threshold: () => import("./layouts/threshold/ThresholdHero"),
+  line: () => import("./layouts/line/LineHero"),
 };
 
 /* Next adds a theme's stylesheet once and never asks for it again. The import

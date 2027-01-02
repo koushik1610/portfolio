@@ -1,0 +1,1024 @@
+/* Hallmark · shape: Line, one pinned hall picture from the opening through five
+ * stations and a gate with text placed directly on the boards, then Work in a
+ * 12-column grid, one decision, a career ledger and contact
+ * · genre: modern-minimal · theme: custom · redesign: full · job: hire
+ * motion: the scroll position is the only thing that moves a picture, both
+ * ways, on every screen size. The belt and its parcels move as one surface.
+ * Reduced motion, Save-Data or no script: still pictures, no sequence load.
+ * keyboard: skip link, hall, belt, gate, work, decision, career, contact, Ask an
+ * AI, Experiments, In a hurry, Next theme, Email me, Résumé, contact links,
+ * Copy email
+ * references: none; every sentence comes from lib/profile.ts and every number
+ * from lib/stats.ts */
+[data-theme="line"] .ln-root {
+  min-height: 100svh;
+  width: 100%;
+  background: var(--color-wall);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+[data-theme="line"] main {
+  width: 100%;
+}
+
+[data-theme="line"] .ln-inner {
+  width: min(1296px, calc(100vw - 40px));
+  margin-inline: auto;
+}
+
+/* Top bar */
+[data-theme="line"] .ln-bar {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-xl);
+  height: 64px;
+  overflow: clip;
+  padding: var(--space-xs) max(var(--gutter), calc((100% - 1296px) / 2));
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-wall);
+  font-size: var(--text-small);
+}
+
+[data-theme="line"] .ln-mark,
+[data-theme="line"] .ln-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+[data-theme="line"] .ln-mark {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+}
+
+[data-theme="line"] .ln-links {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+[data-theme="line"] .ln-bar__end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-md);
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+/* Shared section heading. */
+[data-theme="line"] .ln-yard h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+
+/* Section 1-4: one continuous sticky picture (opening + walk + gate + draft). */
+[data-theme="line"] .ln-stage {
+  --ln-zone: clamp(208px, 27svh, 232px);
+  --ln-zone-w: clamp(240px, 34vw, 320px);
+  position: relative;
+  background: var(--color-belt);
+}
+
+/* The pinned stage starts under the 64 px bar at scroll 0, so the first card
+   fits fully in the first screen and the sticky view reaches the viewport
+   bottom as soon as it pins. */
+[data-theme="line"] .ln-stage.is-enhanced {
+  margin-top: -64px;
+}
+
+[data-theme="line"] .ln-stage__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-belt);
+}
+
+[data-theme="line"] .ln-stage__view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-belt);
+}
+
+[data-theme="line"] .ln-stage__open,
+[data-theme="line"] .ln-stage__open img,
+[data-theme="line"] .ln-stage__still,
+[data-theme="line"] .ln-stage__still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-theme="line"] .ln-stage__open,
+[data-theme="line"] .ln-stage__still {
+  position: absolute;
+  inset: 0;
+}
+
+[data-theme="line"] .ln-stage__open img,
+[data-theme="line"] .ln-stage__still img {
+  object-fit: cover;
+  object-position: center 25%; /* the same crop as WIDE_FOCUS_Y in boards.ts */
+}
+
+[data-theme="line"] .ln-stage__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+[data-theme="line"] .ln-stage[data-ready="true"] .ln-stage__canvas {
+  opacity: 1;
+}
+
+/* Perspective boards inside the desktop hall picture. */
+[data-theme="line"] .ln-stage__boards {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-theme="line"] .ln-board {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  box-sizing: border-box;
+  padding: 40px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--color-on-dark);
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+
+[data-theme="line"] .ln-board__name {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--color-on-dark);
+}
+
+[data-theme="line"] .ln-board__title {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-on-dark);
+  text-wrap: balance;
+}
+
+[data-theme="line"] .ln-board__text {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.38;
+  color: var(--color-on-dark);
+}
+
+/* Cards float over the picture in static mode and on portrait phones. */
+[data-theme="line"] .ln-stage__cards {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-theme="line"] .ln-card-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  display: none;
+  padding: 0 max(20px, calc((100vw - 1296px) / 2));
+}
+
+[data-theme="line"] .ln-card-wrap.is-left {
+  justify-content: flex-start;
+}
+
+[data-theme="line"] .ln-card-wrap.is-right {
+  justify-content: flex-end;
+}
+
+[data-theme="line"] .ln-stage--static .ln-card-wrap {
+  display: flex;
+}
+
+[data-theme="line"] .ln-plate {
+  width: min(420px, calc(100vw - 40px));
+  padding: 32px;
+  background: var(--color-wall);
+  color: var(--color-ink);
+}
+
+[data-theme="line"] .ln-plate__name {
+  margin: 0 0 12px;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+[data-theme="line"] .ln-plate__title {
+  margin: 0 0 12px;
+  font-size: 32px;
+  line-height: 1.2;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+[data-theme="line"] .ln-plate__text {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* The pinned travel. The steps layer sits over the sticky picture: the hall
+   copy scrolls away at the start, and two invisible anchors give the nav a
+   scroll target inside the walk. */
+[data-theme="line"] .ln-stage__steps {
+  position: relative;
+  height: 690svh;
+  margin-top: -100svh;
+}
+
+[data-theme="line"] .ln-stage__anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+[data-theme="line"] .ln-stage__step--hall {
+  position: relative;
+  min-height: 100svh;
+  height: 100svh;
+  display: flex;
+  align-items: flex-start;
+}
+
+[data-theme="line"] .ln-hall__copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-top: calc(clamp(24px, 6vh, 64px) + 24px);
+}
+
+[data-theme="line"] .ln-hall__copy .ln-inner {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-md);
+}
+
+[data-theme="line"] .ln-hall__copy h1 {
+  max-width: 480px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 5.56vw, 80px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+
+[data-theme="line"] .ln-hall__role {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+[data-theme="line"] .ln-hall__note {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* On phones and tablets the copy sits over lamps and roof beams. A wash of the
+   paper colour keeps every line above 4.5 to 1. It scrolls with the copy. */
+@media (max-width: 1023px) {
+  [data-theme="line"] .ln-hall__copy {
+    isolation: isolate;
+  }
+
+  [data-theme="line"] .ln-hall__copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -96px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--color-paper-2) 62%, transparent);
+    opacity: 0.6;
+  }
+}
+
+/* Phone held sideways: a narrower line, so the copy stays clear of the first
+   board. */
+@media (max-height: 520px) and (orientation: landscape) {
+  [data-theme="line"] .ln-hall__role {
+    max-width: 28ch;
+  }
+}
+
+/* The still version (reduced motion, Save-Data, no script): one picture and
+   card per step in normal flow, no pinning. */
+[data-theme="line"] .ln-stage__step--static {
+  position: relative;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--color-belt);
+}
+
+/* Phone held upright: a fixed card zone below the picture, so no card can
+   cover the chute, press, gate arm or crate. */
+@media (max-width: 1100px) and (orientation: portrait) {
+  [data-theme="line"] .ln-stage__open img,
+  [data-theme="line"] .ln-stage__still img {
+    object-position: center center;
+  }
+
+  [data-theme="line"] .ln-stage__steps {
+    height: 570svh;
+  }
+
+  [data-theme="line"] .ln-stage__sticky,
+  [data-theme="line"] .ln-stage__step--card {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) var(--ln-zone);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-theme="line"] .ln-stage__sticky .ln-stage__view,
+  [data-theme="line"] .ln-stage__step--card .ln-stage__view {
+    position: relative;
+    inset: auto;
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  [data-theme="line"] .ln-stage__sticky .ln-stage__cards,
+  [data-theme="line"] .ln-stage__step--card .ln-stage__cards {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    grid-column: 1;
+    background: var(--color-wall);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  [data-theme="line"] .ln-card-wrap {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    align-items: stretch;
+  }
+
+  [data-theme="line"] .ln-card-wrap.is-left,
+  [data-theme="line"] .ln-card-wrap.is-right {
+    justify-content: stretch;
+  }
+
+  [data-theme="line"] .ln-plate {
+    width: 100%;
+    height: 100%;
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  [data-theme="line"] .ln-strip {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-rows: repeat(5, 100%);
+    will-change: transform;
+  }
+
+  [data-theme="line"] .ln-strip__cell {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  [data-theme="line"] .ln-plate__name {
+    margin: 0 0 3px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  [data-theme="line"] .ln-plate__title {
+    margin: 0 0 5px;
+    font-size: 24px;
+    line-height: 1.15;
+  }
+
+  [data-theme="line"] .ln-plate__text {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}
+
+/* Landscape phones keep the desktop hall picture and boards; tighten the
+   opening copy so it clears the first board on short viewports. */
+@media (orientation: landscape) and (max-height: 500px) {
+  [data-theme="line"] .ln-hall__copy {
+    padding-top: 72px;
+  }
+
+  /* The wash ends above the first board, so the board stays dark. */
+  [data-theme="line"] .ln-hall__copy::before {
+    inset: 0;
+    background: linear-gradient(to bottom, var(--color-paper-2) 70%, transparent 92%);
+  }
+
+  [data-theme="line"] .ln-hall__copy .ln-inner {
+    gap: 6px;
+  }
+
+  [data-theme="line"] .ln-hall__copy h1 {
+    font-size: 34px;
+  }
+
+  [data-theme="line"] .ln-hall__role {
+    max-width: 58ch;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  [data-theme="line"] .ln-hall__note {
+    font-size: 13px;
+  }
+}
+
+/* Work: 12-column editorial grid on desktop, single column on phone. */
+[data-theme="line"] .ln-work {
+  overflow: clip;
+  padding-block: 112px 120px;
+  background: var(--color-wall);
+}
+
+[data-theme="line"] .ln-work__head {
+  margin-bottom: 48px;
+}
+
+[data-theme="line"] .ln-work__list,
+[data-theme="line"] .ln-career__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-theme="line"] .ln-work__list {
+  display: grid;
+  grid-template-columns: 1fr;
+  row-gap: 64px;
+}
+
+[data-theme="line"] .ln-job {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+[data-theme="line"] .ln-work__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-concrete);
+}
+
+@media (max-width: 899px) {
+  [data-theme="line"] .ln-job:nth-child(3n) .ln-work__frame {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+[data-theme="line"] .ln-work__img {
+  position: relative;
+  top: -6%;
+  display: block;
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+[data-theme="line"] .ln-work__body {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  will-change: transform;
+}
+
+[data-theme="line"] .ln-work__copy {
+  display: grid;
+  gap: 14px;
+  max-width: 62ch;
+}
+
+[data-theme="line"] .ln-work__body h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+[data-theme="line"] .ln-work__copy p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+[data-theme="line"] .ln-work__copy .ln-job__stat,
+[data-theme="line"] .ln-job__stat strong {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+[data-theme="line"] .ln-work__copy .ln-job__meta {
+  font-size: var(--text-small);
+}
+
+[data-theme="line"] .ln-job__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-rule-strong);
+}
+
+@media (min-width: 900px) {
+  [data-theme="line"] .ln-work__list {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 32px;
+    row-gap: 104px;
+  }
+
+  [data-theme="line"] .ln-job {
+    gap: 24px;
+  }
+
+  [data-theme="line"] .ln-job--lead,
+  [data-theme="line"] .ln-job--split {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+
+  [data-theme="line"] .ln-job--lead {
+    row-gap: 28px;
+  }
+
+  [data-theme="line"] .ln-job--lead .ln-work__frame {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 8;
+  }
+
+  [data-theme="line"] .ln-job--lead .ln-work__body {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  [data-theme="line"] .ln-job--lead .ln-work__body h3 {
+    grid-column: 1 / span 6;
+    font-size: 48px;
+    line-height: 1.08;
+  }
+
+  [data-theme="line"] .ln-job--lead .ln-work__copy {
+    grid-column: 7 / span 6;
+  }
+
+  [data-theme="line"] .ln-job--pair-a {
+    grid-column: 1 / span 7;
+  }
+
+  [data-theme="line"] .ln-job--pair-a .ln-work__frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  [data-theme="line"] .ln-job--pair-b {
+    grid-column: 8 / span 5;
+  }
+
+  [data-theme="line"] .ln-job--pair-b .ln-work__frame {
+    aspect-ratio: 4 / 5;
+  }
+
+  [data-theme="line"] .ln-job--offset {
+    margin-top: 96px;
+  }
+
+  [data-theme="line"] .ln-job--split {
+    align-items: end;
+  }
+
+  [data-theme="line"] .ln-job--split .ln-work__body {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  [data-theme="line"] .ln-job--split .ln-work__frame {
+    grid-column: 5 / span 8;
+    grid-row: 1;
+    aspect-ratio: 16 / 10;
+  }
+
+  [data-theme="line"] .ln-job--pair-c {
+    grid-column: 1 / span 5;
+  }
+
+  [data-theme="line"] .ln-job--pair-c .ln-work__frame {
+    aspect-ratio: 4 / 5;
+  }
+
+  [data-theme="line"] .ln-job--pair-d {
+    grid-column: 6 / span 7;
+  }
+
+  [data-theme="line"] .ln-job--pair-d .ln-work__frame {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* One decision: two columns, title and problem left, options right divided by a rule. */
+[data-theme="line"] .ln-decision {
+  overflow: clip;
+  padding-block: 72px;
+  background: var(--color-concrete);
+}
+
+[data-theme="line"] .ln-decision__grid {
+  display: grid;
+  gap: 36px;
+}
+
+[data-theme="line"] .ln-decision h3 {
+  margin: 24px 0 12px;
+  font-size: var(--text-row-title);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+[data-theme="line"] .ln-decision p {
+  margin: 0;
+  max-width: 58ch;
+  line-height: 1.5;
+}
+
+[data-theme="line"] .ln-decision__sides {
+  display: grid;
+  gap: 24px;
+}
+
+[data-theme="line"] .ln-decision__yes {
+  padding-top: 24px;
+  border-top: 1px solid var(--color-rule-strong);
+}
+
+[data-theme="line"] .ln-decision .ln-decision__k {
+  margin-bottom: 8px;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+[data-theme="line"] .ln-decision .ln-decision__k:not(:first-child) {
+  margin-top: 20px;
+}
+
+[data-theme="line"] .ln-decision__yes .ln-decision__k:first-child + p {
+  font-size: clamp(20px, 1.9vw, 28px);
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 900px) {
+  [data-theme="line"] .ln-decision {
+    max-height: 70svh;
+  }
+
+  [data-theme="line"] .ln-decision__grid {
+    grid-template-columns: 5fr 7fr;
+    column-gap: 48px;
+    align-items: start;
+  }
+}
+
+/* Career: four roles on one 1440x900 screen. */
+[data-theme="line"] .ln-career {
+  padding-block: 64px 72px;
+  background: var(--color-wall);
+}
+
+[data-theme="line"] .ln-career__list {
+  margin-top: 32px;
+  border-bottom: 1px solid var(--color-rule-strong);
+}
+
+[data-theme="line"] .ln-role {
+  display: grid;
+  grid-template-columns: 3fr 4fr 5fr;
+  column-gap: 32px;
+  align-items: baseline;
+  padding-block: 20px;
+  border-top: 1px solid var(--color-rule-strong);
+}
+
+@media (max-width: 899px) {
+  [data-theme="line"] .ln-role {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+[data-theme="line"] .ln-role__dates {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+[data-theme="line"] .ln-role__who {
+  display: grid;
+  gap: 4px;
+}
+
+[data-theme="line"] .ln-role h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-display);
+}
+
+[data-theme="line"] .ln-role__org {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+[data-theme="line"] .ln-role__note {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+/* Contact. */
+[data-theme="line"] .ln-contact {
+  overflow: clip;
+  padding-block: 96px 40px;
+  background: var(--color-green);
+}
+
+/* Dark grounds: contact. */
+[data-theme="line"] .ln-contact {
+  --color-ink: var(--color-on-dark);
+  --color-muted: var(--color-muted-on-dark);
+  --color-rule: var(--color-rule-on-dark);
+  --color-rule-strong: var(--color-rule-strong-on-dark);
+  --color-focus: var(--color-on-dark);
+  color: var(--color-on-dark);
+}
+
+/* Yellow is only for the gate arm, so the buttons stay neutral. */
+[data-theme="line"] .th-btn:hover {
+  border-color: var(--color-ink);
+  background: var(--color-hover-light);
+  color: var(--color-ink);
+}
+
+[data-theme="line"] .th-btn--primary:hover {
+  background: var(--color-hover-light);
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+[data-theme="line"] .sc-copy:hover,
+[data-theme="line"] .sc-ask-links a:hover {
+  color: var(--color-muted);
+}
+
+[data-theme="line"] .ln-contact__list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink);
+}
+
+[data-theme="line"] .ln-contact .th-btn {
+  border-color: var(--color-on-dark);
+  color: var(--color-on-dark);
+}
+
+[data-theme="line"] .ln-contact .th-btn--primary {
+  background: transparent;
+  border-color: var(--color-on-dark);
+  color: var(--color-on-dark);
+}
+
+[data-theme="line"] .ln-contact .th-btn:hover,
+[data-theme="line"] .ln-contact .th-btn--primary:hover {
+  background: var(--color-hover-dark);
+  border-color: var(--color-on-dark);
+  color: var(--color-on-dark);
+}
+
+[data-theme="line"] .ln-contact .sc-copy:hover,
+[data-theme="line"] .ln-contact .sc-ask-links a:hover,
+[data-theme="line"] .ln-contact .sc-copy:focus-visible,
+[data-theme="line"] .ln-contact .sc-ask-links a:focus-visible {
+  color: var(--color-muted-on-dark);
+}
+
+[data-theme="line"] .ln-contact .sc-ask-note {
+  color: var(--color-muted-on-dark);
+}
+
+[data-theme="line"] .ln-contact__email {
+  margin: 20px 0 64px;
+}
+
+[data-theme="line"] .ln-contact__email a {
+  display: inline-block;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 5.5vw, 84px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: var(--color-ink);
+  white-space: nowrap;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+}
+
+[data-theme="line"] .ln-contact__grid {
+  display: grid;
+  gap: 48px;
+}
+
+@media (min-width: 900px) {
+  [data-theme="line"] .ln-contact__grid {
+    grid-template-columns: 4fr 4fr 4fr;
+    gap: 4%;
+    align-items: start;
+  }
+}
+
+[data-theme="line"] .ln-contact__avail {
+  max-width: 30ch;
+  margin: 0 0 24px;
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+[data-theme="line"] .ln-contact .sc-copy {
+  margin-top: 20px;
+}
+
+[data-theme="line"] .ln-contact .sc-ask {
+  margin-top: 0;
+}
+
+[data-theme="line"] .ln-contact__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-theme="line"] .ln-contact__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-xs);
+  min-height: 44px;
+}
+
+[data-theme="line"] .ln-colophon {
+  margin-top: 40px;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+@media (max-width: 767px) {
+  [data-theme="line"] .ln-work {
+    padding-block: 72px;
+  }
+
+  [data-theme="line"] .ln-work__head {
+    margin-bottom: 32px;
+  }
+
+  [data-theme="line"] .ln-work__body h3 {
+    font-size: 27px;
+  }
+
+  [data-theme="line"] .ln-decision {
+    padding-block: 56px;
+  }
+
+  [data-theme="line"] .ln-career {
+    padding-block: 56px;
+  }
+
+  [data-theme="line"] .ln-role {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-block: 20px;
+  }
+
+  [data-theme="line"] .ln-contact {
+    padding-block: 64px 32px;
+  }
+
+  [data-theme="line"] .ln-contact__email {
+    margin-bottom: 40px;
+  }
+}
+
+/* Top bar: always one row, 64 px high, so a late font cannot move the page.
+   The section links are hidden under 1240 px. */
+@media (max-width: 1239px) {
+  [data-theme="line"] .ln-links {
+    display: none;
+  }
+
+  [data-theme="line"] .ln-bar {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+}
+
+@media (max-width: 700px) {
+  [data-theme="line"] .ln-bar .sc-askjump,
+  [data-theme="line"] .ln-bar .sc-exp {
+    display: none;
+  }
+
+  [data-theme="line"] .ln-bar {
+    min-height: 64px;
+    gap: var(--space-sm);
+  }
+
+  [data-theme="line"] .ln-bar__end {
+    gap: var(--space-sm);
+    flex-wrap: nowrap;
+  }
+}

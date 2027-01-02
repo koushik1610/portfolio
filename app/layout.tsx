@@ -17,6 +17,7 @@ import "@/components/layouts/marble/tokens.css";
 import "@/components/layouts/datum/tokens.css";
 import "@/components/layouts/studio/tokens.css";
 import "@/components/layouts/threshold/tokens.css";
+import "@/components/layouts/line/tokens.css";
 import "./resume/tokens.css";
 import "./globals.css";
 
