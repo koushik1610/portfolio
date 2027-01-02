@@ -3,15 +3,12 @@
  * axes: dark then light/grotesque/neutral · posture: framed · contrast: pass · fold: pass · v2.0.0
  * 2026-12-18 pass (hero list and Unslop audit): the Scroll cue is gone; four type sizes; headings at 500, the name keeps 700 as the brand moment; a colour or black-and-white switch for the photograph; Email me in the bar so a phone has an action on the first screen; the work comes straight after the hero; no stretched footer name; the robot plate is redrawn without a robot.
  * 2026-12-24 (owner decision 33, no preloaders): the letter build on black and the slit that opened into the photograph are removed; the first frame is complete and only the scroll stage remains.
- * motion: GSAP (owner allowed 2026-12-12): the hero pins for one screen at every size while the planes part at four speeds; wide screens with a mouse add Lenis smoothing, touch screens keep native scroll; the stage height is set in CSS under prefers-reduced-motion: no-preference; reduced motion: no pin, a still full-bleed photograph, everything in place
+ * motion: one passive requestAnimationFrame scroll watcher in motion.ts (no library, no timers, no smoothing): the hero name fades before the two photo planes close by the same clip-path from full screen to the right frame (columns 8 to 12, 12svh to 88svh); the text steps stay on the black ground, columns 1 to 6, while the pinned frame's photograph moves with the scroll (face at the statement, shoulder at the bio, face wider at the figures); the sheet follows and each project picture clips open from a 10% inset as its heading reaches 75% of the viewport; the close photo opens upward at contact. Wide screens and phones share the same geometry; phones close the photo to a 42svh full-width top frame with the steps below; heights under 500px put the photo on the right 40% and the text on the left. Only under prefers-reduced-motion: no-preference and .rv-root[data-motion="on"] does the CSS add the pin, clip, camera and step opacity. Reduced motion: no pin, no clip, a still full-bleed photograph, everything in place in reading order
  * keyboard: skip link, KK, Work, Decision, Career, Contact, Ask an AI, Next theme, the black and white switch, the decision's disclosure, Email me, Résumé, three contact links, Copy email, four Ask links
  * references: Telha Clarke (the frame that grows, quiet type); studied from captures, no code or assets taken */
 /* Hallmark · waive 26b · no control here has a disabled state · every control on this page always works, so none is ever greyed out */
 
 [data-theme="reveal"] { caret-color: var(--color-accent); scrollbar-color: var(--color-muted) var(--color-paper); }
-[data-theme="reveal"].lenis, [data-theme="reveal"].lenis body { height: auto; }
-[data-theme="reveal"].lenis.lenis-smooth { scroll-behavior: auto; }
-[data-theme="reveal"].lenis.lenis-stopped { overflow: clip; }
 [data-theme="reveal"] main:focus-visible { outline: none; }
 [data-theme="reveal"] ::selection { background: var(--color-ink); color: var(--color-paper); }
 [data-theme="reveal"] .rv-root { position: relative; overflow-x: clip; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.5; }
@@ -49,15 +46,22 @@
 /* The hero: three planes in one full-bleed frame. Back: the photograph. Middle: the name.
    Front: the person cut from the same photograph, so the name passes behind the head.
    Both photo planes share one focus point, so they stay in register at any size. */
-[data-theme="reveal"] .rv-hero { --rv-focus: 50% 40%; --rv-origin: 54% 46%; position: relative; height: 100svh; min-height: 560px; overflow: clip; isolation: isolate; background: var(--color-paper); color: var(--color-ink); }
-/* The stage is taller than the screen in CSS whenever motion is allowed, so
-   pinning never shifts the layout when the script starts. Phones use 180svh. */
+[data-theme="reveal"] .rv-pinwrap { position: relative; }
+[data-theme="reveal"] .rv-pin { position: relative; height: 100svh; z-index: 5; }
+[data-theme="reveal"] .rv-frame { --rv-focus: 50% 40%; --rv-origin: 54% 46%; position: relative; width: 100%; height: 100%; overflow: clip; isolation: isolate; background: var(--color-paper); color: var(--color-ink); }
+/* The invisible target box marks the exact closed frame: columns 8 to 12,
+   12svh to 88svh. The script reads it; narrow and sideways screens override it. */
+[data-theme="reveal"] .rv-target { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 100%; column-gap: var(--gap-columns); padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2)); visibility: hidden; pointer-events: none; }
+[data-theme="reveal"] .rv-target > div { grid-column: 8 / -1; grid-row: 1; margin-block: 12svh; }
+/* Motion is added by motion.ts before the first paint. Without it (reduced
+   motion, script failure) the page stays static: no pin, no clip, no opacity. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-theme="reveal"] .rv-stage { height: 200svh; }
-  [data-theme="reveal"] .rv-stage .rv-hero { position: sticky; top: 0; }
-}
-@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
-  [data-theme="reveal"] .rv-stage { height: 180svh; }
+  [data-theme="reveal"] .rv-root[data-motion="on"] .rv-pin { position: sticky; top: 0; }
+  [data-theme="reveal"] .rv-root[data-motion="on"] .rv-own { height: 200svh; padding-block: 0; grid-template-rows: repeat(3, 60svh) 20svh; align-content: start; gap: 0 var(--gap-columns); }
+  [data-theme="reveal"] .rv-root[data-motion="on"] .rv-step { grid-column: 1 / span 6; display: grid; align-content: center; align-items: start; }
+  [data-theme="reveal"] .rv-root[data-motion="on"] .rv-plate { transform-origin: 0 0; }
+  [data-theme="reveal"] .rv-root[data-motion="on"] .rv-plate img,
+  [data-theme="reveal"] .rv-root[data-motion="on"] .rv-close__plate img { position: absolute; left: 0; top: 0; width: 1448px; height: 2172px; max-width: none; object-fit: fill; }
 }
 [data-theme="reveal"] .rv-plane { position: absolute; inset: 0; overflow: clip; transform-origin: 50% 50%; }
 [data-theme="reveal"] .rv-plane--back { z-index: 1; }
@@ -66,7 +70,7 @@
 [data-theme="reveal"] .rv-plate { position: absolute; inset: 0; transform-origin: var(--rv-origin); }
 [data-theme="reveal"] .rv-plate img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--rv-focus); transform-origin: var(--rv-origin); }
 [data-theme="reveal"] .rv-veil { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--color-veil-top) 0%, transparent 16%), linear-gradient(to top, var(--color-veil) 0%, var(--color-veil-mid) 22%, transparent 46%); }
-[data-theme="reveal"] .rv-name { position: absolute; z-index: 2; inset: clamp(84px, 13svh, 128px) max(var(--gutter), calc((100% - var(--container)) / 2)) auto; display: flex; justify-content: space-between; gap: 0.25em; margin: 0; font-size: min(9.7vw, 19svh); font-weight: 700; line-height: 0.8; letter-spacing: -0.035em; text-transform: uppercase; white-space: nowrap; color: var(--color-ink); }
+[data-theme="reveal"] .rv-name { position: absolute; z-index: 4; inset: clamp(84px, 13svh, 128px) max(var(--gutter), calc((100% - var(--container)) / 2)) auto; display: flex; justify-content: space-between; gap: 0.25em; margin: 0; font-size: min(9.7vw, 19svh, 154px); font-weight: 700; line-height: 0.8; letter-spacing: -0.035em; text-transform: uppercase; white-space: nowrap; color: var(--color-ink); }
 [data-theme="reveal"] .rv-line { display: block; }
 [data-theme="reveal"] .rv-hud { position: absolute; inset: auto 0 0; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: var(--space-xl); padding: 0 max(var(--gutter), calc((100% - var(--container)) / 2)) var(--space-xl); }
 [data-theme="reveal"] .rv-lede { margin: 0; max-width: 34ch; font-size: var(--text-body); line-height: 1.35; }
@@ -78,7 +82,8 @@
 [data-theme="reveal"] .rv-grade[aria-pressed="true"] { color: var(--color-ink); }
 [data-theme="reveal"] .rv-grade:active { transform: scale(0.97); }
 [data-theme="reveal"] .rv-grade:focus-visible { color: var(--color-ink); }
-[data-theme="reveal"] .rv-hero[data-grade="mono"] .rv-plate img { filter: grayscale(1); }
+[data-theme="reveal"] .rv-root[data-grade="mono"] .rv-plate img,
+[data-theme="reveal"] .rv-root[data-grade="mono"] .rv-close__plate img { filter: grayscale(1); }
 [data-theme="reveal"] .rv-bar__email { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; text-decoration: underline; }
 @media (hover: hover) and (pointer: fine) {
   [data-theme="reveal"] .rv-grade:hover { color: var(--color-ink); }
@@ -95,15 +100,15 @@
 [data-theme="reveal"] .rv-sheet h3 { margin: 0; font-size: var(--text-title); font-weight: 500; line-height: 1.15; }
 [data-theme="reveal"] .rv-sheet p, [data-theme="reveal"] .rv-sheet dd { margin: 0; color: var(--color-sheet-ink-2); }
 
-[data-theme="reveal"] .rv-own { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-2xl) var(--gap-columns); }
-[data-theme="reveal"] .rv-sheet .rv-statement { grid-column: 1 / span 10; font-size: var(--text-section); font-weight: 500; line-height: 1.1; letter-spacing: -0.015em; }
-[data-theme="reveal"] .rv-own__base { grid-column: 5 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--gap-columns); }
-[data-theme="reveal"] .rv-own__base > h3, [data-theme="reveal"] .rv-own__base > p { grid-column: 1 / -1; max-width: 62ch; }
-[data-theme="reveal"] .rv-figures { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); margin: var(--space-lg) 0 0; padding-top: var(--space-lg); border-top: 1px solid var(--color-sheet-rule); }
+[data-theme="reveal"] .rv-own { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-2xl) var(--gap-columns); padding: var(--section-gap-s) max(var(--gutter), calc((100% - var(--container)) / 2)) var(--section-gap); color: var(--color-ink); }
+[data-theme="reveal"] .rv-step { grid-column: 1 / span 7; min-width: 0; }
+[data-theme="reveal"] .rv-statement { margin: 0; font-size: var(--text-section); font-weight: 500; line-height: 1.1; letter-spacing: -0.015em; color: var(--color-ink); }
+[data-theme="reveal"] .rv-bio { margin: 0; max-width: 56ch; color: var(--color-ink); }
+[data-theme="reveal"] .rv-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); margin: 0; padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
 [data-theme="reveal"] .rv-figures div { display: grid; gap: var(--space-xs); align-content: start; }
-[data-theme="reveal"] .rv-figures dt { font-size: var(--text-sm); color: var(--color-sheet-muted); }
-[data-theme="reveal"] .rv-figures dd { margin: 0; font-size: var(--text-sm); }
-[data-theme="reveal"] .rv-figures__n { display: block; margin-bottom: var(--space-xs); font-size: var(--text-section); font-weight: 500; line-height: 1; color: var(--color-sheet-ink); font-variant-numeric: tabular-nums; }
+[data-theme="reveal"] .rv-figures dt { font-size: var(--text-sm); color: var(--color-muted); }
+[data-theme="reveal"] .rv-figures dd { margin: 0; font-size: var(--text-sm); color: var(--color-ink); }
+[data-theme="reveal"] .rv-figures__n { display: block; margin-bottom: var(--space-xs); font-size: var(--text-section); font-weight: 500; line-height: 1; color: var(--color-ink); font-variant-numeric: tabular-nums; }
 
 [data-theme="reveal"] .rv-work { display: grid; gap: var(--space-2xl); }
 [data-theme="reveal"] .rv-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3xl) var(--gap-columns); margin: 0; padding: 0; list-style: none; }
@@ -140,11 +145,17 @@
 [data-theme="reveal"] .rv-roles li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr); gap: var(--gap-columns); align-items: baseline; padding-block: var(--space-md); border-top: 1px solid var(--color-sheet-rule); }
 [data-theme="reveal"] .rv-sheet .rv-roles__when { color: var(--color-sheet-muted); font-variant-numeric: tabular-nums; }
 
-/* Contact and footer: back on black. */
-[data-theme="reveal"] .rv-contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xl) var(--gap-columns); max-width: var(--container); margin-inline: auto; padding: var(--section-gap) var(--gutter) var(--section-gap-s); box-sizing: border-box; }
+/* Contact and footer: back on black. The close frame sits in columns 8 to 12
+   beside the words in columns 1 to 7, and the portrait returns there. */
+[data-theme="reveal"] .rv-contact { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-2xl) var(--gap-columns); padding: var(--section-gap) max(var(--gutter), calc((100% - var(--container)) / 2)) var(--section-gap-s); box-sizing: border-box; align-items: start; }
 [data-theme="reveal"] .rv-contact h2 { margin: 0; font-size: var(--text-section); font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+[data-theme="reveal"] .rv-contact__text { grid-column: 1 / span 7; display: grid; gap: var(--space-2xl); align-content: start; min-width: 0; }
 [data-theme="reveal"] .rv-contact__lead { display: grid; align-content: start; gap: var(--space-lg); }
+[data-theme="reveal"] .rv-contact__links { display: grid; align-content: start; min-width: 0; }
 [data-theme="reveal"] .rv-contact__note { margin: 0; max-width: 40ch; color: var(--color-muted); }
+[data-theme="reveal"] .rv-close { grid-column: 8 / -1; position: relative; height: 76svh; overflow: clip; background: var(--color-paper-2); }
+[data-theme="reveal"] .rv-close__plate { position: absolute; inset: 0; transform-origin: 0 0; }
+[data-theme="reveal"] .rv-close__plate img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 55% 35%; }
 [data-theme="reveal"] .rv-links-list { display: grid; gap: var(--space-2xs); margin: 0 0 var(--space-2xl); padding: 0; list-style: none; }
 [data-theme="reveal"] .rv-links-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-md); padding-block: var(--space-2xs); border-top: 1px solid var(--color-rule); }
 [data-theme="reveal"] .rv-links-list .ic-label { display: inline-flex; align-items: center; gap: var(--space-xs); min-width: 7rem; color: var(--color-muted); }
@@ -167,17 +178,25 @@
   [data-theme="reveal"] { --gutter: 24px; }
   [data-theme="reveal"] .rv-links { display: none; }
   [data-theme="reveal"] .rv-bar { grid-template-columns: auto 1fr; }
-  [data-theme="reveal"] .rv-hero { --rv-focus: 55% 50%; --rv-origin: 54% 42%; }
+  [data-theme="reveal"] .rv-frame { --rv-focus: 55% 50%; --rv-origin: 54% 42%; }
+  [data-theme="reveal"] .rv-target { grid-template-columns: minmax(0, 1fr); grid-template-rows: 100%; column-gap: 0; padding-inline: 0; }
+  [data-theme="reveal"] .rv-target > div { grid-column: 1 / -1; grid-row: 1; margin: 0; height: 42svh; align-self: start; }
   /* The lines move 14% of their width outward, so they start 11vw in from
      each side at 15vw type and never leave the frame. */
-  [data-theme="reveal"] .rv-name { inset-block-start: clamp(96px, 22svh, 220px); inset-inline: 11vw; flex-direction: column; gap: 0; font-size: min(15vw, 11svh); line-height: 0.84; }
+  [data-theme="reveal"] .rv-name { inset-block-start: clamp(72px, 9svh, 96px); inset-inline: 11vw; flex-direction: column; gap: 0; font-size: min(15vw, 10svh); line-height: 0.84; }
   [data-theme="reveal"] .rv-line--last { align-self: flex-end; }
   [data-theme="reveal"] .rv-hud { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-md); padding-bottom: var(--space-lg); }
-  [data-theme="reveal"] .rv-own__base { grid-column: 1 / -1; }
-  [data-theme="reveal"] .rv-sheet .rv-statement { grid-column: 1 / -1; }
+  [data-theme="reveal"] .rv-own { padding-inline: var(--gutter); }
+  [data-theme="reveal"] .rv-step { grid-column: 1 / -1; }
   [data-theme="reveal"] .rv-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-theme="reveal"] .rv-item:nth-child(1), [data-theme="reveal"] .rv-item:nth-child(4), [data-theme="reveal"] .rv-item:nth-child(5) { grid-column: auto; }
   [data-theme="reveal"] .rv-decision > h2, [data-theme="reveal"] .rv-decision > .rv-choice, [data-theme="reveal"] .rv-more { grid-column: 1 / -1; }
+  [data-theme="reveal"] .rv-contact { grid-template-columns: minmax(0, 1fr); padding-inline: var(--gutter); }
+  [data-theme="reveal"] .rv-contact__text { grid-column: 1; grid-row: 2; }
+  [data-theme="reveal"] .rv-close { grid-column: 1; grid-row: 1; height: 42svh; margin-inline: calc(-1 * var(--gutter)); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-theme="reveal"] .rv-root[data-motion="on"] .rv-step { grid-column: 1 / -1; }
+  }
 }
 @media (max-width: 639px) {
   [data-theme="reveal"] { --gutter: 16px; }
@@ -192,7 +211,7 @@
   [data-theme="reveal"] .rv-bar__end .sc-next { font-size: 13px; }
   [data-theme="reveal"] .rv-bar__end .sc-next { padding-inline: 0; gap: 3px; }
   [data-theme="reveal"] .rv-sheet { margin-inline: var(--space-xs); padding-block: var(--space-3xl); gap: var(--space-3xl); }
-  [data-theme="reveal"] .rv-own__base, [data-theme="reveal"] .rv-figures, [data-theme="reveal"] .rv-index, [data-theme="reveal"] .rv-contact { grid-template-columns: minmax(0, 1fr); }
+  [data-theme="reveal"] .rv-figures, [data-theme="reveal"] .rv-index, [data-theme="reveal"] .rv-contact { grid-template-columns: minmax(0, 1fr); }
   [data-theme="reveal"] .rv-choice div, [data-theme="reveal"] .rv-roles li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
   [data-theme="reveal"] .rv-contact { padding-block: var(--section-gap-s) var(--space-2xl); }
   [data-theme="reveal"] .th-btn { padding: 0 var(--space-md); }
@@ -203,11 +222,21 @@
    would be cut off by the pin. The name sits on one line and the sentence
    stays readable above the bottom edge. */
 @media (max-width: 1023px) and (max-height: 499px) {
-  [data-theme="reveal"] .rv-hero { min-height: 0; --rv-focus: 55% 50%; }
-  [data-theme="reveal"] .rv-name { inset-block-start: clamp(60px, 17svh, 84px); inset-inline: 6.5vw; flex-direction: row; align-items: baseline; justify-content: space-between; font-size: min(8.8vw, 18svh); line-height: 0.85; }
-  [data-theme="reveal"] .rv-line--last { align-self: auto; }
+  [data-theme="reveal"] .rv-frame { --rv-focus: 55% 50%; }
+  [data-theme="reveal"] .rv-target { grid-template-columns: 60% 40%; grid-template-rows: 100%; column-gap: 0; padding-inline: 0; }
+  [data-theme="reveal"] .rv-target > div { grid-column: 2; grid-row: 1; margin: 10svh 0; height: auto; align-self: stretch; }
+  [data-theme="reveal"] .rv-name { inset-block-start: clamp(64px, 17svh, 80px); inset-inline: 16px auto; flex-direction: column; align-items: flex-start; gap: 0; font-size: min(6vw, 11svh); line-height: 0.84; }
+  [data-theme="reveal"] .rv-line--last { align-self: flex-start; }
   [data-theme="reveal"] .rv-hud { padding-bottom: var(--space-sm); }
   [data-theme="reveal"] .rv-proof { display: none; }
+  [data-theme="reveal"] .rv-own { padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2)); }
+  [data-theme="reveal"] .rv-step { grid-column: 1 / span 7; }
+  [data-theme="reveal"] .rv-contact { grid-template-columns: 60% 40%; gap: var(--space-lg); padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2)); }
+  [data-theme="reveal"] .rv-contact__text { grid-column: 1; grid-row: 1; }
+  [data-theme="reveal"] .rv-close { grid-column: 2; grid-row: 1; height: 80svh; margin-inline: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-theme="reveal"] .rv-root[data-motion="on"] .rv-step { grid-column: 1 / span 7; }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-theme="reveal"] .th-btn, [data-theme="reveal"] .rv-item, [data-theme="reveal"] .rv-grade { transition: none; }
