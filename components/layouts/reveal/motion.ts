@@ -1,5 +1,5 @@
 import {
-  PHOTO_H, PHOTO_W, baseCam, between, closeInset, closingInsets, ease, faceCam, mixCam, nearestStep,
+  PHOTO_H, PHOTO_W, baseCam, between, closeInset, closingInsets, ease, faceCam, mixCam,
   projectInsetPct, stepOpacity, type Cam, type Rect,
 } from "./frame";
 
@@ -118,9 +118,14 @@ function run(root: HTMLElement): () => void {
     const fy = m === "wide" ? 0.4 : 0.5;
     const base = baseCam(W, frameH, fx, fy);
     const cap = base.k * 1.22;
-    const cam1 = faceCam(frameBox, 0.76, 0.6, 0.5, 0.42, cap);
-    const cam2 = faceCam(frameBox, 0.62, 0.5, 0.5, 0.32, cap);
-    const cam3 = faceCam(frameBox, 0.6688, 0.528, 0.5, 0.41, cap);
+    /* Statement close (face height 0.84 on phones), bio wide at the shirt,
+       figures in between. Every camera keeps the face whole and the photo
+       covering the frame. */
+    const cam1 = m === "wide"
+      ? faceCam(frameBox, 0.88, Infinity, 0.5, 0.5, cap)
+      : faceCam(frameBox, Infinity, 0.84, 0.5, 0.5, cap);
+    const cam2 = faceCam(frameBox, 0.45, Infinity, 0.5, 0.32, cap);
+    const cam3 = faceCam(frameBox, 0.64, Infinity, 0.5, 0.41, cap);
     const stepTarget = m === "narrow" ? (H + frameBox.y + frameBox.h) / (2 * H) : 0.5;
     const stepCenters = steps.map((s) => {
       const r = s.getBoundingClientRect();
@@ -157,7 +162,6 @@ function run(root: HTMLElement): () => void {
 
     const nameP = between(y, p.nameStart, p.nameEnd);
     name.style.opacity = (1 - nameP).toFixed(3);
-    name.style.transform = `translate3d(0, ${(-0.06 * p.vh * ease(nameP)).toFixed(1)}px, 0)`;
     name.style.visibility = nameP >= 1 ? "hidden" : "visible";
 
     const hudP = between(y, p.wrapTop + 0.02 * p.vh, p.hudEnd);
@@ -174,10 +178,11 @@ function run(root: HTMLElement): () => void {
       const [top, right, bottom, left] = closingInsets(p.frame, p.vw, p.frameH, closeP);
       frame.style.clipPath = `inset(${top.toFixed(2)}px ${right.toFixed(2)}px ${bottom.toFixed(2)}px ${left.toFixed(2)}px)`;
     }
-    /* While the frame is still closing, the steps are behind it and would be
-       sliced by its moving edge. Keep them hidden until the frame has closed
-       and then let the left ground show them. */
-    own.style.visibility = closeP < 1 ? "hidden" : "visible";
+    /* The steps fade in with the last fifth of the close: opacity 0 at 80%
+       and full at 100%, hidden only while completely clear. */
+    const ownP = between(closeP, 0.8, 1);
+    own.style.opacity = ownP.toFixed(3);
+    own.style.visibility = ownP <= 0 ? "hidden" : "visible";
 
     let cam: Cam;
     if (y <= p.y1) cam = mixCam(p.base, p.cam1, closeP);
@@ -188,9 +193,10 @@ function run(root: HTMLElement): () => void {
     plate.style.transform = t;
     subject.style.transform = t;
 
-    const active = nearestStep(p.stepCenters, y, p.vh, p.stepTarget);
+    const targetY = y + p.stepTarget * p.vh;
     steps.forEach((el, i) => {
-      el.style.opacity = stepOpacity(i, active).toFixed(2);
+      const distanceVh = Math.abs(p.stepCenters[i] - targetY) / p.vh;
+      el.style.opacity = stepOpacity(distanceVh).toFixed(2);
     });
 
     for (const shot of p.shots) {
@@ -255,10 +261,10 @@ function run(root: HTMLElement): () => void {
       [subject, ["transform", "transform-origin"]],
       [closePlate, ["transform", "transform-origin"]],
       [veil, ["opacity"]],
-      [name, ["opacity", "transform", "visibility"]],
+      [name, ["opacity", "visibility"]],
       [hud, ["opacity", "transform", "visibility", "pointer-events"]],
       [close, ["clip-path"]],
-      [own, ["visibility"]],
+      [own, ["opacity", "visibility"]],
       ...steps.map((el): [HTMLElement, string[]] => [el, ["opacity"]]),
       ...shots.map(({ el }): [HTMLElement, string[]] => [el, ["clip-path"]]),
     ];

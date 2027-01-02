@@ -44,21 +44,30 @@ export function mixCam(a: Cam, b: Cam, t: number): Cam {
 }
 
 /** A camera that keeps the face whole inside `frame`.
- *  fwFrac and fhFrac are the largest face width and height as shares of the
- *  frame, cxFrac and cyFrac where the face centre sits in the frame, and maxK
- *  the scale ceiling (1.22 times today's cover scale). */
+ *  fwFrac and fhFrac are the face width and height as shares of the frame
+ *  (pass Infinity for the constraint that does not apply), cxFrac and cyFrac
+ *  where the face centre sits in the frame, and maxK the scale ceiling
+ *  (1.22 times the full-screen cover scale). The camera is shifted the least
+ *  amount needed to keep the whole face in the frame and the photograph
+ *  covering it. */
 export function faceCam(
   frame: Rect, fwFrac: number, fhFrac: number, cxFrac: number, cyFrac: number, maxK: number,
 ): Cam {
   const fw = FACE.w * PHOTO_W, fh = FACE.h * PHOTO_H;
-  let k = Math.min((fwFrac * frame.w) / fw, (fhFrac * frame.h) / fh, maxK);
+  const byWidth = Number.isFinite(fwFrac) ? (fwFrac * frame.w) / fw : Infinity;
+  const byHeight = Number.isFinite(fhFrac) ? (fhFrac * frame.h) / fh : Infinity;
+  let k = Math.min(byWidth, byHeight, maxK);
   k = Math.max(k, frame.w / PHOTO_W, frame.h / PHOTO_H);
-  const cam: Cam = {
-    k,
-    x: frame.x + cxFrac * frame.w - FACE.cx * PHOTO_W * k,
-    y: frame.y + cyFrac * frame.h - FACE.cy * PHOTO_H * k,
-  };
-  return coverCam(cam, frame);
+  /* Never make the face larger than the frame can hold whole. */
+  k = Math.min(k, frame.w / fw, frame.h / fh);
+  const x0 = frame.x + cxFrac * frame.w - FACE.cx * PHOTO_W * k;
+  const y0 = frame.y + cyFrac * frame.h - FACE.cy * PHOTO_H * k;
+  /* Cover: the image fills the frame. Face whole: the face box stays inside it. */
+  const xLo = Math.max(frame.x + frame.w - PHOTO_W * k, frame.x - (FACE.cx - FACE.w / 2) * PHOTO_W * k);
+  const xHi = Math.min(frame.x, frame.x + frame.w - (FACE.cx + FACE.w / 2) * PHOTO_W * k);
+  const yLo = Math.max(frame.y + frame.h - PHOTO_H * k, frame.y - (FACE.cy - FACE.h / 2) * PHOTO_H * k);
+  const yHi = Math.min(frame.y, frame.y + frame.h - (FACE.cy + FACE.h / 2) * PHOTO_H * k);
+  return { k, x: clamp(x0, xLo, xHi), y: clamp(y0, yLo, yHi) };
 }
 
 export function faceBox(cam: Cam): Rect {
@@ -92,20 +101,13 @@ export function projectInsetPct(shotTop: number, headingTop: number, scrollY: nu
   return 10 * (1 - between(scrollY, start, end));
 }
 
-/** Index of the step whose centre is nearest the target line in the viewport. */
-export function nearestStep(centers: number[], scrollY: number, vh: number, targetFrac: number): number {
-  const target = vh * targetFrac;
-  let best = 0, bestD = Infinity;
-  centers.forEach((c, i) => {
-    const d = Math.abs(c - scrollY - target);
-    if (d < bestD - 1e-6) { bestD = d; best = i; }
-  });
-  return best;
-}
-
-/** Step opacity: full for the nearest step, the resting level for the rest. */
-export function stepOpacity(index: number, active: number): number {
-  return index === active ? 1 : INACTIVE_OPACITY;
+/** Step opacity from the step's distance to the target line, in svh:
+ *  1 within 15svh, easing down to 0.55 at 45svh and holding there. */
+export const STEP_FULL_VH = 0.15;
+export const STEP_REST_VH = 0.45;
+export function stepOpacity(distanceVh: number): number {
+  const t = between(Math.abs(distanceVh), STEP_FULL_VH, STEP_REST_VH);
+  return lerp(1, INACTIVE_OPACITY, ease(t));
 }
 
 /** Close photograph clip: 100 percent top inset at p = 0, open at p = 1,
