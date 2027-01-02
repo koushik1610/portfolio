@@ -464,6 +464,12 @@
     padding-top: 72px;
   }
 
+  /* The wash ends above the first board, so the board stays dark. */
+  [data-theme="line"] .ln-hall__copy::before {
+    inset: 0;
+    background: linear-gradient(to bottom, var(--color-paper-2) 70%, transparent 92%);
+  }
+
   [data-theme="line"] .ln-hall__copy .ln-inner {
     gap: 6px;
   }
@@ -473,7 +479,7 @@
   }
 
   [data-theme="line"] .ln-hall__role {
-    max-width: 38ch;
+    max-width: 58ch;
     font-size: 15px;
     line-height: 1.35;
   }
