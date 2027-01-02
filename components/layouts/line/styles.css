@@ -139,7 +139,7 @@
 [data-theme="line"] .ln-stage__open img,
 [data-theme="line"] .ln-stage__still img {
   object-fit: cover;
-  object-position: center center;
+  object-position: center 25%; /* the same crop as WIDE_FOCUS_Y in boards.ts */
 }
 
 [data-theme="line"] .ln-stage__canvas {
@@ -345,6 +345,14 @@
   }
 }
 
+/* Phone held sideways: a narrower line, so the copy stays clear of the first
+   board. */
+@media (max-height: 520px) and (orientation: landscape) {
+  [data-theme="line"] .ln-hall__role {
+    max-width: 28ch;
+  }
+}
+
 /* The still version (reduced motion, Save-Data, no script): one picture and
    card per step in normal flow, no pinning. */
 [data-theme="line"] .ln-stage__step--static {
@@ -357,7 +365,12 @@
 
 /* Phone held upright: a fixed card zone below the picture, so no card can
    cover the chute, press, gate arm or crate. */
-@media (max-width: 767px) and (orientation: portrait) {
+@media (max-width: 1100px) and (orientation: portrait) {
+  [data-theme="line"] .ln-stage__open img,
+  [data-theme="line"] .ln-stage__still img {
+    object-position: center center;
+  }
+
   [data-theme="line"] .ln-stage__steps {
     height: 570svh;
   }

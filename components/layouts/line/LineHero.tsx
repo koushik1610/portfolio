@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import "./styles.css";
 import boardsData from "./boards.json";
 import {
   BOARD_DIMENSIONS,
+  WIDE_FOCUS_Y,
   WIDE_FRAME_MAX,
-  boardMatrix3d,
-  boardOpacity,
-  coverPoint,
   phoneStripIndex,
+  placeBoards,
   type BoardsData,
 } from "./boards";
 import { IDENTITY, PIPELINE_STAGES } from "@/lib/profile";
@@ -103,15 +102,15 @@ const PHONE_GATE_MID = PHONE_GATE_START + 12;
 const DECODE_HALF_WINDOW = 5;
 const MAX_DECODED = 12;
 
-const PHONE_MEDIA = "(max-width: 767px) and (orientation: portrait)";
+const PHONE_MEDIA = "(max-width: 1100px) and (orientation: portrait)";
 
 function pad(n: number) { return String(n).padStart(3, "0"); }
 function saveDataOn() { if (typeof navigator === "undefined") return false; const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection; return !!c?.saveData; }
-function drawCover(ctx: CanvasRenderingContext2D, img: ImageBitmap, w: number, h: number) {
+function drawCover(ctx: CanvasRenderingContext2D, img: ImageBitmap, w: number, h: number, focusY: number) {
   const iw = img.width, ih = img.height;
   const scale = Math.max(w / iw, h / ih);
   const sw = w / scale, sh = h / scale;
-  const sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+  const sx = (iw - sw) / 2, sy = (ih - sh) * focusY;
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
 }
 
@@ -137,6 +136,49 @@ function Still({
       <img src={`/line/wide/${pad(wideFrame)}.webp`} width={1920} height={1200} alt={alt} loading={loading} fetchPriority={fetchPriority} decoding="async" />
     </picture>
   );
+}
+
+/* The five board texts. Placed by placeBoards, for one frame at a time. */
+function BoardTexts({ boardsRef }: { boardsRef: RefObject<HTMLDivElement | null> }) {
+  return (
+    <div className="ln-stage__boards" ref={boardsRef} aria-hidden="true">
+      {STATIONS.map((s, i) => (
+        <div
+          key={s.id}
+          className={`ln-board${s.id === "human-review" ? " ln-board--review" : ""}`}
+          data-board={s.id}
+          style={{
+            width: `${BOARD_DIMENSIONS[i].width}px`,
+            height: `${BOARD_DIMENSIONS[i].height}px`,
+          }}
+        >
+          <p className="ln-board__name">{s.name}</p>
+          <p className="ln-board__title">{s.title}</p>
+          <p className="ln-board__text">{s.text}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* The board texts on one still picture, for the version without motion. */
+function StillBoards({ frame }: { frame: number }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const els = Array.from(box.querySelectorAll<HTMLElement>(".ln-board"));
+    const place = () => {
+      const r = box.getBoundingClientRect();
+      placeBoards(els, BOARDS.frames, frame, r.width, r.height);
+    };
+    place();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(place);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [frame]);
+  return <BoardTexts boardsRef={ref} />;
 }
 
 function StationCard({ station, index, active }: { station: Station; index: number; active: boolean }) {
@@ -182,6 +224,9 @@ function HallCopy() {
 export default function LineHero() {
   const [enhanced, setEnhanced] = useState(false);
   const [phoneSet, setPhoneSet] = useState(false);
+  /* Script runs, but motion or data use is reduced: the texts sit on the
+     boards of the still pictures. Without script the cards carry them. */
+  const [stillBoards, setStillBoards] = useState(false);
 
   const stageRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -197,6 +242,8 @@ export default function LineHero() {
     mq.addEventListener("change", onMq);
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !saveDataOn()) {
       setEnhanced(true);
+    } else {
+      setStillBoards(true);
     }
     return () => mq.removeEventListener("change", onMq);
   }, []);
@@ -228,38 +275,7 @@ export default function LineHero() {
     const syncBoards = (drawnFrame: number) => {
       if (phoneSet || boardEls.length === 0) return;
       const r = view.getBoundingClientRect();
-      const vw = r.width;
-      const vh = r.height;
-      if (vw <= 0 || vh <= 0) return;
-
-      const frameEntries = BOARDS.frames[drawnFrame];
-      boardEls.forEach((el, bi) => {
-        const opacity = boardOpacity(BOARDS.frames, bi, drawnFrame, vw, vh);
-        const entry = frameEntries?.[bi];
-        if (!entry || opacity <= 0) {
-          el.style.opacity = "0";
-          el.style.visibility = "hidden";
-          return;
-        }
-        const [x1, y1, x2, y2, x3, y3, x4, y4] = entry;
-        const dim = BOARD_DIMENSIONS[bi];
-        const matrix = boardMatrix3d(
-          coverPoint(x1, y1, vw, vh),
-          coverPoint(x2, y2, vw, vh),
-          coverPoint(x3, y3, vw, vh),
-          coverPoint(x4, y4, vw, vh),
-          dim.width,
-          dim.height,
-        );
-        if (!matrix) {
-          el.style.opacity = "0";
-          el.style.visibility = "hidden";
-          return;
-        }
-        el.style.transform = matrix;
-        el.style.opacity = opacity === 1 ? "1" : opacity.toFixed(3);
-        el.style.visibility = "visible";
-      });
+      placeBoards(boardEls, BOARDS.frames, drawnFrame, r.width, r.height);
     };
 
     const syncStrip = (drawnFrame: number) => {
@@ -327,7 +343,7 @@ export default function LineHero() {
         return;
       }
       if (sizeDirty) { sizeCanvas(); sizeDirty = false; }
-      drawCover(ctx, bmp, canvas.width, canvas.height);
+      drawCover(ctx, bmp, canvas.width, canvas.height, phoneSet ? 0.5 : WIDE_FOCUS_Y);
       stage.dataset.ready = "true";
       stage.dataset.drawn = String(near);
       lastDrawn = near;
@@ -496,6 +512,7 @@ export default function LineHero() {
   }, [enhanced, phoneSet]);
 
   const frameMax = phoneSet ? PHONE_FRAME_MAX : WIDE_FRAME_MAX;
+  const boardsOnStills = stillBoards && !phoneSet;
   const stepsSvh = phoneSet ? PHONE_STEPS_SVH : WIDE_STEPS_SVH;
   const travelSvh = stepsSvh - 100;
   const beltFrame = phoneSet ? STATIONS[0].phoneFrame : STATIONS[0].wideFrame;
@@ -539,23 +556,7 @@ export default function LineHero() {
                 />
                 <canvas ref={canvasRef} className="ln-stage__canvas" />
                 {!phoneSet ? (
-                  <div className="ln-stage__boards" ref={boardsRef}>
-                    {STATIONS.map((s, i) => (
-                      <div
-                        key={s.id}
-                        className={`ln-board${s.id === "human-review" ? " ln-board--review" : ""}`}
-                        data-board={s.id}
-                        style={{
-                          width: `${BOARD_DIMENSIONS[i].width}px`,
-                          height: `${BOARD_DIMENSIONS[i].height}px`,
-                        }}
-                      >
-                        <p className="ln-board__name">{s.name}</p>
-                        <p className="ln-board__title">{s.title}</p>
-                        <p className="ln-board__text">{s.text}</p>
-                      </div>
-                    ))}
-                  </div>
+                  <BoardTexts boardsRef={boardsRef} />
                 ) : null}
               </div>
               {phoneSet ? (
@@ -596,6 +597,7 @@ export default function LineHero() {
                   fetchPriority="high"
                   className="ln-stage__still"
                 />
+                {boardsOnStills ? <StillBoards frame={0} /> : null}
               </div>
               <HallCopy />
             </div>
@@ -607,10 +609,19 @@ export default function LineHero() {
               >
                 <div className="ln-stage__view">
                   <Still wideFrame={s.wideFrame} phoneFrame={s.phoneFrame} alt={s.alt} loading="lazy" className="ln-stage__still" />
+                  {boardsOnStills ? <StillBoards frame={s.wideFrame} /> : null}
                 </div>
-                <div className="ln-stage__cards">
-                  <StationCard station={s} index={i} active />
-                </div>
+                {boardsOnStills ? (
+                  <div className="visually-hidden">
+                    <p>{s.name}</p>
+                    <p>{s.title}</p>
+                    <p>{s.text}</p>
+                  </div>
+                ) : (
+                  <div className="ln-stage__cards">
+                    <StationCard station={s} index={i} active />
+                  </div>
+                )}
               </div>
             ))}
             <p className="visually-hidden">{GATE_ALT}</p>

@@ -5,13 +5,17 @@
 export const WIDE_WIDTH = 1920;
 export const WIDE_HEIGHT = 1200;
 export const WIDE_FRAME_MAX = 244;
+/* When the screen is wider than the picture, three quarters of the crop come off
+   the floor, so the boards keep their top edge. */
+export const WIDE_FOCUS_Y = 0.25;
 
 export type BoardEntry = readonly [
   number, number,
   number, number,
   number, number,
   number, number,
-  number,
+  /* Outline of the part that nothing stands in front of, in board pixels. */
+  cut?: string,
 ];
 
 export interface BoardsData {
@@ -27,19 +31,17 @@ export const BOARD_DIMENSIONS: ReadonlyArray<{ readonly width: number; readonly 
   { width: 600, height: 380 }, // draft
 ];
 
-const SEEN_MIN = 0.98;
-const EDGE_MARGIN = 0.03;
-const TOP_EDGE_MIN_PX = 220;
+const TOP_EDGE_MIN_PX = 60;
 const FADE_FRAMES = 5;
 
 /** Project a normalized coordinate in the 1920x1200 picture into CSS pixels
- *  inside a view box of size vw x vh using the same center cover crop as
+ *  inside a view box of size vw x vh using the same cover crop as
  *  drawCover. */
 export function coverPoint(nx: number, ny: number, vw: number, vh: number): [number, number] {
   const scale = Math.max(vw / WIDE_WIDTH, vh / WIDE_HEIGHT);
   return [
     vw / 2 + (nx - 0.5) * WIDE_WIDTH * scale,
-    vh / 2 + (ny - 0.5) * WIDE_HEIGHT * scale,
+    ny * WIDE_HEIGHT * scale - (WIDE_HEIGHT * scale - vh) * WIDE_FOCUS_Y,
   ];
 }
 
@@ -51,12 +53,12 @@ export function isBoardEligible(
   vh: number,
 ): entry is BoardEntry {
   if (!entry) return false;
-  const [x1, y1, x2, y2, x3, y3, x4, y4, seen] = entry;
-  if (seen < SEEN_MIN) return false;
-  const coords = [x1, y1, x2, y2, x3, y3, x4, y4];
-  for (let i = 0; i < coords.length; i++) {
-    if (coords[i] < -EDGE_MARGIN || coords[i] > 1 + EDGE_MARGIN) return false;
-  }
+  const [x1, y1, x2, y2, x3, y3, x4, y4] = entry;
+  /* The text leaves the screen with its board, so the edge of the screen hides
+     nothing early. A board seen from behind, or past the lens, has no text. */
+  if (x2 <= x1 || x3 <= x4) return false;
+  if (Math.max(x1, x2, x3, x4) < 0 || Math.min(x1, x2, x3, x4) > 1) return false;
+  if (Math.max(Math.abs(x1), Math.abs(x2), Math.abs(y3), Math.abs(y4)) > 3) return false;
   const [px1, py1] = coverPoint(x1, y1, vw, vh);
   const [px2, py2] = coverPoint(x2, y2, vw, vh);
   return Math.hypot(px2 - px1, py2 - py1) >= TOP_EDGE_MIN_PX;
@@ -87,6 +89,42 @@ export function boardOpacity(
   const inOpacity = frame - back === 0 ? 1 : Math.min(1, (back + 1) / FADE_FRAMES);
   const outOpacity = frame + fwd === maxFrame ? 1 : Math.min(1, (fwd + 1) / FADE_FRAMES);
   return Math.min(inOpacity, outOpacity);
+}
+
+/** Lay the board texts on their boards for one frame. Where a machine or a
+ *  parcel stands in front of a board, the text is cut along its outline. */
+export function placeBoards(
+  els: ReadonlyArray<HTMLElement>,
+  frames: BoardsData["frames"],
+  frame: number,
+  vw: number,
+  vh: number,
+): void {
+  if (vw <= 0 || vh <= 0) return;
+  els.forEach((el, bi) => {
+    const opacity = boardOpacity(frames, bi, frame, vw, vh);
+    const entry = frames[frame]?.[bi];
+    const dim = BOARD_DIMENSIONS[bi];
+    const matrix = entry && opacity > 0
+      ? boardMatrix3d(
+          coverPoint(entry[0], entry[1], vw, vh),
+          coverPoint(entry[2], entry[3], vw, vh),
+          coverPoint(entry[4], entry[5], vw, vh),
+          coverPoint(entry[6], entry[7], vw, vh),
+          dim.width,
+          dim.height,
+        )
+      : null;
+    if (!entry || !matrix) {
+      el.style.opacity = "0";
+      el.style.visibility = "hidden";
+      return;
+    }
+    el.style.transform = matrix;
+    el.style.clipPath = entry[8] ? `path(evenodd, "${entry[8]}")` : "none";
+    el.style.opacity = opacity === 1 ? "1" : opacity.toFixed(3);
+    el.style.visibility = "visible";
+  });
 }
 
 /** Compute a CSS matrix3d string mapping (0,0), (w,0), (w,h), (0,h) to the

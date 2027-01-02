@@ -43,7 +43,9 @@ const m = boardMatrix3d([100, 100], [700, 100], [700, 480], [100, 480], 600, 380
 assert.ok(m && m.startsWith("matrix3d("), "boardMatrix3d returns a valid CSS matrix3d");
 assert.equal(boardOpacity(boards.frames, 0, 0, 1440, 900), 1, "bulletins starts at full opacity on frame 0");
 assert.equal(boardOpacity(boards.frames, 4, 244, 1440, 900), 1, "draft ends at full opacity on frame 244");
-assert.equal(boardOpacity(boards.frames, 2, 136, 1440, 900), 0, "analysis is hidden when seen < 0.98");
+assert.equal(boardOpacity(boards.frames, 2, 120, 1440, 900), 1, "analysis keeps its text while the press covers part of it");
+assert.match(boards.frames[120][2][8], /^M[-\d LMZ]+Z$/, "a partly covered board carries the outline of its free part");
+assert.equal(boards.frames[46][0].length, 8, "a free board carries its corners only");
 /* Phone strip rests at 0, 1, 2, 3, 4 on stations and moves monotonically between them. */
 assert.equal(phoneStripIndex(0), 0);
 assert.equal(phoneStripIndex(36), 0);
