@@ -66,21 +66,21 @@ export const STATS = {
        so no sentence may say they do. */
     value: "20+",
     label: "AWS toxic combinations",
-    context: "Separate AWS findings that form one attack path together, with documented paths from Datadog's public pathfinding.cloud catalog included.",
+    context: "AWS weaknesses that are exploitable together, rolled out to users. Some draw on Datadog's public pathfinding.cloud catalog.",
   },
   securityReviews: {
-    /* 100+ is the honest tier from the 2026-08-29 counting rule. Never 150+. No start
-       year since 2026-12-10: "since 2021" came before the Yahoo role, February 2022. */
-    value: "100+",
-    label: "architecture reviews",
-    context: "Cloud security architecture reviews since February 2022, covering every business unit.",
+    /* 2027-01-02, owner: 250+ in total, 100+ of them before the AI workspace, and about 75
+       a month now. This replaces the 100+ tier of 2026-08-29. */
+    value: "250+",
+    label: "cloud security reviews",
+    context: "Since February 2022, for apps moving to the cloud or newly built. About 75 a month now.",
   },
   mcpBaselines: {
-    /* 2026-12-09, owner's work profile: 600+ controls live in production since November
-       2026. "Every trial" is withdrawn: the first production test was 0 of 24. */
+    /* 2026-12-09, owner's work profile: 600+ controls live since November 2026. No test
+       counts here: the owner took them out on 2027-01-02. */
     value: "600+",
     label: "controls for coding agents",
-    context: "AWS, GCP, Kubernetes, and Docker, live in production since November 2026. In production tests, coding agents looked them up unprompted in 0 of 24 sessions at first, and in 32 of 33 with the team's final design.",
+    context: "AWS, GCP, Kubernetes, and Docker, live in production since November 2026. Coding agents get them while they write code.",
   },
   severityTiers: {
     value: "3",
@@ -117,9 +117,9 @@ export const SR_SUMMARY =
   "Koushik Kotamraju is a Principal Technical Security Engineer at Yahoo, on the cloud security team (the Paranoids). " +
   `${S.experience.value} in engineering, ${S.cloudYears.value} of them in cloud security on AWS. ` +
   `He owns the AWS security baseline, ${S.signatures.value} detections across ${S.awsDetectionScope.value} AWS accounts, and designed its enforcement program for high-severity findings. ` +
-  `He proposed and built MCP tools that serve ${S.mcpBaselines.value} AWS, GCP, Kubernetes, and Docker controls to AI coding agents, and wrote ${S.agentControls.value} controls for an AI-agent runtime. ` +
-  `He built a correlation engine that joins AWS findings into attack paths, ${S.awsToxicCombinations.value} combinations (validated, not rolled out yet), and a pipeline that drafts controls from new attack research for human review. ` +
-  `He has led ${S.securityReviews.value} cloud security architecture reviews, and earlier led infrastructure and security teams of up to ${S.teamLed.value} engineers at CYR3CON. ` +
+  `He proposed and built MCP tools that give AI coding agents ${S.mcpBaselines.value} AWS, GCP, Kubernetes, and Docker controls while they write code, and wrote ${S.agentControls.value} controls for an AI-agent runtime. ` +
+  `He defined ${S.awsToxicCombinations.value} toxic combinations of AWS weaknesses, now rolled out to users, and built a pipeline that proposes controls from new attack research for team review. ` +
+  `He has led ${S.securityReviews.value} cloud security reviews, about 75 a month now, and earlier led infrastructure and security teams of up to ${S.teamLed.value} engineers at CYR3CON. ` +
   "He is open to Principal and Staff security engineering roles and to cloud security management.";
 
 /** The home page meta description. Other routes set their own in app/. */

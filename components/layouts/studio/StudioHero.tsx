@@ -37,10 +37,9 @@ const TRANSCRIPT: ReadonlyArray<{ tone: Tone; text: string }> = [
   { tone: "out", text: `${STATS.awsDetectionScope.value} ${STATS.awsDetectionScope.label}` },
   { tone: "out", text: `${STATS.signatures.value} ${STATS.signatures.label}` },
   { tone: "gap", text: "" },
-  { tone: "cmd", text: "$ agents --look-up rules" },
-  /* PROJECTS["security-mcp"]: 0 of 24 sessions at first, 32 of 33 with the team's final design. */
-  { tone: "warn", text: "first test    0 of 24 sessions" },
-  { tone: "out", text: "final design  32 of 33 sessions" },
+  { tone: "cmd", text: "$ reviews --total" },
+  { tone: "out", text: `${STATS.securityReviews.value} ${STATS.securityReviews.label}` },
+  { tone: "warn", text: "about 75 a month now" },
 ];
 
 function Transcript({ live }: { live: boolean }) {

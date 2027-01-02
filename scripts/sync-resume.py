@@ -12,14 +12,14 @@ import json
 import sys
 from pathlib import Path
 
-DEFAULT_MASTER = Path.home() / "Code/projects/koushik-docs/work-profile-2026/master-v11.json"
+DEFAULT_MASTER = Path.home() / "Code/projects/koushik-docs/work-profile-2026/master-v12.json"
 OUT = Path(__file__).resolve().parent.parent / "lib" / "resume.ts"
 
 # Bullet IDs per role, in render order. Every ID must exist in the master.
-# The first eight Yahoo bullets are the one-page version. The rest are its second page.
+# The one-page version uses PR11m, a merge of PR11 and PR9. This page shows both in full.
 SELECTION = {
-    "Yahoo": ["PR1", "Y4", "Y6", "PR8", "PR11", "PR9", "Y11", "PR7",
-              "PR3", "PR2m", "Y5", "Y8", "PR12", "Y17", "Y18"],
+    "Yahoo": ["PR1", "Y6", "PR8", "Y4", "PR7", "PR2m", "Y15",
+              "PR11", "PR9", "Y11", "Y8", "PR12", "Y17", "Y18"],
     "CYR3CON": ["C3", "C1", "C2"],
     "Infosys": ["I1"],
 }

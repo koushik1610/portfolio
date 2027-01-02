@@ -79,7 +79,7 @@ function assertProse(where: string, p: Prose): Prose {
 
 /* The wording the owner approved on 2027-01-01 after a council review: trade names
    for systems, one fact per sentence, no mottos. Every sentence restates a bullet or
-   summary of master v11. */
+   summary of master v12. */
 export const IDENTITY = {
   name: "Koushik Kotamraju",
   /* The HR title. The master's `label` is the short form for resume headers. */
@@ -95,9 +95,9 @@ export const IDENTITY = {
   bio: assertProse("IDENTITY.bio", {
     short: "Cloud security: the AWS baseline, reviews and AI-agent controls.",
     medium:
-      "I've spent ten years in engineering, nine of them in cloud security. I also review cloud architecture across the company. Since 2026 I've worked on AI agents too: runtime controls, and MCP tools for coding agents.",
+      "I've spent ten years in engineering, nine of them in cloud security. I also run Yahoo's cloud security reviews. Since 2026 I've built AI tools for the team, and controls for AI agents.",
     full:
-      "I've spent ten years in engineering, nine of them in cloud security. At Yahoo I own the AWS security baseline: which detections ship, when they're enforced and when they retire. I also review cloud architecture across the company. Since 2026 I've worked on AI agents too: controls for their runtime, and MCP tools that give coding agents our security requirements.",
+      "I've spent ten years in engineering, nine of them in cloud security. At Yahoo I own the AWS security baseline, the rules every team has to follow: which ship, when they're enforced and when they retire. I also run the cloud security reviews. Since 2026 I've built AI tools for that work, including MCP tools that give coding agents our security requirements while they write code.",
   }),
   openTo: "Principal and Staff security engineering roles, and cloud security management",
 } as const;
@@ -171,20 +171,19 @@ export interface Project {
 }
 
 /* Ordered by what a hiring manager should meet first (council review, approved
-   2027-01-01): what he owns, then the AI-agent work, then the engine, the reviews and
-   the pipeline. `full` is the approved text. `medium` is cut from the same sentences
-   where the text is over the budget. */
+   2027-01-01): what he owns, then the AI-agent work, then the combinations, the reviews and
+   the pipeline. The text is council run 3, from the owner's account of 2027-01-02. */
 export const PROJECTS: ReadonlyArray<Project> = [
   {
-    id: "baseline", // PR1, Y4
+    id: "baseline", // PR1, Y4, Y15
     name: "AWS security baseline and enforcement",
     shortName: "AWS baseline",
     prose: assertProse("PROJECTS.baseline", {
       short: "200+ detections across 1,400+ AWS accounts.",
       medium:
-        "I own the AWS controls and the 200+ detections that check them. I designed the enforcement program: high-severity findings become tickets, with deadlines based on what an attacker would gain. Exceptions expire.",
+        "I own Yahoo's AWS security baseline: the rules every team has to follow, and the 200+ detections that check them and feed team security scores. High-severity findings become tickets with deadlines.",
       full:
-        "I own the AWS controls and the 200+ detections that check them across 1,400+ accounts. I designed the enforcement program: high-severity findings become tickets, with deadlines based on what an attacker would gain. Each exception is written down with an expiry date.",
+        "I own Yahoo's AWS security baseline: the rules every team has to follow, and the 200+ detections that check them across 1,400+ accounts. Results feed each team's security score. I designed the enforcement program: high-severity findings become tickets with deadlines, and exceptions expire. For the vulnerability operations team, I built a validator that checks the alert behind each ticket and closes the fixed ones. They used to do that by hand.",
     }),
     stat: STATS.awsDetectionScope,
     stack: ["AWS", "Python", "IAM", "CSPM"],
@@ -195,11 +194,11 @@ export const PROJECTS: ReadonlyArray<Project> = [
     name: "Security controls for AI coding agents",
     shortName: "Controls for coding agents",
     prose: assertProse("PROJECTS.security-mcp", {
-      short: "MCP tools serving 600+ security controls to coding agents.",
+      short: "Security requirements, delivered while the code is written.",
       medium:
-        "I proposed and built MCP tools that serve 600+ security controls to coding agents. In production tests, agents looked them up unprompted in 0 of 24 sessions at first, and in 32 of 33 with the team's final design.",
+        "I proposed and built MCP tools that give coding agents our 600+ security controls while they write code. The developer doesn't have to ask, and in tests the code met more of our requirements.",
       full:
-        "MCP tools that serve 600+ AWS, GCP, Kubernetes and Docker controls to coding agents. I proposed them and wrote the production version. They're on by default for everyone on the company's MCP gateway. In production tests, agents looked them up unprompted in 0 of 24 sessions at first, and in 32 of 33 with the team's final design.",
+        "Developers used to meet our security requirements after the code was written. I proposed and built two MCP (Model Context Protocol) tools that put them in Claude's context as it writes, without the developer asking: 600+ controls for AWS, GCP, Kubernetes and Docker. In tests, the generated code met more of our requirements. The team settled the final design, and it's on by default for everyone on the company's MCP gateway.",
     }),
     stat: STATS.mcpBaselines,
     stack: ["MCP", "Claude", "Evals", "Terraform"],
@@ -210,11 +209,11 @@ export const PROJECTS: ReadonlyArray<Project> = [
     name: "Security controls for an AI-agent runtime",
     shortName: "AI-agent runtime controls",
     prose: assertProse("PROJECTS.agent-controls", {
-      short: "16 controls for identity, memory, tools and logging.",
+      short: "Controls for AI agents: identity, memory, tools and logging.",
       medium:
-        "I wrote 16 AWS controls for an AI-agent runtime, covering identity, memory, tools and logging. I also ran a security workshop on the runtime with the cloud provider's engineers.",
+        "I wrote 16 AWS controls for the runtime AI agents run on: whose identity they use, what they remember, which tools they call and what gets logged. We also released full baselines for AI agents and MCP.",
       full:
-        "I wrote 16 AWS controls for an AI-agent runtime, covering identity, memory, tools and logging. I also ran a security workshop on the runtime with the cloud provider's engineers.",
+        "AI agents hold credentials, keep memory and call tools, so they need their own controls. I wrote 16 AWS controls for the runtime they run on, and ran a security workshop on it with the cloud provider's engineers. We also released full baselines for AI agents and for MCP (Model Context Protocol), which connects agents to tools and data.",
     }),
     stat: STATS.agentControls,
     stack: ["AWS", "AI agents", "Identity", "Logging"],
@@ -225,28 +224,27 @@ export const PROJECTS: ReadonlyArray<Project> = [
     name: "AWS attack path correlation",
     shortName: "Attack path correlation",
     prose: assertProse("PROJECTS.toxic-combinations", {
-      short: "Joins AWS findings into attack paths. Not rolled out yet.",
+      short: "Finds AWS weaknesses that are exploitable together.",
       medium:
-        "Joins AWS findings that are exploitable together, such as IMDSv1 on an instance with an over-privileged role. 20+ combinations, some from Datadog's public pathfinding.cloud catalog. Validated, not rolled out yet.",
+        "Two medium findings on one server can add up to a way in. I defined 20+ of these toxic combinations across AWS controls and IAM. They're rolled out, and users see them and fix them.",
       full:
-        "Joins AWS findings that are exploitable together, such as IMDSv1 on an instance with an over-privileged role, where an SSRF would expose the role's credentials. Covers 20+ combinations, some from Datadog's public pathfinding.cloud catalog. Validated, not rolled out yet.",
+        "Two medium-severity findings can be exploitable together. Take a server that doesn't enforce IMDSv2 and has an over-permissive IAM role: a request-forgery bug in its app could expose the role's credentials. I defined 20+ of these toxic combinations, pairing controls with controls, controls with IAM, and IAM with IAM. Some draw on Datadog's public pathfinding.cloud catalog. They're rolled out, and users see them and fix them.",
     }),
     stat: STATS.awsToxicCombinations,
     statLabel: "AWS combinations",
     stack: ["AWS", "IAM", "Attack paths"],
-    status: "partial",
-    caveat: "Validated, not rolled out yet.",
+    status: "shipped",
   },
   {
-    id: "review-assistant", // Y6, PR3
+    id: "review-assistant", // Y6
     name: "Cloud security architecture reviews",
     shortName: "Architecture reviews",
     prose: assertProse("PROJECTS.review-assistant", {
-      short: "100+ reviews since 2022, and the tooling I run them in.",
+      short: "250+ reviews, now run in a workspace I built.",
       medium:
-        "I've led 100+ architecture reviews since February 2022. I now run them in a workspace I built: it pulls live evidence, walks the control checklist and drafts the questions. I approve anything that goes out.",
+        "I've led 250+ cloud security reviews at Yahoo. Four people used to share this work. I now do about 75 a month on my own, in a workspace I built on Claude. I approve anything that goes out.",
       full:
-        "I've led 100+ architecture reviews since February 2022. I now run them in a workspace I built: it pulls live evidence, walks the control checklist and drafts the questions. I approve anything that goes out.",
+        "I run the cloud security review that an app gets when it moves to the cloud or is newly built, for Yahoo properties such as Finance, Mail, News, Sports and Scout. I've led 250+ since February 2022. Four people used to share this work. I now do about 75 a month on my own, in a workspace I built on Claude: sub-agents pull live evidence, check the design against our controls and draft the questions. I approve anything that goes out.",
     }),
     stat: STATS.securityReviews,
     stack: ["Claude Code", "Guardrails", "Human approval"],
@@ -257,11 +255,11 @@ export const PROJECTS: ReadonlyArray<Project> = [
     name: "Draft controls from attack research",
     shortName: "Attack research",
     prose: assertProse("PROJECTS.attack-research-pipeline", {
-      short: "Drafts cloud controls from new attack research.",
+      short: "Turns new attack research into draft cloud controls.",
       medium:
-        "I built an LLM pipeline that reads about two dozen security feeds a day and drafts AWS, GCP, Kubernetes and Docker controls for human review. A partner detection team adopted the design for their own workflow.",
+        "I built a pipeline that reads 50+ security sites, feeds and bulletins every day. Claude compares new attacks with our controls and proposes a new control or a change. The team reviews each one.",
       full:
-        "I built an LLM pipeline that reads about two dozen security feeds a day and drafts AWS, GCP, Kubernetes and Docker controls for human review. A partner detection team adopted the design for their own workflow.",
+        "I built a pipeline that reads 50+ security sites, feeds and bulletins every day for new attacks. Claude compares them with our AWS, GCP, Kubernetes and Docker controls and proposes a new control or a change to an old one. The team reviews each proposal, and our regular baseline releases now use the pipeline. A partner detection team adopted the design for their own workflow.",
     }),
     stack: ["Python", "LLM pipelines", "Human review"],
     status: "shipped",
@@ -273,15 +271,15 @@ export const PROJECTS: ReadonlyArray<Project> = [
    times and no rates on purpose: none are published, so a theme that animates
    it must say its timings are illustrative. */
 export const PIPELINE_STAGES = [
-  { id: "bulletins", plate: "Bulletins", title: "Bulletins come in", text: "Public bulletins and research blogs, read for new AWS, GCP, Docker, and Kubernetes attack techniques." },
+  { id: "bulletins", plate: "Bulletins", title: "Bulletins come in", text: "50+ security sites, feeds and bulletins, read every day for new AWS, GCP, Docker, and Kubernetes attacks." },
   { id: "triage", plate: "Triage", title: "A cheap model triages", text: "It sorts what came in, so only new attack techniques move down the line." },
-  { id: "analysis", plate: "Analysis", title: "A stronger model analyzes", text: "It turns each technique into a draft baseline control." },
-  { id: "review", plate: "Human review", title: "Every draft waits for a human", text: "Nothing becomes a control until a person has reviewed it." },
-  { id: "controls", plate: "Draft controls", title: "Draft controls come out", text: "A partner detection team adopted the staged design for their own workflow." },
+  { id: "analysis", plate: "Analysis", title: "A stronger model analyzes", text: "Claude compares each one with the controls we have and proposes a new control or a change." },
+  { id: "review", plate: "Human review", title: "Every draft waits for a human", text: "Nothing becomes a control until the team has reviewed it." },
+  { id: "controls", plate: "Draft controls", title: "Draft controls come out", text: "Regular baseline releases use them. A partner detection team adopted the staged design." },
 ] as const;
 
 /** The revision every surface was written against. */
-export const CONTENT_REVISION = { label: "Rev. Jan 2027", master: "Master v11, January 2027" } as const;
+export const CONTENT_REVISION = { label: "Rev. Jan 2027", master: "Master v12, January 2027" } as const;
 
 export const projectById = (id: string): Project => {
   const p = PROJECTS.find((x) => x.id === id);
@@ -309,7 +307,7 @@ export const CAREER: ReadonlyArray<Role> = [
     org: "Yahoo, Cloud Security",
     title: "Principal Technical Security Engineer",
     period: "Oct 2026 – now",
-    note: "Own the AWS security baseline and its 200+ detections. Released the MCP tools that serve our security controls to AI coding agents, on by default for everyone on the company's MCP gateway.",
+    note: "Own the AWS security baseline that every Yahoo team follows, and run the cloud security reviews. My MCP tools for AI coding agents are on by default for everyone on the company's MCP gateway.",
     current: true,
   },
   {
@@ -317,28 +315,28 @@ export const CAREER: ReadonlyArray<Role> = [
     org: "Yahoo, Cloud Security",
     title: "Senior Technical Security Engineer",
     period: "Feb 2022 – Sep 2026",
-    note: "Took over the AWS baseline three months after joining. Designed the enforcement program for high-severity findings and led cloud architecture reviews for every business unit.",
+    note: "Took over the AWS baseline three months after joining and designed its enforcement program. In 2026, built AI tools for the team: control drafting, cloud reviews, ticket validation and coding agents.",
   },
   {
     id: "cyr3con",
     org: "CYR3CON",
     title: "Cyber Security Architect, Team Lead",
     period: "May 2019 – Jan 2022",
-    note: "Led infrastructure and security teams of up to 7 engineers. Designed the multi-account AWS foundation as code and ran the on-prem servers.",
+    note: "Led infrastructure and security, up to 7 engineers. Designed the company's AWS network and its dev, staging, production, management and security accounts. Ran the on-prem servers and the office network.",
   },
   {
     id: "cyr3con-intern",
     org: "CYR3CON",
     title: "Cloud Infrastructure and Security Intern",
     period: "Dec 2017 – Apr 2019",
-    note: "Worked there during my M.S. at Arizona State University, and stayed on as architect.",
+    note: "Wrote dark web scrapers that fed the company's exploit-likelihood score for vulnerabilities, then built AWS infrastructure for the other teams. Worked there during my M.S. at Arizona State University.",
   },
   {
     id: "infosys",
     org: "Infosys",
     title: "Systems Engineer",
     period: "Dec 2015 – May 2017",
-    note: "Built partner data integrations on Dell Boomi for a US logistics client.",
+    note: "Built Dell Boomi integration flows for a US logistics company, converting EDI (electronic data interchange) messages to JSON and back.",
   },
 ] as const;
 
@@ -372,7 +370,7 @@ export const DECISIONS: ReadonlyArray<Decision> = [
     id: "exceptions",
     title: "Fixed rules for exception requests",
     problem: "Reviewers judged exception requests by checking a ticket system, a data warehouse and a spreadsheet.",
-    decided: "I built a rules engine that scores four signals and blocks exceptions for some control categories.",
+    decided: "I built a rules engine that scores four signals and flags the control categories where no exception is allowed.",
     rejected: "Asking a model would have shipped much sooner.",
     cost: "When the control registry changes, the rules are re-derived by hand, and an unfamiliar request gets a low score when it should get none.",
   },
