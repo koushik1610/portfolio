@@ -22,7 +22,7 @@ import { ContactLabel } from "@/components/icons/SiteIcon";
    screen, with its text moving 24 px against it. Nothing runs on a timer, and
    scrolling back gives the same position. */
 
-const DECISION = decisionById("d-12");
+const DECISION = decisionById("d-03");
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
@@ -32,8 +32,7 @@ function workItemClass(index: number): string {
   if (index === 2) return "ln-job ln-job--pair-b ln-job--offset";
   if (index === 3) return "ln-job ln-job--split";
   if (index === 4) return "ln-job ln-job--pair-c ln-job--offset";
-  if (index === 5) return "ln-job ln-job--pair-d";
-  return "ln-job ln-job--tail";
+  return "ln-job ln-job--pair-d";
 }
 
 export function LineYard({ enhanced }: { enhanced: boolean }) {
@@ -93,36 +92,30 @@ export function LineYard({ enhanced }: { enhanced: boolean }) {
         <div className="ln-inner">
           <div className="ln-work__head"><h2 id="line-work-h">Work</h2></div>
           <ol className="ln-work__list">
-            {PROJECTS.map((p, i) => {
-              const hasPicture = i < 6;
-              return (
-                <li key={p.id} className={workItemClass(i)}>
-                  {hasPicture ? (
-                    <div className="ln-work__frame">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        className="ln-work__img"
-                        src={`/line/work/${p.id}.webp`}
-                        width={2000}
-                        height={1250}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                  ) : null}
-                  <div className="ln-work__body">
-                    <h3>{p.name}</h3>
-                    <div className="ln-work__copy">
-                      {p.stat ? <p className="ln-job__stat"><strong>{p.stat.value}</strong> {p.statLabel ?? p.stat.label}</p> : null}
-                      <p>{p.prose.medium}</p>
-                      {p.caveat ? <p className="ln-job__caveat">{p.caveat}</p> : null}
-                      <p className="ln-job__meta"><span>{STATUS_LABEL[p.status]}</span><span>{p.stack.join(", ")}</span></p>
-                    </div>
+            {PROJECTS.map((p, i) => (
+              <li key={p.id} className={workItemClass(i)}>
+                <div className="ln-work__frame">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="ln-work__img"
+                    src={`/line/work/${p.id}.webp`}
+                    width={2000}
+                    height={1250}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div className="ln-work__body">
+                  <h3>{p.name}</h3>
+                  <div className="ln-work__copy">
+                    {p.stat ? <p className="ln-job__stat"><strong>{p.stat.value}</strong> {p.statLabel ?? p.stat.label}</p> : null}
+                    <p>{p.prose.medium}</p>
+                    <p className="ln-job__meta"><span>{STATUS_LABEL[p.status]}</span><span>{p.stack.join(", ")}</span></p>
                   </div>
-                </li>
-              );
-            })}
+                </div>
+              </li>
+            ))}
           </ol>
         </div>
       </section>
