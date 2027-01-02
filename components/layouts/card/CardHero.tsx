@@ -24,7 +24,7 @@ import { useDeck } from "./useDeck";
    project cards sit fanned behind it. The deck is pinned, and the scroll takes
    one card off it at each step. */
 
-const DECISION = decisionById("d-11");
+const DECISION = decisionById("certificates");
 const FIGURES = [STATS.awsDetectionScope, STATS.signatures];
 const [FIRST] = IDENTITY.name.split(" ");
 
@@ -244,7 +244,6 @@ export default function CardHero() {
         <section id="cd-decision" className="cd-decision" aria-labelledby="cd-decision-h">
           <div className="cd-decision__lead">
             <h2 id="cd-decision-h">{DECISION.title}</h2>
-            {DECISION.quote ? <p className="cd-quote">&ldquo;{DECISION.quote.text}&rdquo;</p> : null}
           </div>
           <div>
             <dl className="cd-record">
@@ -260,30 +259,11 @@ export default function CardHero() {
                 <dt>I turned down</dt>
                 <dd>{DECISION.rejected}</dd>
               </div>
+              <div>
+                <dt>The cost</dt>
+                <dd>{DECISION.cost}</dd>
+              </div>
             </dl>
-            <details className="cd-more">
-              <summary>Why the other way was tempting, and what this cost</summary>
-              <dl className="cd-record">
-                {DECISION.whyTempting ? (
-                  <div>
-                    <dt>Tempting</dt>
-                    <dd>{DECISION.whyTempting}</dd>
-                  </div>
-                ) : null}
-                {DECISION.cost ? (
-                  <div>
-                    <dt>Cost</dt>
-                    <dd>{DECISION.cost}</dd>
-                  </div>
-                ) : null}
-                {DECISION.limitation ? (
-                  <div>
-                    <dt>Limit</dt>
-                    <dd>{DECISION.limitation}</dd>
-                  </div>
-                ) : null}
-              </dl>
-            </details>
           </div>
         </section>
 

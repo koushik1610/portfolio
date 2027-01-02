@@ -18,7 +18,7 @@ import { ContactLabel } from "@/components/icons/SiteIcon";
    index of the work; the decision is the one slab of proof red. */
 
 const [FIRST, LAST] = IDENTITY.name.split(" ");
-const DECISION = decisionById("d-05");
+const DECISION = decisionById("exceptions");
 
 const METRICS = [
   { key: "cap", label: "710" },
@@ -31,7 +31,7 @@ const METRICS = [
    this page renders, so no sentence or heading appears twice on one screen. */
 const SECTIONS = [
   { id: "work", label: "Work", title: projectById("baseline").shortName ?? "", text: STATS.awsDetectionScope.context },
-  { id: "decision", label: "Decision", title: "Why it was tempting", text: DECISION.whyTempting ?? "" },
+  { id: "decision", label: "Decision", title: `${STATS.severityTiers.value} ${STATS.severityTiers.label}`, text: STATS.severityTiers.context },
   { id: "career", label: "Career", title: STATS.experience.value, text: STATS.experience.context },
   { id: "contact", label: "Contact", title: IDENTITY.shortTitle, text: IDENTITY.openTo },
 ] as const;
@@ -219,6 +219,10 @@ export default function DatumHero() {
                   <div>
                     <h3>I turned down</h3>
                     <p>{DECISION.rejected}</p>
+                  </div>
+                  <div>
+                    <h3>The cost</h3>
+                    <p>{DECISION.cost}</p>
                   </div>
                 </div>
               </div>

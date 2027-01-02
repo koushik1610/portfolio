@@ -119,14 +119,10 @@
 /* The decision record, as a page of notes. */
 [data-theme="lab"] .lb-decision { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); padding-block: var(--section-gap) 0; }
 [data-theme="lab"] .lb-decision__lead { grid-column: 1 / span 5; display: grid; align-content: start; gap: var(--space-lg); }
-[data-theme="lab"] .lb-quote { margin: 0; max-width: 26ch; font-size: var(--text-xl); font-weight: 300; line-height: 1.3; color: var(--color-ink-2); }
 [data-theme="lab"] .lb-decision__body { grid-column: 6 / -1; display: grid; gap: var(--space-lg); }
 [data-theme="lab"] .lb-notes--record { gap: var(--space-lg); font-size: var(--text-md); }
 [data-theme="lab"] .lb-notes--record > div { grid-template-columns: 10ch minmax(0, 1fr); gap: var(--gap-columns); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); }
 [data-theme="lab"] .lb-notes--record dd { font-family: var(--font-body); color: var(--color-ink-2); }
-[data-theme="lab"] .lb-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.2em; }
-[data-theme="lab"] .lb-more summary:hover { text-decoration-thickness: 2px; }
-[data-theme="lab"] .lb-more[open] .lb-notes--record { margin-top: var(--space-md); }
 
 /* Career: a log, newest first. */
 [data-theme="lab"] .lb-career { display: grid; gap: var(--space-xl); padding-block: var(--section-gap) 0; }

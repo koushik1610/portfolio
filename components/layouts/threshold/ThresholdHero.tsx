@@ -20,7 +20,7 @@ import type { Scene } from "./scene";
    beside the path and passes the visitor. The last door leads back to the
    water. Every position comes from the scroll offset (walk.ts). */
 
-const DECISION = decisionById("d-01");
+const DECISION = decisionById("exceptions");
 const [FIRST, LAST] = IDENTITY.name.split(" ");
 
 /* ── What stands beside the path ─────────────────────────────────────────── */
@@ -43,6 +43,8 @@ function Decision() {
       <p>{DECISION.decided}</p>
       <p className="tl-label">I turned down</p>
       <p>{DECISION.rejected}</p>
+      <p className="tl-label">The cost</p>
+      <p>{DECISION.cost}</p>
     </>
   );
 }

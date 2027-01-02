@@ -80,12 +80,12 @@ export const STATS = {
        2026. "Every trial" is withdrawn: the first production test was 0 of 24. */
     value: "600+",
     label: "controls for coding agents",
-    context: "AWS, GCP, Kubernetes, and Docker, live in production since November 2026. In production tests, coding agents went from using them in 0 of 24 sessions to 32 of 33.",
+    context: "AWS, GCP, Kubernetes, and Docker, live in production since November 2026. In production tests, coding agents looked them up unprompted in 0 of 24 sessions at first, and in 32 of 33 with the team's final design.",
   },
   severityTiers: {
     value: "3",
     label: "severity tiers",
-    context: "The enforcement program's tiers, based on attacker gain. Exceptions are written and expire.",
+    context: "The enforcement program's tiers, based on attacker gain. Each exception is written down with an expiry date.",
   },
   teamLed: {
     value: "7",
