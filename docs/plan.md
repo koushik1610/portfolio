@@ -35,6 +35,7 @@ Live on koushik.io: Orb, Reveal, Lab, Hours, Card, Horizon, Marble, Datum, Studi
 | Datum: light, type-led page on measured metric hairlines | Live (PR 44) |
 | Studio: a dark room with the desk drawing, a wall terminal and six sheets, moved by the scroll | Live (PR 57) |
 | Threshold: a walk through five open doors in five landscapes, moved by the scroll | Live |
+| Reveal: the photo moves with the text beside it below the hero (S-P44) | In PR |
 | Reveal: pin the scroll stage at every size; Horizon: scroll fallback for the circular reveal | Live (PR 48) |
 | A landscape photo of the owner, 2400 px or wider | On hold |
 | One proper case study | On hold |
